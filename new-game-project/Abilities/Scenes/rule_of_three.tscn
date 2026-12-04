@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Abilities/Scripts/rule_of_three.gd" id="1_rot"]
+[ext_resource type="Texture2D" uid="uid://cvjmtutgowcuu" path="res://assets/abilities/rule_of_three.PNG" id="2_icon"]
+
+[node name="RuleOfThree" type="Node"]
+script = ExtResource("1_rot")
+ability_id = "rule_of_three"
+icon = ExtResource("2_icon")

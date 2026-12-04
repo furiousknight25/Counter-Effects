@@ -3,12 +3,11 @@
 importer="aseprite_wizard.plugin.spriteframes"
 type="SpriteFrames"
 uid="uid://d2m1b761xs7ku"
-path="res://.godot/imported/animations.aseprite-f9bcbc41da6af8f0719fa067ff4343f1.res"
+valid=false
 
 [deps]
 
 source_file="res://assets/player_animations/animations.aseprite"
-dest_files=["res://.godot/imported/animations.aseprite-f9bcbc41da6af8f0719fa067ff4343f1.res"]
 
 [params]
 

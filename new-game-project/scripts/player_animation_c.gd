@@ -4,7 +4,7 @@ class_name PlayerAnim
 @onready var player: Player = $".."
 @onready var sprite_2d: AnimatedSprite2D = $"../Sprite2D"
 @onready var sound_controller: PlayerSoundController = $"../SoundController"
-@export var base_speed_threshold := 10.0
+@export var base_speed_threshold := 45.0
 
 # Memory for landing sound
 var was_on_floor := true
@@ -29,7 +29,7 @@ func _process(_delta: float) -> void:
 	# If we ARE attacking, the anim_hit function already set the correct direction,
 	# and we want to lock it there until the animation finishes.
 	if not is_attacking:
-		if is_on_floor and abs(player.velocity.x) > 10:
+		if is_on_floor and abs(player.velocity.x) > base_speed_threshold:
 			sprite_2d.flip_h = player.velocity.x < 0
 
 	# --- 3. HANDLE SOUNDS ---

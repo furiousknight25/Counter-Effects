@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://.godot/imported/circlebomb.ase-56130656bd306b8483bcdcd99b0e1db7.circlebomb.texture.res" id="1_cg0f7"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_sjomq"]
+radius = 45.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_njulf"]
 atlas = ExtResource("1_cg0f7")
@@ -37,5 +38,6 @@ shape = SubResource("CircleShape2D_sjomq")
 debug_color = Color(0.9584257, 3.080368e-06, 0.5298511, 0.41960785)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+scale = Vector2(4.5, 4.5)
 sprite_frames = SubResource("SpriteFrames_hthn2")
 animation = &"on"

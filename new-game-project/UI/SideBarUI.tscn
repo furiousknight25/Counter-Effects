@@ -1,0 +1,117 @@
+[gd_scene format=3 uid="uid://cjxumypfegc06"]
+
+[ext_resource type="Script" uid="uid://cso52kaoduh27" path="res://UI/playerUI.gd" id="1_ohexk"]
+[ext_resource type="PackedScene" uid="uid://cddojnot5qd4d" path="res://UI/ability_slot.tscn" id="2_2ghff"]
+[ext_resource type="Script" uid="uid://6rrvh3ivf53x" path="res://UI/ability_column.gd" id="2_o3esi"]
+[ext_resource type="Texture2D" uid="uid://vrkpypukuhu3" path="res://UI/saint.png" id="3_o3esi"]
+[ext_resource type="Script" uid="uid://cdte8mvitsn6s" path="res://UI/BarScript.gd" id="4_n7jbm"]
+[ext_resource type="Texture2D" uid="uid://o1e6cy1ehymh" path="res://UI/circle.png" id="5_ywh0o"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_baseplate"]
+bg_color = Color(0.08, 0.08, 0.095, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_g2jco"]
+font_size = 87
+
+[node name="Player1" type="Panel" unique_id=559820189]
+offset_right = 420.0
+offset_bottom = 1080.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_baseplate")
+script = ExtResource("1_ohexk")
+
+[node name="AbilityColumn" type="VBoxContainer" parent="." unique_id=658526889]
+layout_mode = 0
+offset_left = 264.0
+offset_top = 11.0
+offset_right = 408.0
+offset_bottom = 549.0
+script = ExtResource("2_o3esi")
+
+[node name="0" parent="AbilityColumn" unique_id=1446144525 instance=ExtResource("2_2ghff")]
+layout_mode = 2
+
+[node name="1" parent="AbilityColumn" unique_id=1057729621 instance=ExtResource("2_2ghff")]
+layout_mode = 2
+
+[node name="2" parent="AbilityColumn" unique_id=1091889963 instance=ExtResource("2_2ghff")]
+layout_mode = 2
+
+[node name="3" parent="AbilityColumn" unique_id=1262755208 instance=ExtResource("2_2ghff")]
+layout_mode = 2
+
+[node name="PlayerIcon" type="TextureRect" parent="." unique_id=1864330877]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 23.0
+offset_right = 247.0
+offset_bottom = 542.0
+texture = ExtResource("3_o3esi")
+
+[node name="POWER" type="Control" parent="." unique_id=229181863]
+anchors_preset = 0
+offset_left = -1.0
+offset_top = 563.0
+offset_right = 246.0
+offset_bottom = 1083.0
+
+[node name="BATBAR" type="Line2D" parent="POWER" unique_id=2049311167]
+position = Vector2(-1.5258789e-05, 0)
+points = PackedVector2Array(1, 458, 46, 458, 80, 441, 80, 390.74908, 80, 329.5231, 80, 278.9451, 80, 235.0221, 80, 195.09207, 80, 142, 80, 92)
+width = 20.0
+default_color = Color(0, 0, 0, 1)
+script = ExtResource("4_n7jbm")
+
+[node name="Circle" type="TextureRect" parent="POWER/BATBAR" unique_id=814455876]
+self_modulate = Color(0.9490196, 0.5058824, 0.14901961, 1)
+offset_left = 35.000015
+offset_top = 13.0
+offset_right = 163.00002
+offset_bottom = 141.0
+scale = Vector2(0.6977343, 0.6977343)
+texture = ExtResource("5_ywh0o")
+
+[node name="TextEdit" type="Label" parent="POWER/BATBAR/Circle" unique_id=100488266]
+layout_mode = 0
+offset_left = 38.696682
+offset_top = 4.299631
+offset_right = 102.696686
+offset_bottom = 123.29963
+text = "0"
+label_settings = SubResource("LabelSettings_g2jco")
+
+[node name="BAR" type="Line2D" parent="POWER/BATBAR" unique_id=706445451]
+position = Vector2(1.5258789e-05, 0)
+points = PackedVector2Array(1, 458, 46, 458, 80, 441, 80, 390.74908, 80, 329.5231, 80, 278.9451, 80, 235.0221, 80, 195.09207)
+width = 12.0
+default_color = Color(0.9372549, 0.5058824, 0.14901961, 1)
+
+[node name="INKBAR" type="Line2D" parent="POWER" unique_id=1767585058]
+position = Vector2(-1.5258789e-05, 0)
+points = PackedVector2Array(1.5258789e-05, 512, 115.000015, 511, 190, 452, 190.00002, 380.10046, 190.00002, 320.20544, 190.00002, 256.31744, 190.00002, 201.74644, 190.00002, 155.16142, 190.00002, 124.54845, 190, 95)
+width = 20.0
+default_color = Color(0, 0, 0, 1)
+script = ExtResource("4_n7jbm")
+
+[node name="Circle" type="TextureRect" parent="POWER/INKBAR" unique_id=429164643]
+self_modulate = Color(0.27450982, 0.46666667, 0.88235295, 1)
+offset_left = 145.00002
+offset_top = 13.0
+offset_right = 273.0
+offset_bottom = 141.0
+scale = Vector2(0.6794623, 0.6794623)
+texture = ExtResource("5_ywh0o")
+
+[node name="TextEdit" type="Label" parent="POWER/INKBAR/Circle" unique_id=1216522825]
+layout_mode = 0
+offset_left = 38.0
+offset_right = 102.0
+offset_bottom = 119.0
+text = "0"
+label_settings = SubResource("LabelSettings_g2jco")
+
+[node name="BAR" type="Line2D" parent="POWER/INKBAR" unique_id=1046623747]
+position = Vector2(1.5258789e-05, 0)
+points = PackedVector2Array(1, 513)
+width = 12.0
+default_color = Color(0.27450982, 0.46666667, 0.88235295, 1)

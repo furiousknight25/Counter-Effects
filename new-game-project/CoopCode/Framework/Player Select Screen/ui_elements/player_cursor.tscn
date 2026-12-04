@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://c1rciqw7e2h1j"]
+
+[ext_resource type="Script" uid="uid://jayakjxsxj33" path="res://CoopCode/Framework/Player Select Screen/ui_elements/player_cursor.gd" id="1_vi1te"]
+[ext_resource type="Texture2D" uid="uid://b4q5gxq6e3vkm" path="res://CoopCode/Framework/Player Select Screen/assets/cursors.png" id="2_5mldd"]
+[ext_resource type="Script" uid="uid://c1h5muwih5km0" path="res://CoopCode/Framework/Player Select Screen/ui_elements/player_cursor_custom_mouse_area.gd" id="3_5mldd"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bk7jt"]
+radius = 6.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ocnln"]
+radius = 5.0
+
+[node name="Player Cursor" type="CharacterBody2D" unique_id=854266018]
+collision_layer = 0
+script = ExtResource("1_vi1te")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=723752999]
+z_index = 2
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_5mldd")
+hframes = 2
+vframes = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=468002956]
+shape = SubResource("CircleShape2D_bk7jt")
+
+[node name="PlayerCursorCustomMouseArea" type="Area2D" parent="." unique_id=1502906786]
+position = Vector2(-5, -17)
+collision_layer = 16384
+collision_mask = 32768
+script = ExtResource("3_5mldd")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlayerCursorCustomMouseArea" unique_id=1405425551]
+shape = SubResource("CircleShape2D_ocnln")
+debug_color = Color(0.9642418, 4.813075e-07, 0.49680513, 0.41960785)
+
+[connection signal="area_entered" from="PlayerCursorCustomMouseArea" to="PlayerCursorCustomMouseArea" method="_on_area_entered"]
+[connection signal="area_exited" from="PlayerCursorCustomMouseArea" to="PlayerCursorCustomMouseArea" method="_on_area_exited"]

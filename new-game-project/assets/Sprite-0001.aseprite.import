@@ -3,12 +3,11 @@
 importer="aseprite_wizard.plugin.spriteframes"
 type="SpriteFrames"
 uid="uid://vhstpl3lohus"
-path="res://.godot/imported/Sprite-0001.aseprite-740e71aa2645bbdfaba7debcd986fbce.res"
+valid=false
 
 [deps]
 
 source_file="res://assets/Sprite-0001.aseprite"
-dest_files=["res://.godot/imported/Sprite-0001.aseprite-740e71aa2645bbdfaba7debcd986fbce.res"]
 
 [params]
 

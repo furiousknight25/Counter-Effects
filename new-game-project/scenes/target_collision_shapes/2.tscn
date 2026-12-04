@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://5tdh4tnqqdlx" path="res://assets/bomb1.png" id="2_6od2f"]
 
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_qxqx8"]
-points = PackedVector2Array(6.9999995, -7, 6.9999995, 7, -7.0000005, 7, -7.0000005, -7)
+points = PackedVector2Array(31.5, -31.5, 31.5, 31.5, -31.5, 31.5, -31.5, -31.5)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_g04ax"]
 animations = [{
@@ -31,5 +31,6 @@ shape = SubResource("ConvexPolygonShape2D_qxqx8")
 debug_color = Color(0.9584257, 3.080368e-06, 0.5298511, 0.41960785)
 
 [node name="AnimatedSprite2D2" type="AnimatedSprite2D" parent="."]
+scale = Vector2(4.5, 4.5)
 sprite_frames = SubResource("SpriteFrames_g04ax")
 animation = &"off"

@@ -6,14 +6,14 @@
 [ext_resource type="AudioStream" uid="uid://bo3copeqcgmi5" path="res://assets/sfx/buy.mp3" id="4_4xyua"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vsroj"]
-size = Vector2(32, 32)
+size = Vector2(144, 144)
 
 [node name="UpgradeItem" type="Node2D"]
 script = ExtResource("1_t41gj")
 texture = ExtResource("2_vsroj")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-scale = Vector2(1.9999999, 1.9999999)
+scale = Vector2(9, 9)
 
 [node name="Area2D" type="Area2D" parent="."]
 collision_layer = 0
@@ -23,19 +23,22 @@ collision_mask = 4
 shape = SubResource("RectangleShape2D_vsroj")
 
 [node name="Label" type="Label" parent="."]
-offset_left = -5.0
-offset_top = -40.0
-offset_right = 5.0
-offset_bottom = -17.0
-text = "E"
+offset_left = -80.0
+offset_top = -180.0
+offset_right = 80.0
+offset_bottom = -120.0
+theme_override_fonts/font = ExtResource("3_kfx1p")
+theme_override_font_sizes/font_size = 36
+text = "LMB"
+horizontal_alignment = 1
 
 [node name="Description" type="Label" parent="."]
 z_index = 1
-offset_left = -47.999996
-offset_top = -96.0
-offset_right = 106.838715
-offset_bottom = 15.0
-scale = Vector2(0.62, 0.62)
+offset_left = -216.0
+offset_top = -432.0
+offset_right = -61.161285
+offset_bottom = -321.0
+scale = Vector2(2.79, 2.79)
 theme_override_fonts/font = ExtResource("3_kfx1p")
 text = "DECREASES GRAVITY
 

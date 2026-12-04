@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Abilities/Scripts/voyeur.gd" id="1_voy"]
+[ext_resource type="Texture2D" uid="uid://2qtu5js1fod1" path="res://assets/abilities/voyeur.PNG" id="2_icon"]
+
+[node name="Voyeur" type="Node"]
+script = ExtResource("1_voy")
+ability_id = "voyeur"
+icon = ExtResource("2_icon")

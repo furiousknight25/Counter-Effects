@@ -15,26 +15,26 @@ length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("SubViewportInk/AnimationPlayer/ColorRect2:position")
+tracks/0/path = NodePath("AnimationPlayer/ColorRect2:position")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(339, 96)]
+"values": [Vector2(1080, 540)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("SubViewportInk/AnimationPlayer/ColorRect:position")
+tracks/1/path = NodePath("AnimationPlayer/ColorRect:position")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(-310, 0)]
+"values": [Vector2(-1080, 0)]
 }
 
 [sub_resource type="Animation" id="Animation_vduku"]
@@ -43,26 +43,26 @@ length = 1.0275
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("SubViewportInk/AnimationPlayer/ColorRect2:position")
+tracks/0/path = NodePath("AnimationPlayer/ColorRect2:position")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0, 1),
 "transitions": PackedFloat32Array(3.2490098, 1),
 "update": 0,
-"values": [Vector2(299, 96), Vector2(1, 96)]
+"values": [Vector2(1080, 540), Vector2(0, 540)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("SubViewportInk/AnimationPlayer/ColorRect:position")
+tracks/1/path = NodePath("AnimationPlayer/ColorRect:position")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
 "times": PackedFloat32Array(0, 1),
 "transitions": PackedFloat32Array(3.2490098, 1),
 "update": 0,
-"values": [Vector2(-300, 0), Vector2(0, 0)]
+"values": [Vector2(-1080, 0), Vector2(0, 0)]
 }
 
 [sub_resource type="Animation" id="Animation_p5ia4"]
@@ -70,26 +70,26 @@ resource_name = "open"
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("SubViewportInk/AnimationPlayer/ColorRect2:position")
+tracks/0/path = NodePath("AnimationPlayer/ColorRect2:position")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0, 1),
 "transitions": PackedFloat32Array(0.3, 3.2490098),
 "update": 0,
-"values": [Vector2(1, 96), Vector2(299, 96)]
+"values": [Vector2(0, 540), Vector2(1080, 540)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("SubViewportInk/AnimationPlayer/ColorRect:position")
+tracks/1/path = NodePath("AnimationPlayer/ColorRect:position")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
 "times": PackedFloat32Array(0, 1),
 "transitions": PackedFloat32Array(0.3, 3.2490098),
 "update": 0,
-"values": [Vector2(0, 0), Vector2(-300, 0)]
+"values": [Vector2(0, 0), Vector2(-1080, 0)]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_ndjvv"]
@@ -105,85 +105,75 @@ _data = {
 }
 point_count = 3
 
-[node name="Inking" type="SubViewportContainer"]
+[node name="Inking" type="Control" groups=["Inking"]]
 z_index = -10
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-stretch = true
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1080.0
+offset_bottom = 1080.0
 script = ExtResource("1_b4kwv")
 
-[node name="SubViewportInk" type="SubViewport" parent="."]
-transparent_bg = true
-handle_input_locally = false
-canvas_item_default_texture_filter = 2
-size = Vector2i(256, 192)
-render_target_clear_mode = 1
-render_target_update_mode = 4
-
-[node name="TextureRect" type="TextureRect" parent="SubViewportInk"]
+[node name="TextureRect" type="TextureRect" parent="."]
 z_index = -6
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
+layout_mode = 0
+offset_right = 1080.0
+offset_bottom = 1080.0
+expand_mode = 1
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="SubViewportInk"]
-root_node = NodePath("../..")
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
 &"": SubResource("AnimationLibrary_ndjvv")
 }
 autoplay = "RESET"
 
-[node name="ColorRect" type="ColorRect" parent="SubViewportInk/AnimationPlayer"]
-offset_left = -310.0
-offset_right = -54.0
-offset_bottom = 96.0
+[node name="ColorRect" type="ColorRect" parent="AnimationPlayer"]
+offset_left = -1080.0
+offset_bottom = 540.0
 color = Color(0.8686699, 0.59811014, 0.7639869, 1)
 
-[node name="ColorRect2" type="ColorRect" parent="SubViewportInk/AnimationPlayer"]
-offset_left = 339.0
-offset_top = 96.0
-offset_right = 597.00024
-offset_bottom = 192.0
+[node name="ColorRect2" type="ColorRect" parent="AnimationPlayer"]
+offset_left = 1080.0
+offset_top = 540.0
+offset_right = 2160.0
+offset_bottom = 1080.0
 color = Color(0, 0, 0, 1)
 
 [node name="Node2D" type="Node2D" parent="."]
 
 [node name="Tally" type="Panel" parent="Node2D"]
-offset_left = 60.0
-offset_top = -31.0
-offset_right = 192.0
-offset_bottom = -8.0
+offset_left = 270.0
+offset_top = -140.0
+offset_right = 810.0
+offset_bottom = -40.0
 script = ExtResource("2_vduku")
 
 [node name="Black" type="Label" parent="Node2D/Tally"]
 visible = false
 layout_mode = 0
-offset_left = 6.0
-offset_right = 46.0
-offset_bottom = 23.0
+offset_left = 24.0
+offset_top = 8.0
+offset_right = 200.0
+offset_bottom = 84.0
+theme_override_font_sizes/font_size = 42
 
 [node name="White" type="Label" parent="Node2D/Tally"]
 visible = false
 layout_mode = 0
-offset_left = 80.0
-offset_right = 120.0
-offset_bottom = 23.0
+offset_left = 340.0
+offset_top = 8.0
+offset_right = 516.0
+offset_bottom = 84.0
+theme_override_font_sizes/font_size = 42
 
 [node name="Yin2" type="ProgressBar" parent="Node2D/Tally"]
 visible = false
 layout_mode = 0
-offset_left = 162.0
-offset_top = -49.0
-offset_right = 184.0
-offset_bottom = 38.0
-max_value = 200000.0
+offset_left = 680.0
+offset_top = -200.0
+offset_right = 760.0
+offset_bottom = 160.0
+max_value = 100.0
 fill_mode = 3
 show_percentage = false
 
@@ -194,11 +184,11 @@ curve = SubResource("Curve2D_ssv2n")
 [node name="Yang2" type="ProgressBar" parent="Node2D/Tally"]
 visible = false
 layout_mode = 0
-offset_left = -51.0
-offset_top = -49.0
-offset_right = -29.0
-offset_bottom = 38.0
-max_value = 200000.0
+offset_left = -220.0
+offset_top = -200.0
+offset_right = -140.0
+offset_bottom = 160.0
+max_value = 100.0
 fill_mode = 3
 show_percentage = false
 
@@ -208,11 +198,11 @@ curve = SubResource("Curve2D_ssv2n")
 
 [node name="YingTangTally" type="Node2D" parent="Node2D/Tally"]
 top_level = true
-position = Vector2(127, -80)
+position = Vector2(540, -240)
 script = ExtResource("3_ndjvv")
 
 [node name="Yang" type="Sprite2D" parent="Node2D/Tally/YingTangTally"]
-scale = Vector2(0.08639758, 0.08639758)
+scale = Vector2(0.32, 0.32)
 texture = ExtResource("4_5x2tj")
 
 [node name="YangPart" type="CPUParticles2D" parent="Node2D/Tally/YingTangTally/Yang"]
@@ -229,7 +219,7 @@ scale_amount_min = 2.0
 scale_amount_max = 6.0
 
 [node name="Yin" type="Sprite2D" parent="Node2D/Tally/YingTangTally"]
-scale = Vector2(0.08639758, 0.08639758)
+scale = Vector2(0.32, 0.32)
 texture = ExtResource("5_5pbac")
 
 [node name="YinPart" type="CPUParticles2D" parent="Node2D/Tally/YingTangTally/Yin"]

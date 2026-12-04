@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://c7a6cijicq3rd"]
+[gd_scene format=3 uid="uid://c7a6cijicq3rd"]
 
 [ext_resource type="Script" uid="uid://btxblnn0xcf64" path="res://scripts/ball.gd" id="1_d73vv"]
 [ext_resource type="Script" uid="uid://wytq8piaqmrc" path="res://scripts/SpringPhysics.gd" id="2_ul5l2"]
@@ -10,7 +10,7 @@
 [ext_resource type="AudioStream" uid="uid://hixoeupabdi2" path="res://assets/sfx/pongbounce.mp3" id="7_o1jpy"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ig1eg"]
-radius = 5.0
+radius = 22.5
 
 [sub_resource type="Gradient" id="Gradient_2svwt"]
 offsets = PackedFloat32Array(0.43571427, 1)
@@ -18,12 +18,12 @@ colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_b0g53"]
 gradient = SubResource("Gradient_2svwt")
-width = 10
-height = 10
+width = 45
+height = 45
 fill = 1
 fill_from = Vector2(0.44607842, 0.4509804)
 
-[node name="Ball" type="CharacterBody2D" groups=["Ball"]]
+[node name="Ball" type="CharacterBody2D" unique_id=715262159 groups=["Ball"]]
 collision_layer = 2
 collision_mask = 7
 motion_mode = 1
@@ -31,46 +31,46 @@ wall_min_slide_angle = 3.14159
 platform_on_leave = 2
 script = ExtResource("1_d73vv")
 
-[node name="PhysicsArrowsPackage" parent="." node_paths=PackedStringArray("body_to_observe") instance=ExtResource("5_2svwt")]
+[node name="PhysicsArrowsPackage" parent="." unique_id=1285345147 node_paths=PackedStringArray("body_to_observe") instance=ExtResource("5_2svwt")]
 body_to_observe = NodePath("..")
 velocity_arrow_multiplier = 0.1
 accel_arrow_multiplier = 1
 hide_text = true
 hide_vectors = true
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=653996048]
 shape = SubResource("CircleShape2D_ig1eg")
 
-[node name="SpringX" type="Node" parent="."]
+[node name="SpringX" type="Node" parent="." unique_id=56190336]
 script = ExtResource("2_ul5l2")
 tension = 50.0
 damping = 0.0
 
-[node name="SpringY" type="Node" parent="."]
+[node name="SpringY" type="Node" parent="." unique_id=1606498650]
 script = ExtResource("2_ul5l2")
 tension = 50.0
 damping = 0.0
 
-[node name="VisualFollowLine" parent="." instance=ExtResource("3_dqebh")]
-wiggle = 0.5
+[node name="VisualFollowLine" parent="." unique_id=1460702820 instance=ExtResource("3_dqebh")]
+wiggle = 2.25
 
-[node name="DebugMode" type="Node" parent="."]
+[node name="DebugMode" type="Node" parent="." unique_id=506046538]
 script = ExtResource("4_dqebh")
 
-[node name="Polygon2D" type="Polygon2D" parent="."]
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=711402628]
 texture = SubResource("GradientTexture2D_b0g53")
-texture_offset = Vector2(4.795, 4.585)
-polygon = PackedVector2Array(0, -5, 3, -4, 5, 0, 4, 4, 0, 5, -3, 4, -5, 0, -4, -3)
+texture_offset = Vector2(21.5775, 20.6325)
+polygon = PackedVector2Array(0, -22.5, 13.5, -18, 22.5, 0, 18, 18, 0, 22.5, -13.5, 18, -22.5, 0, -18, -13.5)
 
-[node name="Sounds" type="Node" parent="."]
+[node name="Sounds" type="Node" parent="." unique_id=497207855]
 
-[node name="Ink1" type="AudioStreamPlayer" parent="Sounds"]
+[node name="Ink1" type="AudioStreamPlayer" parent="Sounds" unique_id=845816713]
 stream = ExtResource("6_o1jpy")
 max_polyphony = 10
 
-[node name="BallHit" type="AudioStreamPlayer2D" parent="Sounds"]
+[node name="BallHit" type="AudioStreamPlayer2D" parent="Sounds" unique_id=2076335929]
 stream = ExtResource("6_lp32b")
 
-[node name="BallBounce" type="AudioStreamPlayer2D" parent="Sounds"]
+[node name="BallBounce" type="AudioStreamPlayer2D" parent="Sounds" unique_id=463168009]
 stream = ExtResource("7_o1jpy")
 max_polyphony = 10

@@ -2,9 +2,5 @@ class_name StrengthBallUpgrade extends BallUpgrade
 
 @export var strength : float = 50.0
 
-func do_upgrade() -> void:
-	SignalBus.emit_signal("upgrade_ball", self)
-
-
 func upgrade_ball(ball : Ball) -> void:
-	ball.strength += strength
+	ball.strength = maxf(ball.strength + strength * Ball.WORLD_SCALE * 0.5, Ball.MIN_STRENGTH)

@@ -1,8 +1,10 @@
-[gd_scene load_steps=51 format=3 uid="uid://fyyoe5vf3xm1"]
+[gd_scene format=3 uid="uid://fyyoe5vf3xm1"]
 
 [ext_resource type="Script" uid="uid://dymxf0txidqa8" path="res://scripts/player.gd" id="1_g2brh"]
-[ext_resource type="SpriteFrames" uid="uid://buhnbv2tedvcn" path="res://REALREALREALLAHAA.tres" id="2_yi2kj"]
+[ext_resource type="SpriteFrames" uid="uid://cef7m282uumfv" path="res://nanimations.tres" id="2_yi2kj"]
 [ext_resource type="Script" uid="uid://dhmrpw5gokk5h" path="res://scripts/player_animation_c.gd" id="3_dn4c7"]
+[ext_resource type="Script" uid="uid://csmp42hi41r7r" path="res://scripts/player_ability_manager.gd" id="9_cibgq"]
+[ext_resource type="Texture2D" uid="uid://dib51u375738y" path="res://assets/arrow.png" id="10_mfdas"]
 [ext_resource type="Script" uid="uid://ytgykf1yg2ik" path="res://scenes/sound_controller.gd" id="12_7pl6r"]
 [ext_resource type="AudioStream" uid="uid://duqxkj7ji5bxx" path="res://assets/sfx/footstep.mp3" id="13_x5gf8"]
 [ext_resource type="AudioStream" uid="uid://ccsyrcfloglo7" path="res://assets/sfx/jump.mp3" id="14_42hdn"]
@@ -10,8 +12,8 @@
 [ext_resource type="AudioStream" uid="uid://bc32x238qoxhd" path="res://assets/sfx/landonground.mp3" id="16_wqsd8"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nckey"]
-radius = 5.0
-height = 20.0
+radius = 22.5
+height = 90.0
 
 [sub_resource type="Curve" id="Curve_yi2kj"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
@@ -24,6 +26,9 @@ point_count = 2
 [sub_resource type="Gradient" id="Gradient_mfdas"]
 colors = PackedColorArray(1, 1, 1, 0.5372549, 1, 1, 1, 0)
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_weapon_circle"]
+radius = 135.0
+
 [sub_resource type="Animation" id="Animation_xvfxd"]
 length = 0.001
 tracks/0/type = "value"
@@ -35,276 +40,276 @@ tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
-"update": 1,
+"update": 0,
 "values": [&"idle"]
 }
 
 [sub_resource type="Animation" id="Animation_7pl6r"]
 resource_name = "hit_air_right"
 length = 0.4
-tracks/0/type = "value"
+tracks/0/type = "method"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:animation")
+tracks/0/path = NodePath("Sprite2D")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [&"air_hit_right"]
-}
-tracks/1/type = "method"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [&"", 1.0, false],
 "method": &"play"
 }]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:animation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [&"air_hit_right"]
 }
 
 [sub_resource type="Animation" id="Animation_x5gf8"]
 resource_name = "hit_air_up"
 length = 0.4
-tracks/0/type = "value"
+tracks/0/type = "method"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:animation")
+tracks/0/path = NodePath("Sprite2D")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [&"air_hit_up"]
-}
-tracks/1/type = "method"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [&"", 1.0, false],
 "method": &"play"
 }]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:animation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [&"air_hit_up"]
 }
 
 [sub_resource type="Animation" id="Animation_mfdas"]
 resource_name = "hit_down"
 length = 0.403
-tracks/0/type = "value"
+tracks/0/type = "method"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:animation")
+tracks/0/path = NodePath("Sprite2D")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [&"hit_right"]
-}
-tracks/1/type = "method"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [&"", 1.0, false],
 "method": &"play"
 }]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:animation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [&"hit_right"]
 }
 
 [sub_resource type="Animation" id="Animation_dn4c7"]
 resource_name = "hit_right"
 length = 0.434
-tracks/0/type = "value"
+tracks/0/type = "method"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:animation")
+tracks/0/path = NodePath("Sprite2D")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [&"hit_right"]
-}
-tracks/1/type = "method"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [&"", 1.0, false],
 "method": &"play"
 }]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:animation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [&"hit_right"]
 }
 
 [sub_resource type="Animation" id="Animation_cibgq"]
 resource_name = "hit_top"
 length = 0.4435
-tracks/0/type = "value"
+tracks/0/type = "method"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:animation")
+tracks/0/path = NodePath("Sprite2D")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [&"hit_up"]
-}
-tracks/1/type = "method"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [&"", 1.0, false],
 "method": &"play"
 }]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:animation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [&"hit_up"]
 }
 
 [sub_resource type="Animation" id="Animation_ws0vm"]
 resource_name = "idle"
-tracks/0/type = "value"
+tracks/0/type = "method"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:animation")
+tracks/0/path = NodePath("Sprite2D")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [&"idle"]
-}
-tracks/1/type = "method"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [&"", 1.0, false],
 "method": &"play"
 }]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:animation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [&"idle"]
 }
 
 [sub_resource type="Animation" id="Animation_rhr3r"]
 resource_name = "jump"
-tracks/0/type = "value"
+tracks/0/type = "method"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:animation")
+tracks/0/path = NodePath("Sprite2D")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [&"jump"]
-}
-tracks/1/type = "method"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [&"", 1.0, false],
 "method": &"play"
 }]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:animation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [&"jump"]
 }
 
 [sub_resource type="Animation" id="Animation_yi2kj"]
 resource_name = "land"
 length = 0.2
-tracks/0/type = "value"
+tracks/0/type = "method"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:animation")
+tracks/0/path = NodePath("Sprite2D")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [&"land"]
-}
-tracks/1/type = "method"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [&"", 1.0, false],
 "method": &"play"
 }]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:animation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [&"land"]
 }
 
 [sub_resource type="Animation" id="Animation_8nwgm"]
 resource_name = "land_moving"
 length = 0.2
-tracks/0/type = "value"
+tracks/0/type = "method"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:animation")
+tracks/0/path = NodePath("Sprite2D")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [&"land"]
-}
-tracks/1/type = "method"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [&"", 1.0, false],
 "method": &"play"
 }]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:animation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [&"land"]
 }
 
 [sub_resource type="Animation" id="Animation_t53lx"]
@@ -318,37 +323,37 @@ tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
-"update": 1,
+"update": 0,
 "values": [&"top"]
 }
 
 [sub_resource type="Animation" id="Animation_4vejd"]
 resource_name = "walk"
-tracks/0/type = "value"
+tracks/0/type = "method"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:animation")
+tracks/0/path = NodePath("Sprite2D")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [&"walk"]
-}
-tracks/1/type = "method"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [&"", 1.0, false],
 "method": &"play"
 }]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:animation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [&"walk"]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_yi2kj"]
@@ -377,14 +382,17 @@ animation = &"hit_top"
 animation = &"hit_down"
 
 [sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_inrnk"]
-blend_point_0/node = SubResource("AnimationNodeAnimation_8nwgm")
-blend_point_0/pos = 0.0
-blend_point_1/node = SubResource("AnimationNodeAnimation_7pl6r")
-blend_point_1/pos = -1.0
-blend_point_2/node = SubResource("AnimationNodeAnimation_x5gf8")
-blend_point_2/pos = 1.0
 snap = 1.0
 blend_mode = 1
+blend_point_0/node = SubResource("AnimationNodeAnimation_8nwgm")
+blend_point_0/pos = 0.0
+blend_point_0/name = &"0"
+blend_point_1/node = SubResource("AnimationNodeAnimation_7pl6r")
+blend_point_1/pos = -1.0
+blend_point_1/name = &"1"
+blend_point_2/node = SubResource("AnimationNodeAnimation_x5gf8")
+blend_point_2/pos = 1.0
+blend_point_2/name = &"2"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yi2kj"]
 animation = &"hit_air_right"
@@ -393,11 +401,13 @@ animation = &"hit_air_right"
 animation = &"hit_air_up"
 
 [sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_cibgq"]
+blend_mode = 1
 blend_point_0/node = SubResource("AnimationNodeAnimation_yi2kj")
 blend_point_0/pos = 0.0
+blend_point_0/name = &"0"
 blend_point_1/node = SubResource("AnimationNodeAnimation_cibgq")
 blend_point_1/pos = -1.0
-blend_mode = 1
+blend_point_1/name = &"1"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wqsd8"]
 animation = &"idle"
@@ -469,26 +479,26 @@ length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:rotation")
+tracks/0/path = NodePath("Sprite2D:scale")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [0.0]
+"values": [Vector2(4.356089, 4.356089)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D:scale")
+tracks/1/path = NodePath("Sprite2D:rotation")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(0.96801984, 0.96801984)]
+"values": [0.0]
 }
 
 [sub_resource type="Animation" id="Animation_42hdn"]
@@ -497,26 +507,26 @@ length = 1.7
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:rotation")
+tracks/0/path = NodePath("Sprite2D:scale")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.75, 1.6),
+"times": PackedFloat32Array(0, 0.75, 1.6666666),
 "transitions": PackedFloat32Array(0.3, 4, 1),
 "update": 0,
-"values": [0.0, 0.2592907, 0.0]
+"values": [Vector2(4.356089, 4.356089), Vector2(6.871196, 6.871196), Vector2(4.356089, 4.356089)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D:scale")
+tracks/1/path = NodePath("Sprite2D:rotation")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.75, 1.6666666),
+"times": PackedFloat32Array(0, 0.75, 1.6),
 "transitions": PackedFloat32Array(0.3, 4, 1),
 "update": 0,
-"values": [Vector2(0.96801984, 0.96801984), Vector2(1.5269324, 1.5269324), Vector2(0.96801984, 0.96801984)]
+"values": [0.0, 0.2592907, 0.0]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_inrnk"]
@@ -528,55 +538,51 @@ _data = {
 [sub_resource type="Gradient" id="Gradient_yi2kj"]
 colors = PackedColorArray(0.45840502, 0.45840508, 0.45840502, 1, 1, 1, 1, 1)
 
-[node name="Player" type="CharacterBody2D" groups=["Hitable", "Player"]]
+[node name="Player" type="CharacterBody2D" unique_id=684891767 groups=["Hitable", "Player"]]
 collision_layer = 4
 script = ExtResource("1_g2brh")
-jump_strength = 150
-speed = 150
+aim_visual_length = 40.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 2)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=204386881]
+position = Vector2(0, 9)
 shape = SubResource("CapsuleShape2D_nckey")
 
-[node name="Sprite2D" type="AnimatedSprite2D" parent="."]
+[node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=1996684891]
 texture_filter = 3
-position = Vector2(0, 12)
-scale = Vector2(0.96801984, 0.96801984)
+position = Vector2(0, 54)
+scale = Vector2(4.356089, 4.356089)
 sprite_frames = ExtResource("2_yi2kj")
 animation = &"idle"
-frame_progress = 0.054804955
 offset = Vector2(2, -11)
 
-[node name="Weapon" type="Area2D" parent="."]
+[node name="Weapon" type="Area2D" parent="." unique_id=840568491]
 collision_layer = 0
-collision_mask = 2
+collision_mask = 6
 
-[node name="CPUParticles2D" type="CPUParticles2D" parent="Weapon"]
+[node name="CPUParticles2D" type="CPUParticles2D" parent="Weapon" unique_id=276301119]
 emitting = false
 amount = 25
 one_shot = true
 explosiveness = 1.0
 gravity = Vector2(0, 0)
-initial_velocity_min = 58.48
-initial_velocity_max = 140.35
-damping_min = 98.83
-damping_max = 98.83
-scale_amount_max = 2.0
+initial_velocity_min = 263.16
+initial_velocity_max = 631.58
+damping_min = 444.74
+damping_max = 444.74
+scale_amount_min = 4.5
+scale_amount_max = 9.0
 split_scale = true
 scale_curve_x = SubResource("Curve_yi2kj")
 scale_curve_y = SubResource("Curve_cibgq")
 color_ramp = SubResource("Gradient_mfdas")
 
-[node name="CollisionShape2D" type="CollisionPolygon2D" parent="Weapon"]
-position = Vector2(1, -0.5)
-polygon = PackedVector2Array(3, -5.5, 3, -0.3101864, 3, 7.5, 22, 19.5, 36, 0.5, 21, -20.5)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Weapon" unique_id=1227923397]
+shape = SubResource("CircleShape2D_weapon_circle")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_yi2kj")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1500546259]
+libraries/ = SubResource("AnimationLibrary_yi2kj")
 
-[node name="AnimationTree" type="AnimationTree" parent="."]
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=41679905]
 tree_root = SubResource("AnimationNodeStateMachine_xvfxd")
 anim_player = NodePath("../AnimationPlayer")
 parameters/conditions/hitting = false
@@ -584,53 +590,58 @@ parameters/Hit/blend_position = -0.106060624
 parameters/Hit_Air/blend_position = 0.0
 script = ExtResource("3_dn4c7")
 
-[node name="SoundController" type="Node" parent="."]
+[node name="SoundController" type="Node" parent="." unique_id=398379186]
 script = ExtResource("12_7pl6r")
 
-[node name="FootTimer" type="Timer" parent="SoundController"]
+[node name="FootTimer" type="Timer" parent="SoundController" unique_id=1479632508]
 wait_time = 0.2
 
-[node name="FootStep" type="AudioStreamPlayer2D" parent="SoundController/FootTimer"]
+[node name="FootStep" type="AudioStreamPlayer2D" parent="SoundController/FootTimer" unique_id=402946281]
 position = Vector2(2, 23)
 stream = ExtResource("13_x5gf8")
 volume_db = -12.187
 max_polyphony = 10
 
-[node name="Ink2" type="AudioStreamPlayer" parent="SoundController"]
+[node name="Ink2" type="AudioStreamPlayer" parent="SoundController" unique_id=728616029]
 stream = ExtResource("14_inrnk")
 
-[node name="Jump" type="AudioStreamPlayer2D" parent="SoundController"]
+[node name="Jump" type="AudioStreamPlayer2D" parent="SoundController" unique_id=1738078296]
 stream = ExtResource("14_42hdn")
 
-[node name="Landonground" type="AudioStreamPlayer" parent="SoundController"]
+[node name="Landonground" type="AudioStreamPlayer" parent="SoundController" unique_id=1523577]
 stream = ExtResource("16_wqsd8")
 
-[node name="Sprite2D2" type="Sprite2D" parent="."]
+[node name="Sprite2D2" type="Sprite2D" parent="." unique_id=667761610]
 
-[node name="Jump" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_inrnk")
-}
+[node name="Jump" type="AnimationPlayer" parent="." unique_id=392610458]
+libraries/ = SubResource("AnimationLibrary_inrnk")
 
-[node name="CPUParticles2D" type="CPUParticles2D" parent="."]
-position = Vector2(1, 12.000001)
+[node name="CPUParticles2D" type="CPUParticles2D" parent="." unique_id=276694888]
+position = Vector2(4.5, 54)
 rotation = -1.5471163
 emitting = false
 amount = 25
 one_shot = true
 explosiveness = 1.0
 emission_shape = 3
-emission_rect_extents = Vector2(0.95, 3.005)
+emission_rect_extents = Vector2(4.275, 13.5225)
 gravity = Vector2(0, 0)
-initial_velocity_min = 5.85
-initial_velocity_max = 29.24
-damping_min = 52.046
-damping_max = 56.14
-scale_amount_max = 2.0
+initial_velocity_min = 26.325
+initial_velocity_max = 131.58
+damping_min = 234.207
+damping_max = 252.63
+scale_amount_min = 4.5
+scale_amount_max = 9.0
 split_scale = true
 scale_curve_x = SubResource("Curve_yi2kj")
 scale_curve_y = SubResource("Curve_cibgq")
 color_ramp = SubResource("Gradient_mfdas")
 color_initial_ramp = SubResource("Gradient_yi2kj")
+
+[node name="PlayerAbilityManager" type="Node2D" parent="." unique_id=2052604585]
+script = ExtResource("9_cibgq")
+
+[node name="Arrow" type="Sprite2D" parent="." unique_id=1721674867]
+texture = ExtResource("10_mfdas")
 
 [connection signal="timeout" from="SoundController/FootTimer" to="SoundController/FootTimer/FootStep" method="play"]

@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://tfho8d1p7wdl"
+path="res://.godot/imported/circle.aseprite-8b8d556b0aa33b7f1fd9965346580750.res"
+
+[deps]
+
+source_file="res://UI/circle.aseprite"
+dest_files=["res://.godot/imported/circle.aseprite-8b8d556b0aa33b7f1fd9965346580750.res"]
+
+[params]
+

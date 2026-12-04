@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://qct1a6fytgnl"]
+
+[ext_resource type="Script" uid="uid://ixwcjyfjghip" path="res://Abilities/Scripts/acrylic_wounds.gd" id="1_aw"]
+[ext_resource type="Texture2D" uid="uid://cecdyvr5bxxp0" path="res://assets/abilities/acrylic_wounds.PNG" id="2_5bnfu"]
+
+[node name="AcrylicWounds" type="Node" unique_id=1385332470]
+script = ExtResource("1_aw")
+ability_id = "acrylic_wounds"
+icon = ExtResource("2_5bnfu")

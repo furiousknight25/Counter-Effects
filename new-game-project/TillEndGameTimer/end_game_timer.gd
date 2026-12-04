@@ -1,5 +1,5 @@
 extends Timer
-@onready var progress_bar: ProgressBar = $ProgressBar
+@onready var progress_bar: ProgressBar = get_node_or_null("ProgressBar")
 
 var round_start : bool = false
 
@@ -7,22 +7,17 @@ func _on_timeout():
 	Music.transition_to_shop()
 
 func _process(_delta: float) -> void:
-	
-	if round_start == true:
-		progress_bar.value = lerp(0.0,100.0, time_left/wait_time)
-	
-	if Input.is_action_just_pressed("ui_right"): 
-		start(.2)
-		wait_time = 20.0
+	if round_start and progress_bar != null and wait_time > 0.0:
+		progress_bar.value = lerp(0.0, 100.0, time_left / wait_time)
 
 func _ready() -> void:
 	SignalBus.connect("reset", reset)
 	SignalBus.connect("ball_hit", start_round)
 
-
 func reset() -> void:
 	round_start = false
-	progress_bar.value = 100
+	if progress_bar != null:
+		progress_bar.value = 100
 	stop()
 
 var start_real = false

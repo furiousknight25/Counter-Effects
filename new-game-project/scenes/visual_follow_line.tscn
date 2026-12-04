@@ -12,7 +12,7 @@ colors = PackedColorArray(0, 0, 0, 0, 1, 1, 1, 1)
 
 [node name="VisualFollowLine" type="Line2D"]
 top_level = true
-width = 5.0
+width = 22.5
 width_curve = SubResource("Curve_mcdg6")
 gradient = SubResource("Gradient_lirng")
 script = ExtResource("1_lirng")

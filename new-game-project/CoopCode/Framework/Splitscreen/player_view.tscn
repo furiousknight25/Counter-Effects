@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://d3en6jxphfac4"]
+
+[ext_resource type="Script" uid="uid://bnv1lhsbc4s54" path="res://CoopCode/Framework/Splitscreen/player_view.gd" id="1_keegh"]
+
+[node name="Player View" type="SubViewportContainer" unique_id=455173109]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+stretch = true
+script = ExtResource("1_keegh")
+
+[node name="SubViewport" type="SubViewport" parent="." unique_id=1616282869]
+unique_name_in_owner = true
+handle_input_locally = false
+size = Vector2i(2, 2)
+render_target_update_mode = 4
+
+[node name="Camera2D" type="Camera2D" parent="SubViewport" unique_id=1977641057]
+unique_name_in_owner = true
+process_mode = 4
+
+[node name="Camera3D" type="Camera3D" parent="SubViewport" unique_id=949264647]
+unique_name_in_owner = true
+process_mode = 4

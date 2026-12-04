@@ -1,90 +1,228 @@
-class_name GameStateManager extends Node
+class_name GameStateManager extends Game2D
 
+const ARENA_SIZE := Vector2(1080.0, 1080.0)
+const PLAYER_SPAWN_OFFSET_X := 72.0
+const TUTORIAL_LEVEL_PATH := "res://Levels/Level Scenes/Tutorial.tscn"
+
+# @deprecated Multi-level progression is deprecated; only Tutorial is active for now.
 var level_idx : int = 0
-var level_dif_time = [50,40,30,20,20]
+# @deprecated Multi-level round duration table kept inert while using Tutorial only.
+var level_dif_time = [50, 40, 30, 20, 20]
 @export var scenes : Dictionary[String, PackedScene]
 
-@export var rouge_like_levels : Array[PackedScene]
+# @deprecated Multi-level roguelike pool disabled; use Tutorial level only.
+@export var rouge_like_levels : Array[PackedScene] = []
+@onready var arena_root: Node2D = $ArenaRoot
 @onready var transition_manager: TransitionManager = $TransitionManager
-@onready var upgrade_array : Array[Upgrade]
-@export var active_level: Level 
-@onready var ball: Ball = $Ball
-@onready var player: Player = %Player
-@onready var ui: Control = $UI
-@onready var inking: Inking = $UI/Inking
-@onready var animation_player: AnimationPlayer = $UI/Inking/SubViewportInk/AnimationPlayer
+@export var active_level: Level
+@onready var ball: Ball = $ArenaRoot/Ball
+var players: Array[Player] = []
+var player: Player:
+	get:
+		return players[0] if !players.is_empty() else null
+@onready var inking: Inking = $ArenaRoot/Inking
+@onready var animation_player: AnimationPlayer = $ArenaRoot/Inking/AnimationPlayer
+@onready var end_game_timer: Timer = $EndGameTimer
+@onready var debug_skip_button: Button = get_node_or_null("UILayer/DebugSkipButton")
+@onready var shop_ui: Control = get_node_or_null("UILayer/ShopUI")
 
-signal done_anim 
+signal done_anim
 
-var taken_upgrades : Array[String] = []
+var _switching : bool = false
 
 func _ready() -> void:
 	SignalBus.connect("switch_scene", switch_scene)
+	SignalBus.connect("player_ko", _on_player_ko)
+	if debug_skip_button != null:
+		debug_skip_button.visible = Director != null and Director.debug_mode
+		debug_skip_button.pressed.connect(debug_skip_phase)
+	# Standalone fallback when launching game_state_manager.tscn directly (debug).
+	if players.is_empty() and PLAYER_SCENE != "" and get_parent() == get_tree().root:
+		CoopInput.ensure_default_assignments()
+		var default_joined: Array[bool] = [true, true, false, false]
+		start(2, default_joined, false)
+
+func _process(_delta: float) -> void:
+	var allow_debug := Director != null and Director.debug_mode
+	if debug_skip_button != null and debug_skip_button.visible != allow_debug:
+		debug_skip_button.visible = allow_debug
+	if allow_debug and InputMap.has_action("debug_skip") and Input.is_action_just_pressed("debug_skip"):
+		debug_skip_phase()
+
+func debug_skip_phase() -> void:
+	if _switching or (Director != null and not Director.debug_mode):
+		return
+	if active_level != null and active_level.name == "Final":
+		return
+	if active_level != null and active_level.name == "Shop":
+		switch_scene("next_level")
+		return
+	if end_game_timer != null:
+		end_game_timer.reset()
+	if inking != null:
+		inking.debug_skip_round_evaluation()
+
+func start(player_count: int, joined_players: Array[bool], zoom_matching: bool) -> void:
+	var am_clean := get_node_or_null("/root/AbilityManager")
+	for old_p in players:
+		if is_instance_valid(old_p):
+			if am_clean != null and am_clean.has_method("unregister_player"):
+				am_clean.unregister_player(old_p)
+			if old_p.get_parent() != null:
+				old_p.get_parent().remove_child(old_p)
+			old_p.queue_free()
+	players.clear()
+	CoopInput.ensure_default_assignments()
+	super.start(player_count, joined_players, zoom_matching)
+	var spawn_pos : Vector2 = active_level.player.position if (active_level != null and active_level.player != null) else Vector2(216.0, 304.0)
+	for child in get_children():
+		if child is Player:
+			var p := child as Player
+			p.reparent(arena_root, false)
+			players.append(p)
+			var offset_x : float = (p.player_number - 1) * PLAYER_SPAWN_OFFSET_X
+			p.position = spawn_pos + Vector2(offset_x, 0)
+			p.invince_time = 0.5
+			p._apply_player_appearance()
+			var am := get_node_or_null("/root/AbilityManager")
+			if am != null and am.has_method("register_player"):
+				am.register_player(p)
+	if active_level != null and active_level.ball != null and ball != null:
+		ball.position = active_level.ball.position
+
+func _on_player_ko(ko_player_num: int, attacker_num: int) -> void:
+	if _switching:
+		return
+	if end_game_timer != null:
+		end_game_timer.reset()
+	for p in players:
+		if is_instance_valid(p):
+			p.set_combat_locked(true)
+	for b in get_tree().get_nodes_in_group("Ball"):
+		if is_instance_valid(b) and b.has_method("set_state_freezing"):
+			b.set_state_freezing()
+	var winner_num := attacker_num if (attacker_num == 1 or attacker_num == 2) else (2 if ko_player_num == 1 else 1)
+	if inking != null:
+		inking.iterate_pixels(winner_num)
 
 func switch_scene(location : String):
-	if level_idx == 3: 
-		SignalBus.emit_signal("final")
+	if _switching:
 		return
-		
+	_switching = true
+
 	disable_scene()
 	await done_anim
-	var loaded_scene : Level
-	
+	if not is_inside_tree():
+		_switching = false
+		return
+
+	var loaded_scene : Level = null
+	var going_to_final := false
+
 	match location:
 		"next_level":
-			level_idx += 1
-			if level_idx <= 3:
-				loaded_scene = rouge_like_levels[randi_range(0, rouge_like_levels.size() - 1)].instantiate()
-				Music.transition_to_open_your_mind()
-				$UI/EndGameTimer.wait_time = level_dif_time[level_idx]
+			if PvPManager.is_match_over():
+				going_to_final = true
+				loaded_scene = scenes.get("final").instantiate()
 			else:
-				loaded_scene = scenes.get('final').instantiate()
+				loaded_scene = _instantiate_tutorial_level()
+				Music.transition_to_open_your_mind()
 		"shop":
-			loaded_scene = scenes.get('shop').instantiate()
+			if PvPManager.is_match_over():
+				going_to_final = true
+				SignalBus.match_ended.emit(PvPManager.get_match_winner())
+				loaded_scene = scenes.get("final").instantiate()
+			else:
+				loaded_scene = scenes.get("shop").instantiate()
 		"Level_1":
-			loaded_scene = scenes.get('1').instantiate()
-	
-	if loaded_scene.player != null:
-		player.pos_tween(loaded_scene.player.position)
-	else:
-		player.pos_tween(Vector2(32, 157))
-	#get_tree().paused = true
-	
-	loaded_scene.position.x = 280
-	add_child.call_deferred(loaded_scene)
+			# @deprecated Legacy multi-level trigger kept compatible; routes to Tutorial.
+			loaded_scene = _instantiate_tutorial_level()
+
+	if loaded_scene == null:
+		_switching = false
+		return
+
+	var entering_shop := (location.to_lower() == "shop" and not going_to_final)
+	var target_pos : Vector2 = loaded_scene.player.position if loaded_scene.player != null else Vector2(135.0, 883.0)
+	for p in players:
+		if is_instance_valid(p):
+			var offset_x : float = (p.player_number - 1) * PLAYER_SPAWN_OFFSET_X
+			p.pos_tween(target_pos + Vector2(offset_x, 0), not entering_shop)
+
+	loaded_scene.position = Vector2(ARENA_SIZE.x, 0.0)
+	arena_root.add_child(loaded_scene)
 	transition_manager.node1 = active_level
 	transition_manager.node2 = loaded_scene
-	
+
+	if entering_shop:
+		inking.set_camera_mode("shop")
+	else:
+		inking.set_camera_mode("arena")
+		inking.configure_level_objects(level_idx)
+
 	transition_manager.transition_scenes()
 	await transition_manager.transition_finished
+	if not is_inside_tree():
+		_switching = false
+		return
+
+	if is_instance_valid(active_level):
+		active_level.queue_free()
+	active_level = loaded_scene
+
 	if loaded_scene.starting_image != null:
 		SignalBus.emit_signal("reset_ink", loaded_scene.starting_image)
-	else: SignalBus.emit_signal("reset_ink", null)
-	
-	active_level.queue_free()
-	active_level = loaded_scene
+	else:
+		SignalBus.emit_signal("reset_ink", null)
+
 	start_scene()
-	
+
 	if loaded_scene.ball != null:
 		ball.position = loaded_scene.ball.position
 	else:
-		ball.position = Vector2(-10, -10)
-	
-	if location == "Shop": inking.shop()
+		ball.position = Vector2(-200, -200)
+
+	if entering_shop:
+		inking.shop()
+	if going_to_final:
+		SignalBus.emit_signal("final")
+
+	_switching = false
+	if entering_shop and shop_ui != null and shop_ui.has_method("open_shop"):
+		shop_ui.open_shop()
 
 func disable_scene():
-	animation_player.play('close')
-	player.set_freeze(true)
-	ball.set_state_freezing()
+	if shop_ui != null and shop_ui.has_method("close_shop"):
+		shop_ui.close_shop()
+	animation_player.play("close")
+	for p in players:
+		if is_instance_valid(p):
+			p.set_combat_locked(false)
+			p.set_freeze(true)
+	for b in get_tree().get_nodes_in_group("Ball"):
+		if is_instance_valid(b):
+			if b != ball and b.has_method("despawn"):
+				b.despawn()
+			elif b.has_method("set_state_freezing"):
+				b.set_state_freezing()
 
 func start_scene():
-	animation_player.play('open')
+	animation_player.play("open")
+	var in_shop := (active_level != null and active_level.name == "Shop")
+	for p in players:
+		if is_instance_valid(p):
+			p.reset_for_round()
+			p.set_combat_locked(in_shop)
+			p.set_freeze(in_shop)
 	ball.set_state_moving()
 	ball.velocity = Vector2.ZERO
 	ball.speed = 0
 
-func add_upgrade_to_array(upgrade : Upgrade):
-	upgrade_array.append(upgrade)
+func _instantiate_tutorial_level() -> Level:
+	var tutorial_packed := scenes.get("0", null) as PackedScene
+	if tutorial_packed == null and ResourceLoader.exists(TUTORIAL_LEVEL_PATH):
+		tutorial_packed = load(TUTORIAL_LEVEL_PATH) as PackedScene
+	return tutorial_packed.instantiate() as Level if tutorial_packed != null else null
 
 func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 	if anim_name == "close":

@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" load_steps=101 format=3 uid="uid://buhnbv2tedvcn"]
+[gd_resource type="SpriteFrames" format=3 uid="uid://buhnbv2tedvcn"]
 
-[ext_resource type="Texture2D" path="res://.godot/imported/animations.aseprite-f9bcbc41da6af8f0719fa067ff4343f1.animations.texture.res" id="1_g3y5a"]
+[ext_resource type="Texture2D" uid="uid://bg7xk4sbowye4" path="res://assets/icon.png" id="1_g3y5a"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_10tqf"]
 atlas = ExtResource("1_g3y5a")
@@ -428,7 +428,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_dpdv3")
 }],
-"loop": false,
+"loop": 0,
 "name": &"air_hit_right",
 "speed": 20.0
 }, {
@@ -472,7 +472,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_b46r7")
 }],
-"loop": false,
+"loop": 0,
 "name": &"air_hit_up",
 "speed": 20.0
 }, {
@@ -507,7 +507,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_vuyjd")
 }],
-"loop": false,
+"loop": 0,
 "name": &"hit_right",
 "speed": 20.0
 }, {
@@ -542,7 +542,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_rjmd3")
 }],
-"loop": false,
+"loop": 0,
 "name": &"hit_up",
 "speed": 20.0
 }, {
@@ -610,7 +610,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_81wul")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 20.0
 }, {
@@ -654,7 +654,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_y0mff")
 }],
-"loop": false,
+"loop": 0,
 "name": &"jump",
 "speed": 15.0
 }, {
@@ -683,7 +683,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_k64pd")
 }],
-"loop": false,
+"loop": 0,
 "name": &"land",
 "speed": 20.0
 }, {
@@ -691,7 +691,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_y0mff")
 }],
-"loop": false,
+"loop": 0,
 "name": &"top",
 "speed": 15.0
 }, {
@@ -756,7 +756,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_k1u7q")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk",
 "speed": 15.0
 }]

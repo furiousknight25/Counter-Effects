@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" path="res://.godot/imported/Sprite-0001.aseprite-740e71aa2645bbdfaba7debcd986fbce.Sprite-0001.texture.res" id="1_qf7mj"]
 
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_dmwdl"]
-points = PackedVector2Array(5, 0, 0, -5, -5, 0, 0, 15)
+points = PackedVector2Array(22.5, 0, 0, -22.5, -22.5, 0, 0, 67.5)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_o8sd5"]
 atlas = ExtResource("1_qf7mj")
@@ -38,6 +38,7 @@ shape = SubResource("ConvexPolygonShape2D_dmwdl")
 debug_color = Color(0.9584257, 3.080368e-06, 0.5298511, 0.41960785)
 
 [node name="AnimatedSprite2D2" type="AnimatedSprite2D" parent="."]
-position = Vector2(0, 4)
+position = Vector2(0, 18)
+scale = Vector2(4.5, 4.5)
 sprite_frames = SubResource("SpriteFrames_f1430")
 animation = &"off"

@@ -17,5 +17,10 @@ func _process(_delta):
 			fullscreen = false
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	
-	if Input.is_action_just_pressed('restart'):
+	if Input.is_action_just_pressed('restart') and get_tree().current_scene != null:
+		PvPManager.reset_match()
+		CoopInput.reset_all()
+		var am := get_node_or_null("/root/AbilityManager")
+		if am != null and am.has_method("reset_match"):
+			am.reset_match()
 		get_tree().reload_current_scene()

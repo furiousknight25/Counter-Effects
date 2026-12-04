@@ -25,8 +25,8 @@ func set_bw(b,w):
 		ying_tang_tally.mark(true)
 	black = b
 	white = w
-	position.y = 25
+	position.y = 112.0
 
 
 func reset():
-	position.y = -31
+	position.y = -140.0

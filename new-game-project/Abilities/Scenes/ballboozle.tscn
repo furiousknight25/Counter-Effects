@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Abilities/Scripts/ballboozle.gd" id="1_bb"]
+[ext_resource type="Texture2D" uid="uid://bucorebyfgei8" path="res://assets/abilities/ballboozle.PNG" id="2_icon"]
+
+[node name="Ballboozle" type="Node"]
+script = ExtResource("1_bb")
+ability_id = "ballboozle"
+icon = ExtResource("2_icon")

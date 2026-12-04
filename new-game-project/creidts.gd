@@ -6,4 +6,5 @@ func _ready() -> void:
 	
 func hello():
 	for i in kids.get_children():
-		i.start()
+		if i.has_method("start"):
+			i.start()

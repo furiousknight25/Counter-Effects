@@ -1,33 +1,17 @@
 extends Level
 
-@onready var upgrades: Node = $Upgrades
 @onready var buy: AudioStreamPlayer = $buy
 
 func _ready() -> void:
-	set_all_upgrade_items()
-	
-	SignalBus.connect("upgrade_taken", add_to_taken)
+	SignalBus.connect("ability_bought", _on_ability_bought)
+	var am := get_node_or_null("/root/AbilityManager")
+	if am != null and am.has_method("roll_shop_offers"):
+		am.roll_shop_offers(PvPManager.round_number, PvPManager.shop_turn)
 
-
-func set_all_upgrade_items():
-	for upgrade_item : UpgradeItem in upgrades.get_children():
-		var upgrade_key : String = upgrade_item.upgrades_dict.keys().pick_random()
-		
-		while is_in_taken(upgrade_key) == true:
-			upgrade_key = upgrade_item.upgrades_dict.keys().pick_random()
-		upgrade_item.set_upgrade(upgrade_key)
-	
-
-func add_to_taken(upgrade_name : String):
-	Music.move_up('shop')
-	$AnimationPlayer.play("thankyou")
-	$buy.play()
-	(get_parent() as GameStateManager).taken_upgrades.append(upgrade_name)
-
-
-func is_in_taken(upgrade_name : String) -> bool:
-	if (get_parent() as GameStateManager).taken_upgrades.has(upgrade_name):
-		return true
-	else:
-		return false
-	
+func _on_ability_bought(_player_num: int, _ability_id: String) -> void:
+	if Music != null and Music.has_method("move_up"):
+		Music.move_up("shop")
+	if has_node("AnimationPlayer"):
+		$AnimationPlayer.play("thankyou")
+	if buy != null:
+		buy.play()

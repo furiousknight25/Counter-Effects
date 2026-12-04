@@ -9,7 +9,7 @@ var playing = -1
 func _ready() -> void:
 	Music.connect("current_beat", beat_hit)
 
-func _process(delta: float) -> void: if Input.is_action_pressed("ui_up"):  start_countdown()
+#func _process(delta: float) -> void: if Input.is_action_pressed("ui_up"):  start_countdown()
 
 func start_countdown():
 	await Music.current_four_bar

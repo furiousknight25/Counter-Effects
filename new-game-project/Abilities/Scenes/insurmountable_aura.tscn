@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Abilities/Scripts/insurmountable_aura.gd" id="1_ia"]
+[ext_resource type="Texture2D" uid="uid://dib51u375738y" path="res://assets/arrow.png" id="2_icon"]
+
+[node name="InsurmountableAura" type="Node"]
+script = ExtResource("1_ia")
+ability_id = "insurmountable_aura"
+icon = ExtResource("2_icon")

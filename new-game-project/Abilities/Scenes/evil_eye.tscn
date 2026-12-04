@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Abilities/Scripts/evil_eye.gd" id="1_ee"]
+[ext_resource type="Texture2D" uid="uid://dhknn5yq1dlfy" path="res://assets/abilities/evileye.PNG" id="2_icon"]
+
+[node name="EvilEye" type="Node"]
+script = ExtResource("1_ee")
+ability_id = "evil_eye"
+icon = ExtResource("2_icon")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://d33tdssktocr7"]
+[gd_scene load_steps=11 format=3 uid="uid://d33tdssktocr7"]
 
 [ext_resource type="Script" uid="uid://due6gpd7x4mba" path="res://Levels/level.gd" id="1_lcyel"]
 [ext_resource type="Image" uid="uid://25lj6du152l0" path="res://assets/death.png" id="2_p1w77"]
@@ -16,7 +16,14 @@ colors = PackedColorArray(0.6523882, 0.653716, 0.61781263, 1)
 gradient = SubResource("Gradient_ka50d")
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_mj1m6"]
-height = 38.0
+height = 171.0
+radius = 45.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_outer_v"]
+size = Vector2(60, 1120)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_outer_h"]
+size = Vector2(78, 1120)
 
 [node name="Final" type="Node2D" node_paths=PackedStringArray("player", "ball")]
 process_mode = 3
@@ -28,199 +35,200 @@ ball = NodePath("Marker2D2")
 [node name="StaticBody2D" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
-position = Vector2(7, 96)
-shape = SubResource("RectangleShape2D_1oova")
+position = Vector2(30, 540)
+shape = SubResource("RectangleShape2D_outer_v")
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="StaticBody2D"]
-position = Vector2(128, 185)
+position = Vector2(540, 1041)
 rotation = -1.5707964
-shape = SubResource("RectangleShape2D_1oova")
+shape = SubResource("RectangleShape2D_outer_h")
 
 [node name="CollisionShape2D3" type="CollisionShape2D" parent="StaticBody2D"]
-position = Vector2(128, 7)
+position = Vector2(540, 39)
 rotation = -1.5707964
-shape = SubResource("RectangleShape2D_1oova")
+shape = SubResource("RectangleShape2D_outer_h")
 
 [node name="CollisionShape2D4" type="CollisionShape2D" parent="StaticBody2D"]
-position = Vector2(249, 106)
-shape = SubResource("RectangleShape2D_1oova")
+position = Vector2(1050, 540)
+shape = SubResource("RectangleShape2D_outer_v")
 
 [node name="Sprite2D" type="Sprite2D" parent="StaticBody2D"]
-position = Vector2(6.999999, 80)
-scale = Vector2(0.21875001, 3.5)
+position = Vector2(30, 540)
+scale = Vector2(0.9375, 16.875)
 texture = SubResource("GradientTexture2D_8a5oj")
 
 [node name="Sprite2D2" type="Sprite2D" parent="StaticBody2D"]
-position = Vector2(141.05545, 6.9999995)
+position = Vector2(540, 39)
 rotation = -1.5707964
-scale = Vector2(0.21875001, 3.970483)
+scale = Vector2(1.21875, 16.875)
 texture = SubResource("GradientTexture2D_8a5oj")
 
 [node name="Sprite2D3" type="Sprite2D" parent="StaticBody2D"]
-position = Vector2(136.00002, 185.00002)
+position = Vector2(540, 1041)
 rotation = -1.5707964
-scale = Vector2(0.21875001, 3.970483)
+scale = Vector2(1.21875, 16.875)
 texture = SubResource("GradientTexture2D_8a5oj")
 
 [node name="Sprite2D4" type="Sprite2D" parent="StaticBody2D"]
-position = Vector2(249, 102)
+position = Vector2(1050, 540)
 rotation = -3.1415927
-scale = Vector2(0.21875001, 3.970483)
+scale = Vector2(0.9375, 16.875)
 texture = SubResource("GradientTexture2D_8a5oj")
 
 [node name="Marker2D" type="Marker2D" parent="."]
-position = Vector2(126, 157)
+position = Vector2(531.562, 883.125)
 
 [node name="Marker2D2" type="Marker2D" parent="."]
-position = Vector2(128, 65)
+position = Vector2(540, 365.625)
 
 [node name="kids" type="Node2D" parent="."]
 script = ExtResource("3_671gf")
 
 [node name="Jude" type="RigidBody2D" parent="kids"]
-position = Vector2(39, 52)
+position = Vector2(164.531, 292.5)
 rotation = -0.2618014
 freeze = true
 script = ExtResource("4_neaag")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="kids/Jude"]
-position = Vector2(6, -4)
+position = Vector2(27, -18)
 rotation = -1.5707964
 shape = SubResource("CapsuleShape2D_mj1m6")
 
 [node name="RichTextLabel" type="RichTextLabel" parent="kids/Jude"]
-offset_left = -7.778147
-offset_top = -13.472208
-offset_right = 108.00196
-offset_bottom = 62.647743
-scale = Vector2(0.26034012, 0.26034012)
+offset_left = -35.0017
+offset_top = -60.6249
+offset_right = 486.009
+offset_bottom = 281.915
+scale = Vector2(1.17153, 1.17153)
 text = "Jude
 Programming
 Technical Art"
 
 [node name="Jude2" type="RigidBody2D" parent="kids"]
-position = Vector2(91.00001, 50.000008)
+position = Vector2(383.906, 281.25)
 rotation = 0.73412836
 freeze = true
 script = ExtResource("4_neaag")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="kids/Jude2"]
-position = Vector2(6, -4)
+position = Vector2(27, -18)
 rotation = -1.5707964
 shape = SubResource("CapsuleShape2D_mj1m6")
 
 [node name="RichTextLabel" type="RichTextLabel" parent="kids/Jude2"]
-offset_left = -7.2244034
-offset_top = -10.991276
-offset_right = 88.71142
-offset_bottom = 69.76286
-scale = Vector2(0.32239044, 0.32239044)
+offset_left = -32.5098
+offset_top = -49.4607
+offset_right = 399.201
+offset_bottom = 313.933
+scale = Vector2(1.45076, 1.45076)
 text = "Krisper
 Animation"
 
 [node name="Jude3" type="RigidBody2D" parent="kids"]
-position = Vector2(142, 57)
+position = Vector2(599.062, 320.625)
 rotation = -0.36727023
 freeze = true
 script = ExtResource("4_neaag")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="kids/Jude3"]
-position = Vector2(6, -4)
+position = Vector2(27, -18)
 rotation = -1.5707964
 shape = SubResource("CapsuleShape2D_mj1m6")
 
 [node name="RichTextLabel" type="RichTextLabel" parent="kids/Jude3"]
-offset_left = -7.2244034
-offset_top = -10.991276
-offset_right = 109.17803
-offset_bottom = 69.76286
-scale = Vector2(0.25561333, 0.25561333)
+offset_left = -32.5098
+offset_top = -49.4607
+offset_right = 491.301
+offset_bottom = 313.933
+scale = Vector2(1.15026, 1.15026)
 text = "Phoenix
 Programming"
 
 [node name="Jude4" type="RigidBody2D" parent="kids"]
-position = Vector2(172, 69)
+position = Vector2(725.625, 388.125)
 rotation = 0.42529774
 freeze = true
 script = ExtResource("4_neaag")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="kids/Jude4"]
-position = Vector2(6, -4)
+position = Vector2(27, -18)
 rotation = -1.5707964
 shape = SubResource("CapsuleShape2D_mj1m6")
 
 [node name="RichTextLabel" type="RichTextLabel" parent="kids/Jude4"]
-offset_left = -7.2244034
-offset_top = -10.991276
-offset_right = 109.17803
-offset_bottom = 69.76286
-scale = Vector2(0.25561333, 0.25561333)
+offset_left = -32.5098
+offset_top = -49.4607
+offset_right = 491.301
+offset_bottom = 313.933
+scale = Vector2(1.15026, 1.15026)
 text = "Ollie
 Sfx/Music"
 
 [node name="Jude5" type="RigidBody2D" parent="kids"]
-position = Vector2(199, 43)
+position = Vector2(839.531, 241.875)
 rotation = -0.19017583
 freeze = true
 script = ExtResource("4_neaag")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="kids/Jude5"]
-position = Vector2(6, -4)
+position = Vector2(27, -18)
 rotation = -1.5707964
 shape = SubResource("CapsuleShape2D_mj1m6")
 
 [node name="RichTextLabel" type="RichTextLabel" parent="kids/Jude5"]
-offset_left = -7.2244034
-offset_top = -10.991276
-offset_right = 109.17803
-offset_bottom = 69.76286
-scale = Vector2(0.25561333, 0.25561333)
+offset_left = -32.5098
+offset_top = -49.4607
+offset_right = 491.301
+offset_bottom = 313.933
+scale = Vector2(1.15026, 1.15026)
 text = "Donnie
 Programming"
 
 [node name="Jude6" type="RigidBody2D" parent="kids"]
-position = Vector2(64, 73)
+position = Vector2(270, 410.625)
 rotation = -0.19017583
 freeze = true
 script = ExtResource("4_neaag")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="kids/Jude6"]
-position = Vector2(6, -4)
+position = Vector2(27, -18)
 rotation = -1.5707964
 shape = SubResource("CapsuleShape2D_mj1m6")
 
 [node name="RichTextLabel" type="RichTextLabel" parent="kids/Jude6"]
-offset_left = -7.2244034
-offset_top = -10.991276
-offset_right = 109.17803
-offset_bottom = 69.76286
-scale = Vector2(0.25561333, 0.25561333)
+offset_left = -32.5098
+offset_top = -49.4607
+offset_right = 491.301
+offset_bottom = 313.933
+scale = Vector2(1.15026, 1.15026)
 text = "Kevin
 Programming"
 
 [node name="Jude7" type="RigidBody2D" parent="kids"]
-position = Vector2(129.99998, 90)
+position = Vector2(548.437, 506.25)
 rotation = 0.16507468
 freeze = true
 script = ExtResource("4_neaag")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="kids/Jude7"]
-position = Vector2(6, -4)
+position = Vector2(27, -18)
 rotation = -1.5707964
 shape = SubResource("CapsuleShape2D_mj1m6")
 
 [node name="RichTextLabel" type="RichTextLabel" parent="kids/Jude7"]
-offset_left = -7.2244034
-offset_top = -10.991276
-offset_right = 109.17803
-offset_bottom = 69.76286
-scale = Vector2(0.25561333, 0.25561333)
+offset_left = -32.5098
+offset_top = -49.4607
+offset_right = 491.301
+offset_bottom = 313.933
+scale = Vector2(1.15026, 1.15026)
 text = "Riley
 Programming"
 
 [node name="RichTextLabel" type="RichTextLabel" parent="kids"]
-offset_left = 87.0
-offset_top = 15.0
-offset_right = 210.0
-offset_bottom = 81.0
+offset_left = 367.031
+offset_top = 84.375
+offset_right = 507.031
+offset_bottom = 150.375
 text = "Credits:"
+scale = Vector2(4.5, 4.5)

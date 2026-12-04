@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bx47p57e4eye6"]
+
+[node name="BATBARBACK" type="Line2D" unique_id=878857004]
+points = PackedVector2Array(1, 458, 46, 458, 80, 441, 80, 390.74908, 80, 329.5231, 80, 278.9451, 80, 235.0221, 80, 195.09207, 80, 142, 80, 92)
+width = 20.0
+default_color = Color(0, 0, 0, 1)

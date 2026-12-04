@@ -1,0 +1,8 @@
+[configuration]
+entry_symbol = "counter_effects_gl_init"
+compatibility_minimum = "4.5"
+reloadable = false
+
+[libraries]
+linux.debug.x86_64 = "res://bin/libcounter_effects_gl.so"
+linux.release.x86_64 = "res://bin/libcounter_effects_gl.so"

@@ -1,203 +1,562 @@
-extends CharacterBody2D
-class_name Player
+class_name Player extends Player2D
+const WORLD_SCALE : float = 4.5
+const METER_PX : float = 64.0
+const DEFAULT_BASE_HP : float = 100.0
+
+signal hp_changed(current_hp: float, max_hp_value: float)
+signal power_changed(bat_power_val: int, ink_power_val: int)
+signal abilities_changed(abilities: Array)
+signal ability_added(ability_node: AbilityNode)
+signal ability_removed(ability_id: String)
+
 @export_group("possible variables that could be affected by 'effects'")
-@export var jump_strength : int
-@export var speed : int
-@export var gravity = 980
+@export var jump_strength : int = 675
+@export var speed : int = 675
+@export var gravity : float = 980.0 * WORLD_SCALE
 @export var slowdown_speed = 12.0
 @export var hit_time_frame : float = .2
 @export var cooldown_time : float = .3
-@export var invince_time = .1
-var cooldown_on : bool= false
-var can_hit : bool = false
+@export var invince_time = .5
+@export var base_bat_damage : float = 10.0
+@export var aim_visual_length : float = 72.0
 
-@onready var sprite = $Sprite2D
+var cooldown_on : bool = false
+var can_hit : bool = false
+var _aim_dir : Vector2 = Vector2.RIGHT
+
+var base_speed : float = 675.0
+var max_hp : float = DEFAULT_BASE_HP
+var hp : float = DEFAULT_BASE_HP
+
+var bat_power : int:
+	get:
+		return player_ability_manager.bat_power if player_ability_manager != null else 0
+var ink_power : int:
+	get:
+		return player_ability_manager.ink_power if player_ability_manager != null else 0
+var abilities_root : Node:
+	get:
+		return _get_ability_manager()
+var status_controller : Node:
+	get:
+		var pam := _get_ability_manager()
+		return pam.status_controller if pam != null else null
+var owned_abilities : Array[AbilityNode]:
+	get:
+		var pam := _get_ability_manager()
+		return pam.get_abilities() if pam != null else []
+var active_ability : AbilityNode:
+	get:
+		var pam := _get_ability_manager()
+		return pam.get_active_ability() if pam != null else null
+
+var ko_dead : bool = false
+var combat_locked : bool = false
+var is_aiming_active : bool = false
+
+var _hit_balls_this_swing : Array = []
+var _hit_opponent_this_swing : bool = false
+var _swing_epoch : int = 0
+var _pam_signals_bound : bool = false
+
+const P2_RECOLOR_SHADER = preload("res://shaders/p2_recolor.gdshader")
+
+@onready var sprite: AnimatedSprite2D = $Sprite2D
 @onready var weapon: Area2D = $Weapon
 @onready var animation_tree: PlayerAnim = $AnimationTree
-@onready var inking : Inking = get_tree().get_nodes_in_group("Inking")[0]
 @onready var collision_shape_2d: CollisionShape2D = $CollisionShape2D
+@onready var player_ability_manager: PlayerAbilityManager = $PlayerAbilityManager
+@onready var arrow: Sprite2D = $Arrow
 
-var walk_animation_speed = 0
-var dash_strength = 10
+var _cached_inking: Inking = null
+var _cached_ball: Ball = null
+
 var buff_jump = 0.0
 var jump_length = .1
 var coyote_time = .1
-var dash_timer = 0
-var sin : float = 0.0
-var falling_stretch = 1.0
-var squishable = false
-const BASESCALE = 1.00
 
 var airspeed_multiplier : float = 1.0
+var freeze = false
+var invince = false
 
 func _ready() -> void:
-	SignalBus.connect("upgrade_player", upgrade_player)
+	base_speed = float(speed)
+	ensure_ability_containers()
+	# Collision setup:
+	# Layer 1: Environment, Layer 2: Ball, Layer 3: Player
+	set_collision_layer_value(1, false)
+	set_collision_layer_value(2, false)
+	set_collision_layer_value(3, true) # Layer 3: Player
+	set_collision_mask_value(1, true)  # Layer 1: Environment
+	set_collision_mask_value(2, false) # Ball manages its own collisions
+	set_collision_mask_value(3, false) # Disable player-player collision (pass through each other)
+	_aim_dir = _get_default_aim_dir()
+	_apply_player_appearance()
+	var am := get_node_or_null("/root/AbilityManager")
+	if am != null and am.has_method("register_player"):
+		am.register_player(self)
 
-func set_freeze(yes: bool, pos = Vector2.ZERO):
-	$AnimationTree
-	if yes: 
+func _get_default_aim_dir() -> Vector2:
+	var p_in := _get_player_input()
+	if p_in != null and p_in.is_arrow_keys():
+		return Vector2.RIGHT
+	return Vector2.LEFT if player_number == 2 else Vector2.RIGHT
+
+func _get_ability_manager() -> PlayerAbilityManager:
+	if player_ability_manager == null or not is_instance_valid(player_ability_manager):
+		player_ability_manager = get_node_or_null("PlayerAbilityManager") as PlayerAbilityManager
+		if player_ability_manager == null:
+			player_ability_manager = PlayerAbilityManager.new()
+			player_ability_manager.name = "PlayerAbilityManager"
+			add_child(player_ability_manager)
+	return player_ability_manager
+
+func ensure_ability_containers() -> void:
+	var pam := _get_ability_manager()
+	if not _pam_signals_bound:
+		_pam_signals_bound = true
+		pam.power_changed.connect(func(b: int, i: int): power_changed.emit(b, i))
+		pam.abilities_changed.connect(func(a: Array): abilities_changed.emit(a))
+		pam.ability_added.connect(func(ab: AbilityNode): ability_added.emit(ab))
+		pam.ability_removed.connect(func(id: String): ability_removed.emit(id))
+	pam.setup(self)
+
+func set_player_num(player_num: int) -> void:
+	var prev_num := player_number
+	super.set_player_num(player_num)
+	_aim_dir = _get_default_aim_dir()
+	_apply_player_appearance()
+	if is_inside_tree() and prev_num != player_number:
+		var am := get_node_or_null("/root/AbilityManager")
+		if am != null and am.has_method("register_player"):
+			am.register_player(self)
+
+func _apply_player_appearance() -> void:
+	if sprite == null:
+		return
+	if player_number == 2:
+		var mat = ShaderMaterial.new()
+		mat.shader = P2_RECOLOR_SHADER
+		sprite.material = mat
+	else:
+		sprite.material = null
+	
+func set_freeze(yes: bool, _pos = Vector2.ZERO):
+	if yes:
 		freeze = true
+		if player_ability_manager != null:
+			player_ability_manager.clear_discombobulate_charge()
 		collision_shape_2d.set_deferred("disabled", true)
-	if !yes: 
+	if !yes and not ko_dead:
 		freeze = false
 		collision_shape_2d.set_deferred("disabled", false)
-	
-func pos_tween(pos):
+
+func set_combat_locked(locked: bool) -> void:
+	combat_locked = locked
+	if locked:
+		if player_ability_manager != null:
+			player_ability_manager.clear_discombobulate_charge()
+		is_aiming_active = false
+		can_hit = false
+
+func reset_for_round() -> void:
+	_swing_epoch += 1
+	ko_dead = false
+	combat_locked = false
+	invince = false
+	cooldown_on = false
+	can_hit = false
+	is_aiming_active = false
+	velocity = Vector2.ZERO
+	visible = true
+	modulate = Color.WHITE
+	if collision_shape_2d != null:
+		collision_shape_2d.set_deferred("disabled", false)
+	if player_ability_manager != null:
+		player_ability_manager.on_round_reset()
+	hp = max_hp
+	hp_changed.emit(hp, max_hp)
+
+func pos_tween(pos, unfreeze_on_finish: bool = true):
 	var tween = get_tree().create_tween()
 	tween.tween_property(self, "position", pos, 1.6)
 	$Jump.play("jump")
 	await tween.finished
-	
-	set_freeze(false)
-	velocity = Vector2(-25,2)
+	if not is_inside_tree():
+		return
+	if unfreeze_on_finish:
+		set_freeze(false)
+		velocity = Vector2(-25.0 * WORLD_SCALE, 2.0 * WORLD_SCALE)
 
-var freeze = false
-func _process(delta):
-	if !freeze:
+func _physics_process(delta: float) -> void:
+	if freeze or ko_dead:
+		if arrow != null:
+			arrow.visible = false
+		return
+	var pam := _get_ability_manager()
+	pam.tick_wall_slam(delta)
+	var stunned := pam.is_stunned()
+	if not combat_locked and not stunned:
 		weapon_c(delta)
-		
-		movement(delta)
-	#visuals(delta)
+	else:
+		pam.clear_discombobulate_charge()
+		can_hit = false
+		_update_aim_arrow(_aim_dir)
+		if stunned:
+			pam.on_owner_stunned()
+	movement(delta, combat_locked or stunned)
 
-func weapon_c(delta):
-	weapon.rotation = lerp_angle(weapon.rotation,global_position.angle_to_point(get_global_mouse_position()), delta * 12)
-	
-	if Input.is_action_just_pressed("click") and !cooldown_on: swing()
-	
-	var bodies = weapon.get_overlapping_bodies()
-	for i in bodies:
-		if i is Ball and can_hit:
-			can_hit = false
-			i.hit_ball(get_global_mouse_position() - global_position, .1)
-	
-	if can_hit: weapon.modulate = Color.GRAY
-	else: weapon.modulate = Color.WHITE
-	
-func swing():
+#region Input Helpers
+func _get_player_input() -> PlayerInput:
+	if CoopInput != null:
+		return CoopInput.get_player(player_number)
+	return null
+
+func get_move_axis() -> float:
+	var p_in := _get_player_input()
+	if p_in != null and p_in.is_assigned():
+		return p_in.get_move_x()
+	return 0.0
+
+func is_jump_just_pressed() -> bool:
+	var p_in := _get_player_input()
+	return p_in != null and p_in.JUMP != "" and Input.is_action_just_pressed(p_in.JUMP)
+
+func is_jump_pressed() -> bool:
+	var p_in := _get_player_input()
+	return p_in != null and p_in.JUMP != "" and Input.is_action_pressed(p_in.JUMP)
+
+func is_jump_just_released() -> bool:
+	var p_in := _get_player_input()
+	return p_in != null and p_in.JUMP != "" and Input.is_action_just_released(p_in.JUMP)
+
+func is_hit_just_pressed() -> bool:
+	var p_in := _get_player_input()
+	return p_in != null and p_in.HIT != "" and Input.is_action_just_pressed(p_in.HIT)
+
+func is_hit_pressed() -> bool:
+	var p_in := _get_player_input()
+	return p_in != null and p_in.HIT != "" and Input.is_action_pressed(p_in.HIT)
+
+func is_ability_just_pressed() -> bool:
+	var p_in := _get_player_input()
+	return p_in != null and p_in.ABILITY != "" and Input.is_action_just_pressed(p_in.ABILITY)
+
+func is_ability_pressed() -> bool:
+	var p_in := _get_player_input()
+	return p_in != null and p_in.ABILITY != "" and Input.is_action_pressed(p_in.ABILITY)
+
+func is_ability_just_released() -> bool:
+	var p_in := _get_player_input()
+	return p_in != null and p_in.ABILITY != "" and Input.is_action_just_released(p_in.ABILITY)
+
+func get_interact_hint() -> String:
+	var p_in := _get_player_input()
+	return p_in.interact_hint if p_in != null and p_in.is_assigned() else "LMB"
+
+func get_aim_direction() -> Vector2:
+	var p_in := _get_player_input()
+	if p_in != null and p_in.is_assigned():
+		_aim_dir = p_in.get_aim_direction(global_position, get_global_mouse_position(), _aim_dir)
+	return _aim_dir
+
+func has_ability(ability_id: String) -> bool:
+	return _get_ability_manager().has_ability(ability_id)
+
+func get_ability_node(ability_id: String) -> Node:
+	return _get_ability_manager().get_ability_node(ability_id)
+
+func has_status(status_id: String) -> bool:
+	return _get_ability_manager().has_status(status_id)
+
+func is_stunned() -> bool:
+	return _get_ability_manager().is_stunned()
+
+func get_opponent() -> Player:
+	var target_num := 2 if player_number == 1 else 1
+	var am := get_node_or_null("/root/AbilityManager")
+	if am != null and am.has_method("get_player"):
+		var opp_from_am = am.get_player(target_num)
+		if opp_from_am is Player and opp_from_am != self and is_instance_valid(opp_from_am):
+			return opp_from_am as Player
+	for node in get_tree().get_nodes_in_group("Player"):
+		if node is Player and node != self and is_instance_valid(node) and node.player_number == target_num:
+			return node as Player
+	for node in get_tree().get_nodes_in_group("Player"):
+		if node is Player and node != self and is_instance_valid(node):
+			return node as Player
+	return null
+
+func get_abilities() -> Array[AbilityNode]:
+	return _get_ability_manager().get_abilities()
+
+func get_active_ability() -> AbilityNode:
+	return _get_ability_manager().get_active_ability()
+
+func can_equip_ability(ability_id: String) -> Dictionary:
+	return _get_ability_manager().can_equip_ability(ability_id)
+
+func equip_ability(ability_id: String) -> Dictionary:
+	return _get_ability_manager().equip_ability(ability_id)
+
+func unequip_ability(ability_id: String) -> Dictionary:
+	return _get_ability_manager().unequip_ability(ability_id)
+
+func clear_abilities() -> void:
+	_get_ability_manager().clear_abilities()
+
+func recalculate_ability_stats() -> void:
+	_get_ability_manager().recalculate_stats()
+
+func _sync_hp_from_ability_stats(bonus_max_hp_val: float) -> void:
+	var prev_max := max_hp
+	max_hp = maxf(1.0, DEFAULT_BASE_HP + bonus_max_hp_val)
+	if max_hp > prev_max:
+		hp = minf(max_hp, hp + (max_hp - prev_max))
+	else:
+		hp = minf(hp, max_hp)
+	hp_changed.emit(hp, max_hp)
+
+func get_effective_speed() -> float:
+	return _get_ability_manager().get_effective_speed(base_speed, METER_PX)
+
+func get_effective_swing_mult() -> float:
+	return _get_ability_manager().get_effective_swing_mult()
+
+func arm_wall_slam_stun(stun_dur: float, watch_window: float = 0.9) -> void:
+	_get_ability_manager().arm_wall_slam_stun(stun_dur, watch_window)
+#endregion
+
+#region Safe Getters
+func get_inking() -> Inking:
+	if _cached_inking != null and is_instance_valid(_cached_inking):
+		return _cached_inking
+	var nodes = get_tree().get_nodes_in_group("Inking")
+	if nodes.size() > 0:
+		_cached_inking = nodes[0] as Inking
+		return _cached_inking
+	return null
+
+func get_ball() -> Ball:
+	if _cached_ball != null and is_instance_valid(_cached_ball):
+		return _cached_ball
+	var nodes = get_tree().get_nodes_in_group("Ball")
+	if nodes.size() > 0:
+		_cached_ball = nodes[0] as Ball
+		return _cached_ball
+	for node in get_tree().get_nodes_in_group("Hitable"):
+		if node is Ball:
+			_cached_ball = node
+			return _cached_ball
+	return null
+
+func get_dir_to_ball() -> Vector2:
+	var b = get_ball()
+	if b != null and is_instance_valid(b):
+		var diff = b.global_position - global_position
+		if diff.length_squared() > 0.001:
+			return diff.normalized()
+	return Vector2.LEFT if (sprite != null and sprite.flip_h) else Vector2.RIGHT
+#endregion
+
+func _clear_discombobulate_charge() -> void:
+	if player_ability_manager != null:
+		player_ability_manager.clear_discombobulate_charge()
+
+func _update_aim_arrow(dir: Vector2) -> void:
+	if arrow == null:
+		return
+	var show_arrow := not freeze and not ko_dead and not combat_locked
+	arrow.visible = show_arrow
+	if not show_arrow:
+		return
+	var aim := dir.normalized() if dir.length_squared() >= 0.001 else Vector2.RIGHT
+	arrow.position = aim * aim_visual_length
+	arrow.rotation = aim.angle() + PI * 0.5
+
+func weapon_c(delta: float) -> void:
+	var dir := get_aim_direction()
+	weapon.rotation = lerp_angle(weapon.rotation, dir.angle(), delta * 12.0)
+	_update_aim_arrow(dir)
+
+	var pam := _get_ability_manager()
+	if is_aiming_active:
+		pam.clear_discombobulate_charge()
+		weapon.modulate = Color.WHITE
+		return
+
+	var bat_cmd := pam.handle_bat_input(delta, cooldown_on, is_hit_just_pressed(), is_hit_pressed())
+	if bool(bat_cmd.get("swing", false)):
+		swing(bool(bat_cmd.get("charged", false)))
+
+	if can_hit:
+		_check_hit_targets(dir)
+
+	if can_hit:
+		weapon.modulate = Color.GRAY
+	elif pam.is_discombobulate_charged():
+		weapon.modulate = Color(1.0, 0.78, 0.35, 1.0)
+	else:
+		weapon.modulate = Color.WHITE
+
+func swing(charged_discombobulate: bool = false) -> void:
+	if cooldown_on or combat_locked or ko_dead or is_stunned():
+		return
+	_swing_epoch += 1
+	var local_epoch := _swing_epoch
+	var swing_mult := get_effective_swing_mult()
+	var hit_dir := get_aim_direction()
+	weapon.rotation = hit_dir.angle()
 	$Weapon/CPUParticles2D.restart()
-	#$Weapon/CPUParticles2D.emitting = true
 	cooldown_on = true
-	animation_tree.anim_hit(global_position - get_global_mouse_position())
-	await get_tree().create_timer(.05).timeout
+	_hit_balls_this_swing.clear()
+	_hit_opponent_this_swing = false
+	animation_tree.anim_hit(-hit_dir)
+	await get_tree().create_timer(0.05 / swing_mult).timeout
+	if not is_inside_tree() or local_epoch != _swing_epoch or combat_locked or ko_dead or is_stunned():
+		if local_epoch == _swing_epoch:
+			_finish_swing(local_epoch)
+		return
 	can_hit = true
-	velocity += (global_position - get_global_mouse_position()).normalized() * 120
-	await get_tree().create_timer(cooldown_time).timeout
+	velocity += -hit_dir * (120.0 * WORLD_SCALE)
+	_check_hit_targets(hit_dir, charged_discombobulate)
+	await get_tree().create_timer(cooldown_time / swing_mult).timeout
+	if not is_inside_tree() or local_epoch != _swing_epoch:
+		return
+	_finish_swing(local_epoch)
+
+func _finish_swing(expected_epoch: int) -> void:
+	if expected_epoch != _swing_epoch:
+		return
 	cooldown_on = false
 	can_hit = false
-	
+	_hit_balls_this_swing.clear()
+	_hit_opponent_this_swing = false
+	_get_ability_manager().consume_current_swing_charged()
 
-func movement(delta):
-	var direction = Input.get_axis('left', "right")
-	
-	if direction and !is_on_floor():
-		velocity.x = lerp(velocity.x, speed * direction * airspeed_multiplier, 12 * delta)
-	elif direction:
-		velocity.x = lerp(velocity.x, speed * direction, 12 * delta) #add jump buffer later
-		#dash function
-	dash_timer -= delta
-	
-	if is_on_floor() and velocity.length() > 2:
-		velocity.x = lerp(velocity.x, 0.0, slowdown_speed*delta)
-	
-	if Input.is_action_just_pressed("up"):
-		buff_jump = .2
-	if is_on_floor():
-		coyote_time = .1
-	if coyote_time > 0 and buff_jump > 0: #jump here
-		animation_tree.jump_anim()
-		jump_length = .2
-		coyote_time = 0
-		buff_jump = 0
-		velocity.y -= jump_strength
-	
-	if Input.is_action_just_released('up'):
-		jump_length = 0
-	if jump_length > 0 and Input.is_action_pressed('up'):
-		velocity.y -= 1400 * delta
-		jump_length -= delta
-	
+func _check_hit_targets(aim_dir: Vector2, charged_swing: bool = false) -> void:
+	if not can_hit or weapon == null:
+		return
+	var pam := _get_ability_manager()
+	var use_charged := charged_swing or pam.consume_current_swing_charged()
+	var bodies := weapon.get_overlapping_bodies()
+	for body in bodies:
+		if not is_instance_valid(body):
+			continue
+		if body.is_in_group("Ball") and body.has_method("hit_ball") and not (body in _hit_balls_this_swing):
+			_hit_balls_this_swing.append(body)
+			var dir := aim_dir.normalized() if aim_dir.length_squared() >= 0.001 else (body.global_position - global_position).normalized()
+			PvPManager.register_hit(player_number)
+			body.hit_ball(dir, 0.1)
+			pam.notify_bat_hit_ball(body, dir)
+		elif body is Player and body != self and not _hit_opponent_this_swing and not body.ko_dead:
+			_hit_opponent_this_swing = true
+			var opp := body as Player
+			var hit_dir := aim_dir.normalized() if aim_dir.length_squared() >= 0.001 else (opp.global_position - global_position).normalized()
+			var hit_info := {
+				"damage": base_bat_damage,
+				"knockback": hit_dir * (95.0 * WORLD_SCALE),
+				"dir": hit_dir,
+				"charged_discombobulate": use_charged,
+				"source": "bat",
+			}
+			pam.notify_bat_hit_opponent(opp, hit_info)
+			opp.take_damage(float(hit_info["damage"]), self, hit_info["knockback"] as Vector2, "bat")
+
+func movement(delta: float, lock_inputs: bool = false) -> void:
+	var direction := 0.0 if lock_inputs else get_move_axis()
+	var eff_speed := get_effective_speed()
+
+	if direction != 0.0 and not is_on_floor():
+		velocity.x = lerp(velocity.x, eff_speed * direction * airspeed_multiplier, 12.0 * delta)
+	elif direction != 0.0:
+		velocity.x = lerp(velocity.x, eff_speed * direction, 12.0 * delta)
+
+	if is_on_floor() and velocity.length() > 2.0 and direction == 0.0:
+		velocity.x = lerp(velocity.x, 0.0, slowdown_speed * delta)
+
+	if not lock_inputs:
+		if is_jump_just_pressed():
+			buff_jump = 0.2
+		if is_on_floor():
+			coyote_time = 0.1
+		if coyote_time > 0.0 and buff_jump > 0.0:
+			animation_tree.jump_anim()
+			jump_length = 0.2
+			coyote_time = 0.0
+			buff_jump = 0.0
+			velocity.y -= jump_strength
+		if is_jump_just_released():
+			jump_length = 0.0
+		if jump_length > 0.0 and is_jump_pressed():
+			velocity.y -= (1400.0 * WORLD_SCALE) * delta
+			jump_length -= delta
+	else:
+		buff_jump = 0.0
+		jump_length = 0.0
+
 	velocity.y += gravity * delta
 	move_and_slide()
-func visuals(delta):
-	
-#region walking
-	if is_on_floor():
-		if velocity.length() > 20:
-			sin = (sin + (delta * 15))
-			if sin > PI: 
-				sin = 0.0
-				sprite.scale += Vector2(-.1, .1) * BASESCALE
-			
-			walk_animation_speed += velocity.x * .0005
-			sprite.scale = sprite.scale.lerp(Vector2(1.2, .8) * BASESCALE, delta * 5)
-			#sprite.position = Vector2(0,9.0) - Vector2(0, abs(sin(sin) * 5))
-		else:
-			sin = lerp(sin, 0.0, delta * 12.0)
-			#sprite.position = Vector2(0,9.0) - Vector2(0, abs(sin(sin) * 5))
-#endregion
-	
-#region jumping
-	if coyote_time > 0 and buff_jump > 0: #jump here
-			sprite.scale = Vector2(1.5 * BASESCALE, .6 * BASESCALE) 
-			falling_stretch = 1.0
-			if abs(velocity.x) > 20:
-				var tween = get_tree().create_tween()
-				tween.tween_property(sprite, "rotation", -wrapf(velocity.normalized().angle(), -PI/4, PI/4), .1)
-				#sprite.rotation = -wrapf(velocity.normalized().angle(), -PI/4, PI/4)
-#endregion
 
-	sprite.scale.x = lerp(sprite.scale.x, 1.0 * BASESCALE, 12 * delta) #messing around with squshing you can delete
-	sprite.scale.y = lerp(sprite.scale.y, 1.0 * BASESCALE, 12 * delta)
-	
-	if is_on_floor():
-		var mult_x = 0
-		if velocity.length() > 30:
-			mult_x = velocity.normalized().x * .4
-			sprite.scale = sprite.scale.lerp(Vector2(1.2, .8) * BASESCALE, delta * 5)
-		
-		sprite.rotation = lerp_angle(sprite.rotation, mult_x,delta * 8)
-		falling_stretch = 1.0
-		if squishable:
-			squishable = false
-			sprite.scale = Vector2(2, .3) * BASESCALE
-			var tween = get_tree().create_tween()
-			tween.tween_property(sprite, "scale", Vector2.ONE * BASESCALE, 1).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	else:
-		falling_stretch += delta
-		if abs(velocity.x) > 20 and !abs(velocity.y) > 400:
-			sprite.rotation = lerp_angle(sprite.rotation, wrapf(velocity.normalized().angle(), -PI/2, PI/2) + (-.2 * velocity.x * delta), 2 * delta)
-		elif abs(velocity.y) > 400: #going rly fast
-			var mult_xe = -Input.get_axis("left", "right") * .2
-			sprite.scale = sprite.scale.lerp(Vector2(1.2, .8) * BASESCALE, delta * 5)
-		
-			sprite.rotation = lerp_angle(sprite.rotation, mult_xe, delta * 8)
-			squishable = true
-			#print(mult_xe)
-			falling_stretch += delta * 2
-		
-		sprite.scale = sprite.scale.lerp(Vector2(1/falling_stretch, falling_stretch) * BASESCALE, delta * 5) 
+	if player_ability_manager != null:
+		player_ability_manager.check_wall_slam(is_on_wall() and not ko_dead)
 
-var invince = false
-func hit(direction : Vector2):
-	
-	if !invince:
+func hit(direction: Vector2):
+	if not invince and not ko_dead and not combat_locked:
 		$SoundController/Ink2.play()
 		invince = true
-		inking.splat_player(position, direction.normalized())
+		var ink := get_inking()
+		if ink != null:
+			var damage_color := PvPManager.get_damage_ink_color(player_number)
+			ink.splat_player(global_position, direction.normalized(), damage_color)
 		modulate = Color("ff0000")
-		var tween = get_tree().create_tween()
-		tween.tween_property(self, "modulate", Color.WHITE, .5)
-		
+		var tween := get_tree().create_tween()
+		tween.tween_property(self, "modulate", Color.WHITE, 0.5)
 		velocity += direction
-		
-		var push_direction = -1
-		if is_on_floor():
-			push_direction = -1
-		else:
-			push_direction = -1
 		await get_tree().create_timer(invince_time).timeout
+		if not is_inside_tree():
+			return
 		invince = false
 
+func take_damage(amount: float, attacker: Player = null, impulse: Vector2 = Vector2.ZERO, source: String = "generic") -> bool:
+	if ko_dead or combat_locked or amount <= 0.0:
+		return false
+	if player_ability_manager != null and player_ability_manager.try_consume_aura_shield(source, amount):
+		modulate = Color(0.65, 0.9, 1.0, 1.0)
+		var shield_tween := get_tree().create_tween()
+		shield_tween.tween_property(self, "modulate", Color.WHITE, 0.25)
+		return false
 
-func upgrade_player(upgrade : PlayerUpgrade):
-	upgrade.upgrade_player(self)
+	hp = maxf(0.0, hp - amount)
+	velocity += impulse
+	hp_changed.emit(hp, max_hp)
+	modulate = Color("ff3030")
+	var tween := get_tree().create_tween()
+	tween.tween_property(self, "modulate", Color.WHITE, 0.25)
+
+	if hp <= 0.0:
+		_on_knockout(attacker, impulse)
+	return true
+
+func _on_knockout(attacker: Player, impulse: Vector2) -> void:
+	if ko_dead:
+		return
+	ko_dead = true
+	combat_locked = true
+	can_hit = false
+	_clear_discombobulate_charge()
+	is_aiming_active = false
+	velocity = Vector2.ZERO
+	if collision_shape_2d != null:
+		collision_shape_2d.set_deferred("disabled", true)
+	var ink := get_inking()
+	if ink != null:
+		var damage_color := PvPManager.get_damage_ink_color(player_number)
+		var burst_dir := impulse.normalized() if impulse.length_squared() >= 0.001 else Vector2.UP
+		if ink.has_method("splat_ko"):
+			ink.splat_ko(global_position, burst_dir, damage_color)
+		else:
+			ink.splat_player(global_position, burst_dir, damage_color)
+	visible = false
+	var attacker_num := attacker.player_number if attacker != null else 0
+	SignalBus.emit_signal("player_ko", player_number, attacker_num)

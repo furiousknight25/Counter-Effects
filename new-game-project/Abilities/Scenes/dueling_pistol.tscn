@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Abilities/Scripts/dueling_pistol.gd" id="1_dp"]
+[ext_resource type="Texture2D" uid="uid://crp1ptv76alaw" path="res://assets/abilities/duelingpistol.PNG" id="2_icon"]
+
+[node name="DuelingPistol" type="Node"]
+script = ExtResource("1_dp")
+ability_id = "dueling_pistol"
+icon = ExtResource("2_icon")

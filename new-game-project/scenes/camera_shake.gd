@@ -4,7 +4,7 @@ class_name CameraShake
 ##often I like to make the camera global and then acess this via code, but for this example the camera will be instantiated here
 
 @export var decay := .8 #How quickly shaking will stop [0,1].
-var max_offset := Vector2(480*.01,272*.01) #this reduces how much your camera can shake
+var max_offset := Vector2(22.0, 22.0) #this reduces how much your camera can shake
 var max_roll = 0.01 #Maximum rotation in radians (use sparingly).
 @onready var noise = preload("res://scenes/cam_noise.tres") #required, you can customize this noise to change shaking properties
 
@@ -47,3 +47,11 @@ func add_trauma(amount : float, direction : Vector2): #CALL THIS FUNCTION TO STA
 	trauma = min(trauma + amount, 2.0) #for the regular camera shake motion
 	velocity += direction #for the spring camera motion
 	#noise.seed = randi()
+
+func reset_shake() -> void:
+	trauma = 0.0
+	rotation = 0.0
+	jitter = Vector2.ZERO
+	shake_pos = Vector2.ZERO
+	velocity = Vector2.ZERO
+	offset = Vector2.ZERO

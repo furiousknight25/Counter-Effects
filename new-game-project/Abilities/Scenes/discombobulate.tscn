@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Abilities/Scripts/discombobulate.gd" id="1_disc"]
+[ext_resource type="Texture2D" uid="uid://bwtpmwm3seecb" path="res://assets/abilities/discombobulate.PNG" id="2_icon"]
+
+[node name="Discombobulate" type="Node"]
+script = ExtResource("1_disc")
+ability_id = "discombobulate"
+icon = ExtResource("2_icon")

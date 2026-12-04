@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Abilities/Scripts/imposing_gaze.gd" id="1_ig"]
+[ext_resource type="Texture2D" uid="uid://djwhxtr4wd762" path="res://assets/abilities/imposinggaze.PNG" id="2_icon"]
+
+[node name="ImposingGaze" type="Node"]
+script = ExtResource("1_ig")
+ability_id = "imposing_gaze"
+icon = ExtResource("2_icon")
