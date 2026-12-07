@@ -14,8 +14,9 @@ const CAM_ARENA_FOV := 61.045
 
 signal camera_pan_finished
 
-@export var shop_pan_down_offset: float = 12.0
+@export var shop_pan_down_offset: float = 53.0
 @export var camera_pan_duration_sec: float = 1.1
+@export var arena_plane_distance: float = 10.0
 
 @onready var yin_2: ProgressBar = $Node2D/Tally/Yin2
 @onready var yin_p: Path2D = $Node2D/Tally/Yin2/Yin
@@ -58,13 +59,13 @@ var spray_spots
 func _process(delta: float) -> void:
 	if Input.is_key_pressed(KEY_P):
 		splat_bug()
+	if not _is_camera_panning:
+		var t := minf(delta * 4.5, 1.0)
+		_cam_pos = _cam_pos.lerp(_target_cam_pos, t)
+		_cam_target = _cam_target.lerp(_target_cam_target, t)
+		_cam_fov = lerpf(_cam_fov, _target_cam_fov, t)
 	if _use_gl_renderer and gl_bridge != null:
 		_gl_time += delta
-		if not _is_camera_panning:
-			var t := minf(delta * 4.5, 1.0)
-			_cam_pos = _cam_pos.lerp(_target_cam_pos, t)
-			_cam_target = _cam_target.lerp(_target_cam_target, t)
-			_cam_fov = lerpf(_cam_fov, _target_cam_fov, t)
 		gl_bridge.set_camera(_cam_pos, _cam_target, _cam_fov)
 		if Camera != null:
 			gl_bridge.set_camera_shake(Camera.offset, Camera.rotation)
@@ -119,6 +120,12 @@ func get_shop_camera_pos() -> Vector3:
 
 func get_shop_camera_target() -> Vector3:
 	return CAM_ARENA_TARGET - Vector3(0.0, shop_pan_down_offset, 0.0)
+
+## Converts vertical 3D camera panning into matching 2D screen-pixel Y offset for upper-level sprites.
+func get_camera_2d_scroll_offset_y() -> float:
+	var half_h := maxf(0.1, arena_plane_distance) * tan(deg_to_rad(_cam_fov) * 0.5)
+	var px_per_unit := ARENA_SIZE.y / (2.0 * half_h)
+	return (_cam_pos.y - CAM_ARENA_POS.y) * px_per_unit
 
 func set_camera_mode(mode: String, immediate: bool = false) -> void:
 	if _cam_tween != null and _cam_tween.is_valid():

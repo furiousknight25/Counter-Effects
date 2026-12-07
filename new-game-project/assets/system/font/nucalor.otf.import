@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://c28c2gf111ii7"
-path="res://.godot/imported/nucalor.otf-8224faaa1ba23b87ed90ac4a0d7304e8.fontdata"
+path="res://.godot/imported/nucalor.otf-1b0a2477ae3241aae38d1980b9b86423.fontdata"
 
 [deps]
 
-source_file="res://system/font/nucalor.otf"
-dest_files=["res://.godot/imported/nucalor.otf-8224faaa1ba23b87ed90ac4a0d7304e8.fontdata"]
+source_file="res://assets/system/font/nucalor.otf"
+dest_files=["res://.godot/imported/nucalor.otf-1b0a2477ae3241aae38d1980b9b86423.fontdata"]
 
 [params]
 

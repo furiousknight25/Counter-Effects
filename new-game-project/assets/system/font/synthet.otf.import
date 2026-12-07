@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://bdflfr1ctkasm"
-path="res://.godot/imported/synthet.otf-3735bb3ef3b461fd2be0c71d1cf30ea0.fontdata"
+path="res://.godot/imported/synthet.otf-22c551e39b9a97607ac861848f953c8e.fontdata"
 
 [deps]
 
-source_file="res://system/font/synthet.otf"
-dest_files=["res://.godot/imported/synthet.otf-3735bb3ef3b461fd2be0c71d1cf30ea0.fontdata"]
+source_file="res://assets/system/font/synthet.otf"
+dest_files=["res://.godot/imported/synthet.otf-22c551e39b9a97607ac861848f953c8e.fontdata"]
 
 [params]
 

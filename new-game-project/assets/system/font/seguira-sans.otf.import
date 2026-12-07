@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://dyr2q6v4qss7f"
-path="res://.godot/imported/seguira-sans.otf-f65818347abacc2c7762e0d90b68e65a.fontdata"
+path="res://.godot/imported/seguira-sans.otf-c875b9001a5dfdb498ca8308d446acc7.fontdata"
 
 [deps]
 
-source_file="res://system/font/seguira-sans.otf"
-dest_files=["res://.godot/imported/seguira-sans.otf-f65818347abacc2c7762e0d90b68e65a.fontdata"]
+source_file="res://assets/system/font/seguira-sans.otf"
+dest_files=["res://.godot/imported/seguira-sans.otf-c875b9001a5dfdb498ca8308d446acc7.fontdata"]
 
 [params]
 

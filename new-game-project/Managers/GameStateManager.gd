@@ -29,8 +29,32 @@ var player: Player:
 signal done_anim
 
 var _switching : bool = false
+var arena_world: Node2D = null
+
+func _ensure_arena_world() -> Node2D:
+	if arena_world != null and is_instance_valid(arena_world):
+		return arena_world
+	arena_world = arena_root.get_node_or_null("ArenaWorld") as Node2D
+	if arena_world == null:
+		arena_world = Node2D.new()
+		arena_world.name = "ArenaWorld"
+		arena_root.add_child(arena_world)
+	return arena_world
+
+func _sync_arena_world_offset() -> void:
+	if arena_world == null or inking == null:
+		return
+	var scroll_y: float = inking.get_camera_2d_scroll_offset_y()
+	arena_world.position.y = scroll_y
+	if is_instance_valid(ball) and ball.visual_follow_line != null:
+		ball.visual_follow_line.position.y = scroll_y
 
 func _ready() -> void:
+	var world_parent := _ensure_arena_world()
+	if is_instance_valid(ball) and ball.get_parent() != world_parent:
+		ball.reparent(world_parent, false)
+	if is_instance_valid(active_level) and active_level.name != "Shop" and active_level.get_parent() != world_parent:
+		active_level.reparent(world_parent, false)
 	SignalBus.connect("switch_scene", switch_scene)
 	SignalBus.connect("player_ko", _on_player_ko)
 	if debug_skip_button != null:
@@ -43,6 +67,7 @@ func _ready() -> void:
 		start(2, default_joined, false)
 
 func _process(_delta: float) -> void:
+	_sync_arena_world_offset()
 	var allow_debug := Director != null and Director.debug_mode
 	if debug_skip_button != null and debug_skip_button.visible != allow_debug:
 		debug_skip_button.visible = allow_debug
@@ -74,11 +99,12 @@ func start(player_count: int, joined_players: Array[bool], zoom_matching: bool) 
 	players.clear()
 	CoopInput.ensure_default_assignments()
 	super.start(player_count, joined_players, zoom_matching)
+	var world_parent := _ensure_arena_world()
 	var spawn_pos : Vector2 = active_level.player.position if (active_level != null and active_level.player != null) else Vector2(216.0, 304.0)
 	for child in get_children():
 		if child is Player:
 			var p := child as Player
-			p.reparent(arena_root, false)
+			p.reparent(world_parent, false)
 			players.append(p)
 			var offset_x : float = (p.player_number - 1) * PLAYER_SPAWN_OFFSET_X
 			p.position = spawn_pos + Vector2(offset_x, 0)
@@ -150,29 +176,49 @@ func switch_scene(location : String):
 	var entering_shop := (location.to_lower() == "shop" and not going_to_final)
 	var target_pos : Vector2 = loaded_scene.player.position if loaded_scene.player != null else Vector2(135.0, 883.0)
 
+	var world_parent := _ensure_arena_world()
+
 	if shop_pan_flow:
-		if entering_shop and inking != null:
-			await inking.play_train_leave_animation()
-			if not is_inside_tree():
-				_switching = false
-				return
-
-		loaded_scene.position = Vector2.ZERO
-		arena_root.add_child(loaded_scene)
-		if is_instance_valid(active_level):
-			active_level.queue_free()
-		active_level = loaded_scene
-
-		for p in players:
-			if is_instance_valid(p):
-				var offset_x : float = (p.player_number - 1) * PLAYER_SPAWN_OFFSET_X
-				p.pos_tween(target_pos + Vector2(offset_x, 0), not entering_shop)
-
 		if entering_shop:
 			if inking != null:
+				await inking.play_train_leave_animation()
+				if not is_inside_tree():
+					loaded_scene.queue_free()
+					_switching = false
+					return
 				inking.shop()
 				await inking.pan_to_shop()
+				if not is_inside_tree():
+					loaded_scene.queue_free()
+					_switching = false
+					return
+				_sync_arena_world_offset()
+
+			# Keep upper-level arena sprites anchored in ArenaWorld above the shop view.
+			loaded_scene.position = Vector2.ZERO
+			arena_root.add_child(loaded_scene)
+			if is_instance_valid(active_level):
+				active_level.queue_free()
+			active_level = loaded_scene
 		else:
+			loaded_scene.position = Vector2.ZERO
+			world_parent.add_child(loaded_scene)
+			if is_instance_valid(active_level):
+				active_level.queue_free()
+			active_level = loaded_scene
+
+			if ball != null and loaded_scene.ball != null:
+				ball.set_state_freezing()
+				ball.position = loaded_scene.ball.position
+
+			for p in players:
+				if is_instance_valid(p):
+					var offset_x : float = (p.player_number - 1) * PLAYER_SPAWN_OFFSET_X
+					p.reset_for_round()
+					p.set_combat_locked(false)
+					p.set_freeze(true)
+					p.position = target_pos + Vector2(offset_x, 0)
+
 			if loaded_scene.starting_image != null:
 				SignalBus.emit_signal("reset_ink", loaded_scene.starting_image)
 			else:
@@ -183,6 +229,7 @@ func switch_scene(location : String):
 				if not is_inside_tree():
 					_switching = false
 					return
+				_sync_arena_world_offset()
 				await inking.play_train_arrive_animation()
 
 		if not is_inside_tree():
@@ -196,7 +243,7 @@ func switch_scene(location : String):
 				p.pos_tween(target_pos + Vector2(offset_x, 0), not entering_shop)
 
 		loaded_scene.position = Vector2(ARENA_SIZE.x, 0.0)
-		arena_root.add_child(loaded_scene)
+		world_parent.add_child(loaded_scene)
 		transition_manager.node1 = active_level
 		transition_manager.node2 = loaded_scene
 
@@ -221,10 +268,11 @@ func switch_scene(location : String):
 
 		start_scene(false)
 
-	if loaded_scene.ball != null:
-		ball.position = loaded_scene.ball.position
-	else:
-		ball.position = Vector2(-200, -200)
+	if not entering_shop and ball != null:
+		if loaded_scene.ball != null:
+			ball.position = loaded_scene.ball.position
+		else:
+			ball.position = Vector2(-200, -200)
 
 	if going_to_final:
 		SignalBus.emit_signal("final")
@@ -255,12 +303,17 @@ func start_scene(skip_curtain: bool = false):
 	var in_shop := (active_level != null and active_level.name == "Shop")
 	for p in players:
 		if is_instance_valid(p):
-			p.reset_for_round()
+			if not in_shop:
+				p.reset_for_round()
 			p.set_combat_locked(in_shop)
 			p.set_freeze(in_shop)
-	ball.set_state_moving()
-	ball.velocity = Vector2.ZERO
-	ball.speed = 0
+	if ball != null:
+		if in_shop:
+			ball.set_state_freezing()
+		else:
+			ball.set_state_moving()
+			ball.velocity = Vector2.ZERO
+			ball.speed = 0
 
 func _instantiate_tutorial_level() -> Level:
 	var tutorial_packed := scenes.get("0", null) as PackedScene
