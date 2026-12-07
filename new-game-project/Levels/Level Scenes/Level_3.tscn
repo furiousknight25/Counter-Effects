@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://due6gpd7x4mba" path="res://Levels/level.gd" id="1_4q750"]
 [ext_resource type="Image" uid="uid://bq27ernxha1r" path="res://assets/baba.png" id="2_a2apq"]
-[ext_resource type="PackedScene" uid="uid://cpmdspnjh3tt5" path="res://Levels/Level Scenes/enemy.tscn" id="2_makm5"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_outer_v"]
 size = Vector2(60, 1120)
@@ -82,9 +81,6 @@ position = Vector2(527.344, 292.5)
 
 [node name="Ball" type="Marker2D" parent="." unique_id=1697223823]
 position = Vector2(540, 860.625)
-
-[node name="Enemy" parent="." unique_id=676956444 instance=ExtResource("2_makm5")]
-position = Vector2(531.562, 264.375)
 
 [node name="StaticBody2D2" type="StaticBody2D" parent="." unique_id=569887637]
 position = Vector2(312.188, 793.125)

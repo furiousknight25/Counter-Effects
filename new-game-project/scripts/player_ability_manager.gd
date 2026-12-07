@@ -3,6 +3,7 @@ extends Node2D
 
 signal power_changed(bat_power_val: int, ink_power_val: int)
 signal abilities_changed(abilities: Array)
+signal statuses_changed(statuses: Array)
 signal ability_added(ability_node: AbilityNode)
 signal ability_removed(ability_id: String)
 
@@ -46,6 +47,16 @@ func ensure_containers() -> void:
 		add_child(status_controller)
 	if owner_player != null:
 		status_controller.owner_player = owner_player
+	if not status_controller.statuses_changed.is_connected(_on_status_controller_changed):
+		status_controller.statuses_changed.connect(_on_status_controller_changed)
+
+func _on_status_controller_changed(statuses: Array) -> void:
+	statuses_changed.emit(statuses)
+
+func get_active_statuses() -> Array:
+	if status_controller != null:
+		return status_controller.get_active_statuses()
+	return []
 
 func get_abilities() -> Array[AbilityNode]:
 	return owned_abilities.duplicate()

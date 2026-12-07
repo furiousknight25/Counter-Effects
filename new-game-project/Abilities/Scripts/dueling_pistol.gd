@@ -16,17 +16,21 @@ func on_round_reset() -> void:
 	super.on_round_reset()
 	if owner_player != null:
 		owner_player.is_aiming_active = false
+		owner_player.clear_gun_cursor_override()
 
 func on_unequipped() -> void:
 	if owner_player != null:
 		owner_player.is_aiming_active = false
+		owner_player.clear_gun_cursor_override()
 
 func on_owner_stunned() -> void:
-	if is_aiming:
+	var was_aiming := is_aiming
+	if was_aiming:
 		is_aiming = false
 		set_runtime_state(0.0)
 		if owner_player != null:
 			owner_player.is_aiming_active = false
+			owner_player.clear_gun_cursor_override()
 
 func _physics_process(delta: float) -> void:
 	tick_cooldown(delta)
@@ -40,11 +44,13 @@ func _physics_process(delta: float) -> void:
 		if is_cooldown_ready() and owner_player.is_ability_just_pressed():
 			is_aiming = true
 			owner_player.is_aiming_active = true
+			owner_player.set_gun_cursor_active()
 			set_runtime_state(1.0)
 	else:
 		if not owner_player.is_ability_pressed():
 			is_aiming = false
 			owner_player.is_aiming_active = false
+			owner_player.release_gun_cursor_after_delay(1.0)
 			set_runtime_state(0.0)
 			_fire_shot()
 
@@ -84,6 +90,8 @@ func _fire_shot() -> void:
 		if closest_b.distance_to(b2d.global_position) <= BALL_HIT_RADIUS_PX * maxf(1.0, b2d.scale.x):
 			hit_balls += 1
 			PvPManager.register_hit(owner_player_num)
+			if node.has_method("hit_ball"):
+				node.hit_ball(aim, 0.0, owner_player)
 			if node.has_method("apply_speed_multiplier"):
 				node.apply_speed_multiplier(BALL_SPEED_MULT, aim)
 

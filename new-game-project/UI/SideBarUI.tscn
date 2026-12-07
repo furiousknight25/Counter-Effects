@@ -2,9 +2,10 @@
 
 [ext_resource type="Script" uid="uid://cso52kaoduh27" path="res://UI/playerUI.gd" id="1_ohexk"]
 [ext_resource type="PackedScene" uid="uid://cddojnot5qd4d" path="res://UI/ability_slot.tscn" id="2_2ghff"]
+[ext_resource type="Texture2D" uid="uid://6nmo4cheddip" path="res://assets/UI/sidebar.PNG" id="2_n7jbm"]
 [ext_resource type="Script" uid="uid://6rrvh3ivf53x" path="res://UI/ability_column.gd" id="2_o3esi"]
-[ext_resource type="Texture2D" uid="uid://vrkpypukuhu3" path="res://UI/saint.png" id="3_o3esi"]
 [ext_resource type="Script" uid="uid://cdte8mvitsn6s" path="res://UI/BarScript.gd" id="4_n7jbm"]
+[ext_resource type="Texture2D" uid="uid://dw20rdankd3rl" path="res://assets/UI/portraits/saintportrait.PNG" id="5_o3esi"]
 [ext_resource type="Texture2D" uid="uid://o1e6cy1ehymh" path="res://UI/circle.png" id="5_ywh0o"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_baseplate"]
@@ -14,11 +15,16 @@ bg_color = Color(0.08, 0.08, 0.095, 1)
 font_size = 87
 
 [node name="Player1" type="Panel" unique_id=559820189]
+self_modulate = Color(1, 1, 1, 0)
 offset_right = 420.0
 offset_bottom = 1080.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_baseplate")
 script = ExtResource("1_ohexk")
+
+[node name="Sidebar" type="Sprite2D" parent="." unique_id=644722066]
+position = Vector2(351, 539)
+texture = ExtResource("2_n7jbm")
 
 [node name="AbilityColumn" type="VBoxContainer" parent="." unique_id=658526889]
 layout_mode = 0
@@ -42,11 +48,11 @@ layout_mode = 2
 
 [node name="PlayerIcon" type="TextureRect" parent="." unique_id=1864330877]
 layout_mode = 0
-offset_left = 14.0
+offset_left = -3.0
 offset_top = 23.0
-offset_right = 247.0
+offset_right = 274.0
 offset_bottom = 542.0
-texture = ExtResource("3_o3esi")
+texture = ExtResource("5_o3esi")
 
 [node name="POWER" type="Control" parent="." unique_id=229181863]
 anchors_preset = 0

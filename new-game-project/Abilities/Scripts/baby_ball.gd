@@ -10,10 +10,14 @@ var _age: float = 0.0
 
 func _ready() -> void:
 	is_baby_ball = true
-	ink_radius_multiplier = 0.75
-	base_speed = BASE_SPEED
-	speed = BASE_SPEED
+	ink_radius_multiplier = AbilityCatalog.BABY_BALL_INK_WIDTH_RATIO
+	base_speed = BABY_BASE_SPEED
+	speed = BABY_BASE_SPEED
+	strength = BASE_STRENGTH * 0.5
 	super._ready()
+
+func _get_min_post_hit_speed() -> float:
+	return BABY_MIN_POST_HIT_SPEED
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
@@ -21,9 +25,9 @@ func _physics_process(delta: float) -> void:
 	if _age >= lifetime:
 		despawn()
 
-func hit_ball(direction: Vector2, freeze_length: float = 0.0) -> void:
-	super.hit_ball(direction, freeze_length)
-	baby_giggled.emit(PvPManager.last_hitter)
+func hit_ball(direction: Vector2, freeze_length: float = 0.0, hitter: Player = null) -> void:
+	super.hit_ball(direction, freeze_length, hitter)
+	baby_giggled.emit(last_hitter_num)
 
 func despawn() -> void:
 	_freeze_epoch += 1

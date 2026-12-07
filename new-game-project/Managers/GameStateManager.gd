@@ -101,7 +101,7 @@ func _on_player_ko(ko_player_num: int, attacker_num: int) -> void:
 	for b in get_tree().get_nodes_in_group("Ball"):
 		if is_instance_valid(b) and b.has_method("set_state_freezing"):
 			b.set_state_freezing()
-	var winner_num := attacker_num if (attacker_num == 1 or attacker_num == 2) else (2 if ko_player_num == 1 else 1)
+	var winner_num := attacker_num if ((attacker_num == 1 or attacker_num == 2) and attacker_num != ko_player_num) else (2 if ko_player_num == 1 else 1)
 	if inking != null:
 		inking.iterate_pixels(winner_num)
 
@@ -110,11 +110,16 @@ func switch_scene(location : String):
 		return
 	_switching = true
 
-	disable_scene()
-	await done_anim
-	if not is_inside_tree():
-		_switching = false
-		return
+	var from_shop := (active_level != null and active_level.name == "Shop")
+	var pre_match_over := PvPManager != null and PvPManager.is_match_over()
+	var shop_pan_flow := (location.to_lower() == "shop" and not pre_match_over) or (from_shop and location == "next_level" and not pre_match_over)
+
+	disable_scene(shop_pan_flow)
+	if not shop_pan_flow:
+		await done_anim
+		if not is_inside_tree():
+			_switching = false
+			return
 
 	var loaded_scene : Level = null
 	var going_to_final := false
@@ -144,46 +149,83 @@ func switch_scene(location : String):
 
 	var entering_shop := (location.to_lower() == "shop" and not going_to_final)
 	var target_pos : Vector2 = loaded_scene.player.position if loaded_scene.player != null else Vector2(135.0, 883.0)
-	for p in players:
-		if is_instance_valid(p):
-			var offset_x : float = (p.player_number - 1) * PLAYER_SPAWN_OFFSET_X
-			p.pos_tween(target_pos + Vector2(offset_x, 0), not entering_shop)
 
-	loaded_scene.position = Vector2(ARENA_SIZE.x, 0.0)
-	arena_root.add_child(loaded_scene)
-	transition_manager.node1 = active_level
-	transition_manager.node2 = loaded_scene
+	if shop_pan_flow:
+		if entering_shop and inking != null:
+			await inking.play_train_leave_animation()
+			if not is_inside_tree():
+				_switching = false
+				return
 
-	if entering_shop:
-		inking.set_camera_mode("shop")
+		loaded_scene.position = Vector2.ZERO
+		arena_root.add_child(loaded_scene)
+		if is_instance_valid(active_level):
+			active_level.queue_free()
+		active_level = loaded_scene
+
+		for p in players:
+			if is_instance_valid(p):
+				var offset_x : float = (p.player_number - 1) * PLAYER_SPAWN_OFFSET_X
+				p.pos_tween(target_pos + Vector2(offset_x, 0), not entering_shop)
+
+		if entering_shop:
+			if inking != null:
+				inking.shop()
+				await inking.pan_to_shop()
+		else:
+			if loaded_scene.starting_image != null:
+				SignalBus.emit_signal("reset_ink", loaded_scene.starting_image)
+			else:
+				SignalBus.emit_signal("reset_ink", null)
+			if inking != null:
+				inking.configure_level_objects(level_idx)
+				await inking.pan_to_arena()
+				if not is_inside_tree():
+					_switching = false
+					return
+				await inking.play_train_arrive_animation()
+
+		if not is_inside_tree():
+			_switching = false
+			return
+		start_scene(true)
 	else:
-		inking.set_camera_mode("arena")
-		inking.configure_level_objects(level_idx)
+		for p in players:
+			if is_instance_valid(p):
+				var offset_x : float = (p.player_number - 1) * PLAYER_SPAWN_OFFSET_X
+				p.pos_tween(target_pos + Vector2(offset_x, 0), not entering_shop)
 
-	transition_manager.transition_scenes()
-	await transition_manager.transition_finished
-	if not is_inside_tree():
-		_switching = false
-		return
+		loaded_scene.position = Vector2(ARENA_SIZE.x, 0.0)
+		arena_root.add_child(loaded_scene)
+		transition_manager.node1 = active_level
+		transition_manager.node2 = loaded_scene
 
-	if is_instance_valid(active_level):
-		active_level.queue_free()
-	active_level = loaded_scene
+		if inking != null:
+			inking.set_camera_mode("arena")
+			inking.configure_level_objects(level_idx)
 
-	if loaded_scene.starting_image != null:
-		SignalBus.emit_signal("reset_ink", loaded_scene.starting_image)
-	else:
-		SignalBus.emit_signal("reset_ink", null)
+		transition_manager.transition_scenes()
+		await transition_manager.transition_finished
+		if not is_inside_tree():
+			_switching = false
+			return
 
-	start_scene()
+		if is_instance_valid(active_level):
+			active_level.queue_free()
+		active_level = loaded_scene
+
+		if loaded_scene.starting_image != null:
+			SignalBus.emit_signal("reset_ink", loaded_scene.starting_image)
+		else:
+			SignalBus.emit_signal("reset_ink", null)
+
+		start_scene(false)
 
 	if loaded_scene.ball != null:
 		ball.position = loaded_scene.ball.position
 	else:
 		ball.position = Vector2(-200, -200)
 
-	if entering_shop:
-		inking.shop()
 	if going_to_final:
 		SignalBus.emit_signal("final")
 
@@ -191,10 +233,11 @@ func switch_scene(location : String):
 	if entering_shop and shop_ui != null and shop_ui.has_method("open_shop"):
 		shop_ui.open_shop()
 
-func disable_scene():
+func disable_scene(skip_curtain: bool = false):
 	if shop_ui != null and shop_ui.has_method("close_shop"):
 		shop_ui.close_shop()
-	animation_player.play("close")
+	if not skip_curtain and animation_player != null:
+		animation_player.play("close")
 	for p in players:
 		if is_instance_valid(p):
 			p.set_combat_locked(false)
@@ -206,8 +249,9 @@ func disable_scene():
 			elif b.has_method("set_state_freezing"):
 				b.set_state_freezing()
 
-func start_scene():
-	animation_player.play("open")
+func start_scene(skip_curtain: bool = false):
+	if not skip_curtain and animation_player != null:
+		animation_player.play("open")
 	var in_shop := (active_level != null and active_level.name == "Shop")
 	for p in players:
 		if is_instance_valid(p):

@@ -18,9 +18,12 @@ func get_inking() -> Inking:
 	return null
 
 const WORLD_SCALE : float = 4.5
-const BASE_SPEED : float = 1.0 * WORLD_SCALE
+const BASE_SPEED : float = 12.0 * WORLD_SCALE
+const MIN_POST_HIT_SPEED : float = 24.0 * WORLD_SCALE
+const BABY_MIN_POST_HIT_SPEED : float = 50.0
+const BABY_BASE_SPEED : float = 23.0
 const BASE_STRENGTH : float = 12.0 * WORLD_SCALE
-const MIN_STRENGTH : float = 18.0
+const BASE_TRAIL_WIDTH_PX : float = 20.0
 const LINEAR_SPEED_RATE : float = 48.0 * WORLD_SCALE
 
 @export var spring_enabled = false
@@ -35,7 +38,14 @@ var cur_state = STATES.MOVING
 var _freeze_epoch : int = 0
 
 var round_has_started : bool = false
+var last_hitter_num : int = 0
+var last_hitter_bat_power : int = 0
+var last_hitter_ink_power : int = 0
+var trail_active : bool = false
 var trail_color : Color = Color.WHITE
+var trail_width_px : float = BASE_TRAIL_WIDTH_PX
+var _has_prev_trail_pos : bool = false
+var _prev_trail_pos : Vector2 = Vector2.ZERO
 
 var boozled_active : bool = false
 var boozled_owner_num : int = 0
@@ -58,10 +68,14 @@ func _physics_process(delta: float) -> void:
 		STATES.MOVING:
 			moving_process(delta)
 
+func _get_min_post_hit_speed() -> float:
+	return MIN_POST_HIT_SPEED
+
 func set_state_freezing(freeze_time: float = 0) -> void:
 	_freeze_epoch += 1
 	var local_epoch := _freeze_epoch
 	cur_state = STATES.FREEZE
+	_has_prev_trail_pos = false
 	if collision_shape_2d != null:
 		collision_shape_2d.set_deferred("disabled", true)
 	if freeze_time > 0.0:
@@ -76,9 +90,30 @@ func set_state_moving() -> void:
 	if collision_shape_2d != null:
 		collision_shape_2d.set_deferred("disabled", false)
 	cur_state = STATES.MOVING
+	if trail_active and not _has_prev_trail_pos:
+		_prev_trail_pos = global_position
+		_has_prev_trail_pos = true
 
 func freeze_process(_delta) -> void:
 	pass
+
+func _emit_trail_to(target_pos: Vector2, force: bool = false) -> void:
+	if not trail_active:
+		return
+	var ink := get_inking()
+	if ink == null:
+		_prev_trail_pos = target_pos
+		_has_prev_trail_pos = true
+		return
+	if not _has_prev_trail_pos:
+		ink.splat_line(target_pos, target_pos, trail_width_px, trail_color, true)
+		_prev_trail_pos = target_pos
+		_has_prev_trail_pos = true
+		return
+	var min_step := maxf(4.0, trail_width_px * 0.25)
+	if force or _prev_trail_pos.distance_to(target_pos) >= min_step:
+		ink.splat_line(_prev_trail_pos, target_pos, trail_width_px, trail_color, false)
+		_prev_trail_pos = target_pos
 
 func moving_process(delta: float) -> void:
 	if spring_enabled and spring_x != null and spring_y != null:
@@ -95,37 +130,60 @@ func moving_process(delta: float) -> void:
 			var rem := collision.get_remainder()
 			if rem.length_squared() > 0.001:
 				move_and_collide(rem)
+			_emit_trail_to(global_position, true)
 			if visual_follow_line != null:
 				visual_follow_line.spawn_line(global_position)
 			return
 
+		_emit_trail_to(global_position, true)
 		var normal := collision.get_normal()
 		if collider != null:
 			velocity = velocity.bounce(normal)
 			if has_node("Sounds/BallBounce"):
 				$Sounds/BallBounce.play()
 		hit_object(collider)
+	else:
+		_emit_trail_to(global_position, false)
 
 	if visual_follow_line != null:
 		visual_follow_line.spawn_line(global_position)
 
-func hit_ball(direction: Vector2, freeze_length: float = 0.0) -> void:
+func hit_ball(direction: Vector2, freeze_length: float = 0.0, hitter: Player = null) -> void:
 	if direction == Vector2.ZERO:
 		direction = Vector2.RIGHT
+	direction = direction.normalized()
+
+	# Flush any active previous-owner trail up to the bat contact point before changing colors.
+	_emit_trail_to(global_position, true)
+
+	var resolved_hitter := hitter
+	if resolved_hitter == null:
+		resolved_hitter = _find_player_by_num(PvPManager.last_hitter)
+	last_hitter_num = resolved_hitter.player_number if resolved_hitter != null else PvPManager.last_hitter
+	last_hitter_bat_power = resolved_hitter.bat_power if resolved_hitter != null else 0
+	last_hitter_ink_power = resolved_hitter.ink_power if resolved_hitter != null else 0
+
 	if boozled_active:
 		boozled_phase_charges += 1
-	trail_color = PvPManager.get_hit_ink_color(PvPManager.last_hitter)
+	trail_color = PvPManager.get_hit_ink_color(last_hitter_num)
+	trail_width_px = BASE_TRAIL_WIDTH_PX * AbilityCatalog.get_ball_ink_width_mult(last_hitter_ink_power, is_baby_ball)
+	trail_active = last_hitter_num != 0
+	_has_prev_trail_pos = false
+
+	var ink := get_inking()
+	if ink != null and trail_active:
+		ink.splat_ball(global_position, direction, trail_color, ink_radius_multiplier)
+		ink.splat_line(global_position, global_position, trail_width_px, trail_color, true)
+		_prev_trail_pos = global_position
+		_has_prev_trail_pos = true
+
 	if freeze_length > 0.0:
 		set_state_freezing(freeze_length)
-	var ink := get_inking()
-	var hit_color := PvPManager.get_hit_ink_color(PvPManager.last_hitter)
-	if ink != null:
-		ink.splat_ball(global_position, direction.normalized(), hit_color, ink_radius_multiplier)
 
-	direction = direction.normalized()
 	if Camera != null:
 		Camera.add_trauma(strength * 0.0001, direction)
-	speed += strength
+	var ramp := AbilityCatalog.get_ball_speed_ramp(last_hitter_bat_power, is_baby_ball)
+	speed = maxf(_get_min_post_hit_speed(), speed + strength * ramp)
 	velocity = direction * speed
 
 	if has_node("Sounds/Ink1"):
@@ -133,7 +191,7 @@ func hit_ball(direction: Vector2, freeze_length: float = 0.0) -> void:
 	if has_node("Sounds/BallHit"):
 		$Sounds/BallHit.play()
 	SignalBus.emit_signal("ball_hit")
-	SignalBus.emit_signal("ball_hit_by_player", PvPManager.last_hitter)
+	SignalBus.emit_signal("ball_hit_by_player", last_hitter_num)
 
 	if not round_has_started:
 		round_has_started = true
@@ -142,10 +200,11 @@ func apply_speed_multiplier(mult: float, fallback_dir: Vector2 = Vector2.RIGHT) 
 	var dir := velocity.normalized() if velocity.length_squared() >= 0.001 else fallback_dir.normalized()
 	if dir.length_squared() < 0.001:
 		dir = Vector2.RIGHT
+	var min_spd := _get_min_post_hit_speed()
 	if not round_has_started:
 		round_has_started = true
-		speed = maxf(speed, strength)
-	speed = maxf(base_speed, speed * mult)
+		speed = maxf(speed, min_spd)
+	speed = maxf(min_spd, speed * mult)
 	velocity = dir * speed
 
 func apply_boozled(owner_num: int, speed_mult: float, damage: float) -> void:
@@ -235,17 +294,20 @@ func hit_object(object: Object) -> void:
 		return
 	if object is Player:
 		var target_player := object as Player
-		if boozled_active and target_player.player_number != boozled_owner_num and not target_player.ko_dead:
-			var dmg := boozled_damage
-			var owner_p := _find_player_by_num(boozled_owner_num)
-			clear_boozled()
-			target_player.take_damage(dmg, owner_p, velocity * 0.45, "ballboozle")
-			if owner_p != null:
-				var bb := owner_p.get_ability_node("ballboozle")
-				if bb != null and bb.has_method("emit_triggered"):
-					bb.emit_triggered({"target": target_player.player_number, "damage": dmg})
-		elif object.is_in_group("Hitable") and object.has_method("hit"):
-			object.hit(velocity)
+		if round_has_started and last_hitter_num != 0 and not target_player.ko_dead:
+			var owner_p := _find_player_by_num(last_hitter_num)
+			var dmg := AbilityCatalog.get_ball_damage(last_hitter_ink_power, is_baby_ball)
+			var source := "ball"
+			if boozled_active:
+				dmg += boozled_damage
+				source = "ballboozle"
+				var boozle_owner := _find_player_by_num(boozled_owner_num)
+				clear_boozled()
+				if boozle_owner != null:
+					var bb := boozle_owner.get_ability_node("ballboozle")
+					if bb != null and bb.has_method("emit_triggered"):
+						bb.emit_triggered({"target": target_player.player_number, "damage": dmg})
+			target_player.on_ball_hit(dmg, owner_p, velocity * 0.45, velocity, source)
 		set_collision_mask_value(3, false)
 		set_collision_layer_value(2, false)
 		await get_tree().create_timer(0.2).timeout
@@ -274,9 +336,17 @@ func _on_end_game_timer_timeout() -> void:
 func reset() -> void:
 	_freeze_epoch += 1
 	speed = base_speed
-	strength = BASE_STRENGTH
+	strength = BASE_STRENGTH * (0.5 if is_baby_ball else 1.0)
 	velocity = Vector2.ZERO
 	round_has_started = false
+	last_hitter_num = 0
+	last_hitter_bat_power = 0
+	last_hitter_ink_power = 0
+	trail_active = false
+	trail_color = Color.WHITE
+	trail_width_px = BASE_TRAIL_WIDTH_PX * (AbilityCatalog.BABY_BALL_INK_WIDTH_RATIO if is_baby_ball else 1.0)
+	_has_prev_trail_pos = false
+	_prev_trail_pos = Vector2.ZERO
 	scale = Vector2.ONE
 	clear_boozled()
 	_clear_all_wall_exceptions()

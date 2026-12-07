@@ -8,12 +8,14 @@ const INK_SCAN_MARGIN := 14
 const INVERT_SWEEP_DURATION_SEC := 3.0
 const SHOP_TRANSITION_DELAY_SEC := 4.0
 
-const CAM_ARENA_POS := Vector3(5.2, 0.10, 0.06)
-const CAM_ARENA_TARGET := Vector3(-8.5, 0.10, 0.06)
-const CAM_ARENA_FOV := 32.0
-const CAM_SHOP_POS := Vector3(-7.7, -1.55, -2.0)
-const CAM_SHOP_TARGET := Vector3(-9.8, -1.55, -2.0)
-const CAM_SHOP_FOV := 64.0
+const CAM_ARENA_POS := Vector3(7.36, 5.63, 5.25)
+const CAM_ARENA_TARGET := Vector3(-8.5, 5.63, 5.25)
+const CAM_ARENA_FOV := 61.045
+
+signal camera_pan_finished
+
+@export var shop_pan_down_offset: float = 12.0
+@export var camera_pan_duration_sec: float = 1.1
 
 @onready var yin_2: ProgressBar = $Node2D/Tally/Yin2
 @onready var yin_p: Path2D = $Node2D/Tally/Yin2/Yin
@@ -36,6 +38,9 @@ var _cam_fov: float = CAM_ARENA_FOV
 var _target_cam_pos: Vector3 = CAM_ARENA_POS
 var _target_cam_target: Vector3 = CAM_ARENA_TARGET
 var _target_cam_fov: float = CAM_ARENA_FOV
+var _cam_tween: Tween = null
+var _is_camera_panning: bool = false
+var _pan_epoch: int = 0
 
 var canvas_image: Image # Fallback 2D canvas when GL bridge is unavailable.
 var canvas_texture: ImageTexture
@@ -55,10 +60,11 @@ func _process(delta: float) -> void:
 		splat_bug()
 	if _use_gl_renderer and gl_bridge != null:
 		_gl_time += delta
-		var t := minf(delta * 4.5, 1.0)
-		_cam_pos = _cam_pos.lerp(_target_cam_pos, t)
-		_cam_target = _cam_target.lerp(_target_cam_target, t)
-		_cam_fov = lerpf(_cam_fov, _target_cam_fov, t)
+		if not _is_camera_panning:
+			var t := minf(delta * 4.5, 1.0)
+			_cam_pos = _cam_pos.lerp(_target_cam_pos, t)
+			_cam_target = _cam_target.lerp(_target_cam_target, t)
+			_cam_fov = lerpf(_cam_fov, _target_cam_fov, t)
 		gl_bridge.set_camera(_cam_pos, _cam_target, _cam_fov)
 		if Camera != null:
 			gl_bridge.set_camera_shake(Camera.offset, Camera.rotation)
@@ -108,48 +114,123 @@ func _init_gl_bridge() -> void:
 func is_gl_active() -> bool:
 	return _use_gl_renderer and gl_bridge != null
 
+func get_shop_camera_pos() -> Vector3:
+	return CAM_ARENA_POS - Vector3(0.0, shop_pan_down_offset, 0.0)
+
+func get_shop_camera_target() -> Vector3:
+	return CAM_ARENA_TARGET - Vector3(0.0, shop_pan_down_offset, 0.0)
+
 func set_camera_mode(mode: String, immediate: bool = false) -> void:
+	if _cam_tween != null and _cam_tween.is_valid():
+		_cam_tween.kill()
+		_cam_tween = null
+	_is_camera_panning = false
+	_pan_epoch += 1
+
 	if mode.to_lower() == "shop":
-		_target_cam_pos = CAM_SHOP_POS
-		_target_cam_target = CAM_SHOP_TARGET
-		_target_cam_fov = CAM_SHOP_FOV
-		if is_gl_active():
-			gl_bridge.set_object_visible("doorl", false)
-			gl_bridge.set_object_visible("doorl.001", false)
+		_target_cam_pos = get_shop_camera_pos()
+		_target_cam_target = get_shop_camera_target()
+		_target_cam_fov = CAM_ARENA_FOV
 	else:
 		_target_cam_pos = CAM_ARENA_POS
 		_target_cam_target = CAM_ARENA_TARGET
 		_target_cam_fov = CAM_ARENA_FOV
 		if is_gl_active():
-			for door_name in ["doorl", "doorl.001", "doorl.002", "doorl.003"]:
+			for door_name in ["doorl", "doorr", "doorl.001", "doorl.002", "doorl.003"]:
 				gl_bridge.set_object_visible(door_name, true)
 	if immediate:
 		_cam_pos = _target_cam_pos
 		_cam_target = _target_cam_target
 		_cam_fov = _target_cam_fov
+		if is_gl_active():
+			gl_bridge.set_camera(_cam_pos, _cam_target, _cam_fov)
+
+func pan_to_shop(immediate: bool = false) -> void:
+	await _pan_camera_to(get_shop_camera_pos(), get_shop_camera_target(), CAM_ARENA_FOV, immediate)
+
+func pan_to_arena(immediate: bool = false) -> void:
+	if is_gl_active():
+		for door_name in ["doorl", "doorr", "doorl.001", "doorl.002", "doorl.003"]:
+			gl_bridge.set_object_visible(door_name, true)
+	await _pan_camera_to(CAM_ARENA_POS, CAM_ARENA_TARGET, CAM_ARENA_FOV, immediate)
+
+func _pan_camera_to(goal_pos: Vector3, goal_target: Vector3, goal_fov: float, immediate: bool) -> void:
+	if _cam_tween != null and _cam_tween.is_valid():
+		_cam_tween.kill()
+		_cam_tween = null
+	_pan_epoch += 1
+	var local_epoch := _pan_epoch
+	_target_cam_pos = goal_pos
+	_target_cam_target = goal_target
+	_target_cam_fov = goal_fov
+
+	if immediate or camera_pan_duration_sec <= 0.01 or not is_inside_tree():
+		_is_camera_panning = false
+		_cam_pos = goal_pos
+		_cam_target = goal_target
+		_cam_fov = goal_fov
+		if is_gl_active():
+			gl_bridge.set_camera(_cam_pos, _cam_target, _cam_fov)
+		camera_pan_finished.emit()
+		return
+
+	_is_camera_panning = true
+	_cam_tween = create_tween()
+	_cam_tween.set_parallel(true)
+	_cam_tween.set_trans(Tween.TRANS_CUBIC)
+	_cam_tween.set_ease(Tween.EASE_IN_OUT)
+	_cam_tween.tween_property(self, "_cam_pos", goal_pos, camera_pan_duration_sec)
+	_cam_tween.tween_property(self, "_cam_target", goal_target, camera_pan_duration_sec)
+	_cam_tween.tween_property(self, "_cam_fov", goal_fov, camera_pan_duration_sec)
+	await _cam_tween.finished
+	if local_epoch == _pan_epoch:
+		_is_camera_panning = false
+		_cam_tween = null
+		camera_pan_finished.emit()
+
+func play_train_leave_animation() -> void:
+	await _play_gl_clip_once("train_leave")
+
+func play_train_arrive_animation() -> void:
+	if not is_gl_active():
+		return
+	if gl_bridge.has_method("play_scene_animation") and gl_bridge.play_scene_animation("train_arrive", false):
+		await _wait_for_gl_clip("train_arrive")
+	elif gl_bridge.has_method("reset_scene_pose"):
+		gl_bridge.reset_scene_pose()
+
+func _play_gl_clip_once(clip_name: String) -> void:
+	if not is_gl_active() or not gl_bridge.has_method("play_scene_animation"):
+		return
+	if not gl_bridge.play_scene_animation(clip_name, false):
+		return
+	await _wait_for_gl_clip(clip_name)
+
+func _wait_for_gl_clip(clip_name: String) -> void:
+	if not is_gl_active() or not is_inside_tree():
+		return
+	var local_epoch := round_epoch
+	var max_wait := 6.0
+	if gl_bridge.has_method("get_scene_animation_duration"):
+		var dur := float(gl_bridge.get_scene_animation_duration(clip_name))
+		if dur > 0.0:
+			max_wait = clampf(dur + 0.15, 0.1, 8.0)
+	var elapsed := 0.0
+	while is_inside_tree() and local_epoch == round_epoch and elapsed < max_wait:
+		if gl_bridge.has_method("is_scene_animation_playing") and not bool(gl_bridge.is_scene_animation_playing()):
+			break
+		await get_tree().process_frame
+		elapsed += get_process_delta_time()
 
 func configure_level_objects(level_index: int) -> void:
 	if not is_gl_active():
 		return
 	var alt := (level_index % 2) == 1
 	gl_bridge.set_object_visible("doorl", not alt)
+	gl_bridge.set_object_visible("doorr", not alt)
 	gl_bridge.set_object_visible("doorl.001", not alt)
 	gl_bridge.set_object_visible("doorl.002", alt)
 	gl_bridge.set_object_visible("doorl.003", alt)
-
-func upsert_gl_enemy(id: int, archetype_id: String, world_pos: Vector2, rot_euler: Vector3, hurt_flash: float, scale_3d: float) -> void:
-	if not is_gl_active():
-		return
-	var arena_px := get_global_transform().affine_inverse() * world_pos
-	gl_bridge.upsert_enemy(id, archetype_id, arena_px, rot_euler, hurt_flash, scale_3d)
-
-func remove_gl_enemy(id: int) -> void:
-	if is_gl_active():
-		gl_bridge.remove_enemy(id)
-
-func clear_gl_enemies() -> void:
-	if is_gl_active():
-		gl_bridge.clear_enemies()
 #endregion
 
 func _world_to_ink_pos(world_pos: Vector2) -> Vector2:
@@ -277,9 +358,9 @@ func splat_ball(pos: Vector2, hit_dir: Vector2, ink_color: Color = Color.WHITE, 
 	var epoch := round_epoch
 	var origin := _world_to_ink_pos(pos)
 	var min_r := maxi(1, int(round(1.0 * radius_scale)))
-	var max_r := maxi(min_r, int(round(8.0 * radius_scale)))
-	for i in 20:
-		_run_ink_droplet(hit_dir.rotated(randf_range(-0.5, 0.5)) * randf_range(1, 35), origin, create_circle_image(int(randf_range(min_r, max_r))), randf_range(0.2, 0.6), ink_color, epoch)
+	var max_r := maxi(min_r, int(round(3.0 * radius_scale)))
+	for i in 6:
+		_run_ink_droplet(hit_dir.rotated(randf_range(-0.45, 0.45)) * randf_range(3.0, 10.0), origin, create_circle_image(int(randf_range(min_r, max_r))), randf_range(0.25, 0.45), ink_color, epoch)
 
 func splat_ball_line(pos: Vector2, hit_dir: Vector2, ink_color: Color = Color.WHITE):
 	if painting_locked:
@@ -288,18 +369,20 @@ func splat_ball_line(pos: Vector2, hit_dir: Vector2, ink_color: Color = Color.WH
 	for i in 24:
 		_stamp_ink_pixel(origin + (hit_dir * i * 5.0), ink_color, create_circle_image(int(randf_range(4, 6))))
 
-func splat_line(start_world: Vector2, end_world: Vector2, width_px: float, ink_color: Color) -> void:
+func splat_line(start_world: Vector2, end_world: Vector2, width_px: float, ink_color: Color, stamp_start: bool = true) -> void:
 	if painting_locked:
 		return
 	var diff := end_world - start_world
 	var dist := diff.length()
 	var radius_px := maxf(4.0, width_px * 0.5)
 	if dist < 0.001:
-		_stamp_circle_arena(start_world, radius_px, ink_color)
+		if stamp_start:
+			_stamp_circle_arena(start_world, radius_px, ink_color)
 		return
-	var step := maxf(10.0, radius_px * 0.55)
+	var step := maxf(4.0, radius_px * 0.55)
 	var count := maxi(1, int(ceil(dist / step)))
-	for i in range(count + 1):
+	var first_idx := 0 if stamp_start else 1
+	for i in range(first_idx, count + 1):
 		var t := float(i) / float(count)
 		_stamp_circle_arena(start_world.lerp(end_world, t), radius_px, ink_color)
 
@@ -570,7 +653,6 @@ func shop():
 	painting_locked = false
 	if _use_gl_renderer and gl_bridge != null:
 		gl_bridge.set_invert_sweep(0.0)
-		set_camera_mode("shop")
 		return
 	var shop_epoch := round_epoch
 	var shop_img := MONEY.duplicate()

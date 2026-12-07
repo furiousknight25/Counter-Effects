@@ -9,6 +9,21 @@ const FAR_RANGE_PX: float = FAR_RANGE_M * METER_PX
 const POWER_METER_MIN: int = 0
 const POWER_METER_MAX: int = 10
 
+const BASE_BAT_DAMAGE: float = 10.0
+const MAX_BAT_DAMAGE: float = 20.0
+const MIN_BALL_SPEED_RAMP: float = 1.0
+const MAX_BALL_SPEED_RAMP: float = 1.6
+const BASE_BALL_DAMAGE: float = 20.0
+const MAX_BALL_DAMAGE: float = 33.0
+const MIN_BALL_INK_WIDTH_MULT: float = 1.0
+const MAX_BALL_INK_WIDTH_MULT: float = 2.0
+
+const MIN_BABY_BALL_SPEED_RAMP: float = 1.0
+const MAX_BABY_BALL_SPEED_RAMP: float = 1.3
+const BASE_BABY_BALL_DAMAGE: float = 10.0
+const MAX_BABY_BALL_DAMAGE: float = 21.0
+const BABY_BALL_INK_WIDTH_RATIO: float = 0.75
+
 const ABILITY_ORDER: PackedStringArray = [
 	"rule_of_three",
 	"discombobulate",
@@ -104,7 +119,7 @@ const ABILITIES: Dictionary = {
 		"cooldown": 9.0,
 		"cooldown_min": 9.0,
 		"statuses_inflicted": ["BALL_BOY", "BOOZLED"],
-		"description": "Active (9s CD): Gain [BALL_BOY]. Next bat hit sends the ball at 1.25x speed with [BOOZLED] (1 interior wall phase, +1 per hit; hitting opponent deals 10->13 dmg by INK).",
+		"description": "Active (9s CD): Gain [BALL_BOY]. Next bat hit sends the ball at 1.25x speed with [BOOZLED] (1 interior wall phase, +1 per hit; hitting opponent adds +10->+13 bonus dmg by INK).",
 		"icon_path": "res://assets/abilities/ballboozle.PNG",
 		"scene_path": "res://Abilities/Scenes/ballboozle.tscn",
 	},
@@ -172,7 +187,7 @@ const ABILITIES: Dictionary = {
 		"cooldown": 14.0,
 		"cooldown_min": 14.0,
 		"statuses_inflicted": [],
-		"description": "Active (14s CD): Channel for 2.0s (interruptible only by [STUN]) to summon a secondary Baby Ball for 7.0s (0.75x ink radius, giggles on hit).",
+		"description": "Active (14s CD): Channel for 2.0s (interruptible only by [STUN]) to summon a secondary Baby Ball for 7.0s (0.75x ink width, halved scaling stats, giggles on hit).",
 		"icon_path": "res://assets/arrow.png",
 		"scene_path": "res://Abilities/Scenes/baby_ball_boy.tscn",
 	},
@@ -202,6 +217,7 @@ const STATUSES: Dictionary = {
 		"is_debuff": true,
 		"max_stacks": 3,
 		"default_duration": 6.0,
+		"icon_path": "res://assets/abilities/statuseffects/streak.PNG",
 		"description": "At 3 stacks, triggers [STUN] for 1.0s.",
 	},
 	"STUN": {
@@ -210,6 +226,7 @@ const STATUSES: Dictionary = {
 		"is_debuff": true,
 		"max_stacks": 1,
 		"default_duration": 1.0,
+		"icon_path": "",
 		"description": "Blocks movement, jumping, bat swings, and ability inputs.",
 	},
 	"WOUND": {
@@ -218,6 +235,7 @@ const STATUSES: Dictionary = {
 		"is_debuff": true,
 		"max_stacks": 1,
 		"default_duration": 3.0,
+		"icon_path": "res://assets/abilities/statuseffects/wounded.PNG",
 		"description": "Periodically bleeds attacker's ink onto the arena.",
 	},
 	"JINX": {
@@ -226,6 +244,7 @@ const STATUSES: Dictionary = {
 		"is_debuff": true,
 		"max_stacks": 5,
 		"default_duration": 5.0,
+		"icon_path": "res://assets/abilities/statuseffects/jinx.PNG",
 		"description": "At 5 stacks, bursts for damage and applies [SLOW].",
 	},
 	"SLOW": {
@@ -234,6 +253,7 @@ const STATUSES: Dictionary = {
 		"is_debuff": true,
 		"max_stacks": 1,
 		"default_duration": 3.0,
+		"icon_path": "",
 		"description": "Reduces movement speed by 30%.",
 	},
 	"DISCOMBOBULATE": {
@@ -242,6 +262,7 @@ const STATUSES: Dictionary = {
 		"is_debuff": false,
 		"max_stacks": 1,
 		"default_duration": -1.0,
+		"icon_path": "res://assets/abilities/statuseffects/discombobulate.PNG",
 		"description": "Next bat swing deals extra damage, heavy knockback, and wall-slam stun.",
 	},
 	"BALL_BOY": {
@@ -250,6 +271,7 @@ const STATUSES: Dictionary = {
 		"is_debuff": false,
 		"max_stacks": 1,
 		"default_duration": -1.0,
+		"icon_path": "",
 		"description": "Next bat hit empowers the ball with 1.25x speed and [BOOZLED].",
 	},
 	"BOOZLED": {
@@ -258,6 +280,7 @@ const STATUSES: Dictionary = {
 		"is_debuff": true,
 		"max_stacks": 99,
 		"default_duration": -1.0,
+		"icon_path": "",
 		"description": "Ball phases through interior walls and damages opponents on contact.",
 	},
 	"AURA": {
@@ -266,6 +289,7 @@ const STATUSES: Dictionary = {
 		"is_debuff": false,
 		"max_stacks": 1,
 		"default_duration": -1.0,
+		"icon_path": "res://assets/abilities/statuseffects/aura.PNG",
 		"description": "Immune to debuffs and prevents the next incoming damage hit.",
 	},
 }
@@ -277,6 +301,23 @@ static func scale_capped(base_val: float, cap_val: float, meter: int) -> float:
 static func scale_uncapped(base_val: float, meter: int) -> float:
 	var m := clampi(meter, POWER_METER_MIN, POWER_METER_MAX)
 	return base_val * (1.0 + 0.1 * float(m))
+
+static func get_bat_damage(bat_power: int) -> float:
+	return scale_capped(BASE_BAT_DAMAGE, MAX_BAT_DAMAGE, bat_power)
+
+static func get_ball_speed_ramp(bat_power: int, is_baby: bool = false) -> float:
+	if is_baby:
+		return scale_capped(MIN_BABY_BALL_SPEED_RAMP, MAX_BABY_BALL_SPEED_RAMP, bat_power)
+	return scale_capped(MIN_BALL_SPEED_RAMP, MAX_BALL_SPEED_RAMP, bat_power)
+
+static func get_ball_damage(ink_power: int, is_baby: bool = false) -> float:
+	if is_baby:
+		return scale_capped(BASE_BABY_BALL_DAMAGE, MAX_BABY_BALL_DAMAGE, ink_power)
+	return scale_capped(BASE_BALL_DAMAGE, MAX_BALL_DAMAGE, ink_power)
+
+static func get_ball_ink_width_mult(ink_power: int, is_baby: bool = false) -> float:
+	var mult := scale_capped(MIN_BALL_INK_WIDTH_MULT, MAX_BALL_INK_WIDTH_MULT, ink_power)
+	return mult * (BABY_BALL_INK_WIDTH_RATIO if is_baby else 1.0)
 
 static func get_ability_metadata(ability_id: String) -> Dictionary:
 	if not ABILITIES.has(ability_id):
@@ -293,3 +334,8 @@ static func get_status_metadata(status_id: String) -> Dictionary:
 
 static func get_all_statuses_metadata() -> Dictionary:
 	return STATUSES.duplicate(true)
+
+static func get_status_icon_path(status_id: String) -> String:
+	if not STATUSES.has(status_id):
+		return ""
+	return String((STATUSES[status_id] as Dictionary).get("icon_path", ""))

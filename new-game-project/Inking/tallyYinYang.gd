@@ -85,12 +85,12 @@ func trans_out(black_won: bool):
 func mark(who : bool):
 	if who: #yang
 		yang_part.emitting = true
-		rotation -= .001
+		rotation -= .1
 		yang.scale += Vector2(.001, .001)
 		$"../Yang2".value = minf($"../Yang2".value + 1.0, $"../Yang2".max_value)
 	else: #yin
 		yin_part.emitting = true
-		rotation += .001
+		rotation += .01
 		yin.scale += Vector2(.001, .001)
 		$"../Yin2".value = minf($"../Yin2".value + 1.0, $"../Yin2".max_value)
 
