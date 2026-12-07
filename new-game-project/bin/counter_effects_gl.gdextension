@@ -6,3 +6,5 @@ reloadable = false
 [libraries]
 linux.debug.x86_64 = "res://bin/libcounter_effects_gl.so"
 linux.release.x86_64 = "res://bin/libcounter_effects_gl.so"
+windows.debug.x86_64 = "res://bin/counter_effects_gl.dll"
+windows.release.x86_64 = "res://bin/counter_effects_gl.dll"

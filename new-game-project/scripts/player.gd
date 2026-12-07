@@ -6,6 +6,7 @@ const DEFAULT_BASE_HP : float = 100.0
 signal hp_changed(current_hp: float, max_hp_value: float)
 signal power_changed(bat_power_val: int, ink_power_val: int)
 signal abilities_changed(abilities: Array)
+signal statuses_changed(statuses: Array)
 signal ability_added(ability_node: AbilityNode)
 signal ability_removed(ability_id: String)
 
@@ -57,9 +58,13 @@ var is_aiming_active : bool = false
 var _hit_balls_this_swing : Array = []
 var _hit_opponent_this_swing : bool = false
 var _swing_epoch : int = 0
+var _invince_epoch : int = 0
+var _gun_cursor_epoch : int = 0
 var _pam_signals_bound : bool = false
 
 const P2_RECOLOR_SHADER = preload("res://shaders/p2_recolor.gdshader")
+const ARROW_CURSOR_TEX = preload("res://assets/arrow.png")
+const GUN_CURSOR_TEX = preload("res://assets/gun.png")
 
 @onready var sprite: AnimatedSprite2D = $Sprite2D
 @onready var weapon: Area2D = $Weapon
@@ -117,6 +122,7 @@ func ensure_ability_containers() -> void:
 		_pam_signals_bound = true
 		pam.power_changed.connect(func(b: int, i: int): power_changed.emit(b, i))
 		pam.abilities_changed.connect(func(a: Array): abilities_changed.emit(a))
+		pam.statuses_changed.connect(func(s: Array): statuses_changed.emit(s))
 		pam.ability_added.connect(func(ab: AbilityNode): ability_added.emit(ab))
 		pam.ability_removed.connect(func(id: String): ability_removed.emit(id))
 	pam.setup(self)
@@ -144,6 +150,7 @@ func _apply_player_appearance() -> void:
 func set_freeze(yes: bool, _pos = Vector2.ZERO):
 	if yes:
 		freeze = true
+		clear_gun_cursor_override()
 		if player_ability_manager != null:
 			player_ability_manager.clear_discombobulate_charge()
 		collision_shape_2d.set_deferred("disabled", true)
@@ -161,6 +168,8 @@ func set_combat_locked(locked: bool) -> void:
 
 func reset_for_round() -> void:
 	_swing_epoch += 1
+	_invince_epoch += 1
+	clear_gun_cursor_override()
 	ko_dead = false
 	combat_locked = false
 	invince = false
@@ -268,6 +277,39 @@ func get_ability_node(ability_id: String) -> Node:
 
 func has_status(status_id: String) -> bool:
 	return _get_ability_manager().has_status(status_id)
+
+func get_active_statuses() -> Array:
+	return _get_ability_manager().get_active_statuses()
+
+func set_gun_cursor_active() -> void:
+	_gun_cursor_epoch += 1
+	if arrow != null and GUN_CURSOR_TEX != null:
+		arrow.texture = GUN_CURSOR_TEX
+
+func release_gun_cursor_after_delay(delay_sec: float = 1.0) -> void:
+	_gun_cursor_epoch += 1
+	var local_epoch := _gun_cursor_epoch
+	if arrow != null and GUN_CURSOR_TEX != null:
+		arrow.texture = GUN_CURSOR_TEX
+	if delay_sec <= 0.0 or not is_inside_tree():
+		_restore_arrow_cursor(local_epoch)
+		return
+	_await_gun_cursor_restore(local_epoch, delay_sec)
+
+func _await_gun_cursor_restore(local_epoch: int, delay_sec: float) -> void:
+	await get_tree().create_timer(delay_sec).timeout
+	_restore_arrow_cursor(local_epoch)
+
+func _restore_arrow_cursor(local_epoch: int) -> void:
+	if not is_inside_tree() or local_epoch != _gun_cursor_epoch:
+		return
+	if arrow != null and ARROW_CURSOR_TEX != null:
+		arrow.texture = ARROW_CURSOR_TEX
+
+func clear_gun_cursor_override() -> void:
+	_gun_cursor_epoch += 1
+	if arrow != null and ARROW_CURSOR_TEX != null:
+		arrow.texture = ARROW_CURSOR_TEX
 
 func is_stunned() -> bool:
 	return _get_ability_manager().is_stunned()
@@ -447,14 +489,15 @@ func _check_hit_targets(aim_dir: Vector2, charged_swing: bool = false) -> void:
 			_hit_balls_this_swing.append(body)
 			var dir := aim_dir.normalized() if aim_dir.length_squared() >= 0.001 else (body.global_position - global_position).normalized()
 			PvPManager.register_hit(player_number)
-			body.hit_ball(dir, 0.1)
+			body.hit_ball(dir, 0.1, self)
 			pam.notify_bat_hit_ball(body, dir)
 		elif body is Player and body != self and not _hit_opponent_this_swing and not body.ko_dead:
 			_hit_opponent_this_swing = true
 			var opp := body as Player
 			var hit_dir := aim_dir.normalized() if aim_dir.length_squared() >= 0.001 else (opp.global_position - global_position).normalized()
+			var bat_dmg := AbilityCatalog.get_bat_damage(bat_power)
 			var hit_info := {
-				"damage": base_bat_damage,
+				"damage": bat_dmg,
 				"knockback": hit_dir * (95.0 * WORLD_SCALE),
 				"dir": hit_dir,
 				"charged_discombobulate": use_charged,
@@ -501,10 +544,18 @@ func movement(delta: float, lock_inputs: bool = false) -> void:
 	if player_ability_manager != null:
 		player_ability_manager.check_wall_slam(is_on_wall() and not ko_dead)
 
+func _start_invince() -> void:
+	_invince_epoch += 1
+	var local_epoch := _invince_epoch
+	invince = true
+	await get_tree().create_timer(invince_time).timeout
+	if not is_inside_tree() or local_epoch != _invince_epoch:
+		return
+	invince = false
+
 func hit(direction: Vector2):
 	if not invince and not ko_dead and not combat_locked:
 		$SoundController/Ink2.play()
-		invince = true
 		var ink := get_inking()
 		if ink != null:
 			var damage_color := PvPManager.get_damage_ink_color(player_number)
@@ -513,10 +564,22 @@ func hit(direction: Vector2):
 		var tween := get_tree().create_tween()
 		tween.tween_property(self, "modulate", Color.WHITE, 0.5)
 		velocity += direction
-		await get_tree().create_timer(invince_time).timeout
-		if not is_inside_tree():
-			return
-		invince = false
+		_start_invince()
+
+func on_ball_hit(amount: float, attacker: Player, impulse: Vector2, hit_dir: Vector2, source: String = "ball") -> bool:
+	if invince or ko_dead or combat_locked:
+		return false
+	if not take_damage(amount, attacker, impulse, source):
+		return false
+	$SoundController/Ink2.play()
+	var ink := get_inking()
+	if ink != null:
+		var damage_color := PvPManager.get_damage_ink_color(player_number)
+		var dir := hit_dir.normalized() if hit_dir.length_squared() >= 0.001 else Vector2.UP
+		ink.splat_player(global_position, dir, damage_color)
+	if not ko_dead:
+		_start_invince()
+	return true
 
 func take_damage(amount: float, attacker: Player = null, impulse: Vector2 = Vector2.ZERO, source: String = "generic") -> bool:
 	if ko_dead or combat_locked or amount <= 0.0:
@@ -535,28 +598,30 @@ func take_damage(amount: float, attacker: Player = null, impulse: Vector2 = Vect
 	tween.tween_property(self, "modulate", Color.WHITE, 0.25)
 
 	if hp <= 0.0:
-		_on_knockout(attacker, impulse)
+		_on_knockout(attacker, impulse, source)
 	return true
 
-func _on_knockout(attacker: Player, impulse: Vector2) -> void:
+func _on_knockout(attacker: Player, impulse: Vector2, source: String = "generic") -> void:
 	if ko_dead:
 		return
 	ko_dead = true
 	combat_locked = true
 	can_hit = false
+	clear_gun_cursor_override()
 	_clear_discombobulate_charge()
 	is_aiming_active = false
 	velocity = Vector2.ZERO
 	if collision_shape_2d != null:
 		collision_shape_2d.set_deferred("disabled", true)
-	var ink := get_inking()
-	if ink != null:
-		var damage_color := PvPManager.get_damage_ink_color(player_number)
-		var burst_dir := impulse.normalized() if impulse.length_squared() >= 0.001 else Vector2.UP
-		if ink.has_method("splat_ko"):
-			ink.splat_ko(global_position, burst_dir, damage_color)
-		else:
-			ink.splat_player(global_position, burst_dir, damage_color)
+	if source == "bat":
+		var ink := get_inking()
+		if ink != null:
+			var damage_color := PvPManager.get_damage_ink_color(player_number)
+			var burst_dir := impulse.normalized() if impulse.length_squared() >= 0.001 else Vector2.UP
+			if ink.has_method("splat_ko"):
+				ink.splat_ko(global_position, burst_dir, damage_color)
+			else:
+				ink.splat_player(global_position, burst_dir, damage_color)
 	visible = false
 	var attacker_num := attacker.player_number if attacker != null else 0
 	SignalBus.emit_signal("player_ko", player_number, attacker_num)

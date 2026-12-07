@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://due6gpd7x4mba" path="res://Levels/level.gd" id="1_apn6x"]
 [ext_resource type="PackedScene" uid="uid://bo5kfu2xrt7og" path="res://scenes/Target.tscn" id="2_02s5k"]
 [ext_resource type="Image" uid="uid://bq27ernxha1r" path="res://assets/baba.png" id="2_mhaok"]
-[ext_resource type="PackedScene" uid="uid://cpmdspnjh3tt5" path="res://Levels/Level Scenes/enemy.tscn" id="3_mhaok"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_outer_v"]
 size = Vector2(60, 1120)
@@ -89,9 +88,6 @@ shape = 2
 [node name="Target3" parent="." unique_id=1049499558 instance=ExtResource("2_02s5k")]
 position = Vector2(776.25, 517.5)
 shape = 2
-
-[node name="Enemy" parent="." unique_id=1969754594 instance=ExtResource("3_mhaok")]
-position = Vector2(215.156, 298.125)
 
 [node name="StaticBody2D2" type="StaticBody2D" parent="." unique_id=2020047567]
 position = Vector2(312.188, 793.125)

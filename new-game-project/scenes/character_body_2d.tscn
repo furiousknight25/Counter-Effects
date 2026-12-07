@@ -5,10 +5,14 @@
 [ext_resource type="Script" uid="uid://dhmrpw5gokk5h" path="res://scripts/player_animation_c.gd" id="3_dn4c7"]
 [ext_resource type="Script" uid="uid://csmp42hi41r7r" path="res://scripts/player_ability_manager.gd" id="9_cibgq"]
 [ext_resource type="Texture2D" uid="uid://dib51u375738y" path="res://assets/arrow.png" id="10_mfdas"]
+[ext_resource type="Texture2D" uid="uid://c1or6jqctbbxw" path="res://assets/healthbarback.png" id="11_42hdn"]
 [ext_resource type="Script" uid="uid://ytgykf1yg2ik" path="res://scenes/sound_controller.gd" id="12_7pl6r"]
+[ext_resource type="Texture2D" uid="uid://cse5c3t5ssc4q" path="res://assets/healthbar.png" id="12_el37e"]
+[ext_resource type="Script" uid="uid://plc48o3h22qq" path="res://scripts/healthbarUI.gd" id="13_inrnk"]
 [ext_resource type="AudioStream" uid="uid://duqxkj7ji5bxx" path="res://assets/sfx/footstep.mp3" id="13_x5gf8"]
 [ext_resource type="AudioStream" uid="uid://ccsyrcfloglo7" path="res://assets/sfx/jump.mp3" id="14_42hdn"]
 [ext_resource type="AudioStream" uid="uid://baon8vnnrh6g2" path="res://assets/sfx/ink2.mp3" id="14_inrnk"]
+[ext_resource type="FontFile" uid="uid://biu82p810b20s" path="res://assets/BadPixelFont2.ttf" id="14_status_font"]
 [ext_resource type="AudioStream" uid="uid://bc32x238qoxhd" path="res://assets/sfx/landonground.mp3" id="16_wqsd8"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nckey"]
@@ -644,4 +648,163 @@ script = ExtResource("9_cibgq")
 [node name="Arrow" type="Sprite2D" parent="." unique_id=1721674867]
 texture = ExtResource("10_mfdas")
 
+[node name="TextureProgressBar" type="TextureProgressBar" parent="." unique_id=609913842]
+offset_left = -45.0
+offset_top = -53.0
+offset_right = 55.0
+offset_bottom = -13.0
+value = 100.0
+texture_under = ExtResource("11_42hdn")
+texture_progress = ExtResource("12_el37e")
+script = ExtResource("13_inrnk")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="TextureProgressBar" unique_id=643001766]
+layout_mode = 0
+offset_top = -18.0
+offset_right = 100.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="StatusSlot1" type="HBoxContainer" parent="TextureProgressBar/HBoxContainer" unique_id=976841629]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Icon" type="TextureRect" parent="TextureProgressBar/HBoxContainer/StatusSlot1" unique_id=976841630]
+texture_filter = 1
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CountLabel" type="Label" parent="TextureProgressBar/HBoxContainer/StatusSlot1" unique_id=976841631]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("14_status_font")
+theme_override_font_sizes/font_size = 12
+vertical_alignment = 1
+
+[node name="StatusSlot2" type="HBoxContainer" parent="TextureProgressBar/HBoxContainer" unique_id=2003354635]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Icon" type="TextureRect" parent="TextureProgressBar/HBoxContainer/StatusSlot2" unique_id=2003354636]
+texture_filter = 1
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CountLabel" type="Label" parent="TextureProgressBar/HBoxContainer/StatusSlot2" unique_id=2003354637]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("14_status_font")
+theme_override_font_sizes/font_size = 12
+vertical_alignment = 1
+
+[node name="StatusSlot3" type="HBoxContainer" parent="TextureProgressBar/HBoxContainer" unique_id=2426589]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Icon" type="TextureRect" parent="TextureProgressBar/HBoxContainer/StatusSlot3" unique_id=2426590]
+texture_filter = 1
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CountLabel" type="Label" parent="TextureProgressBar/HBoxContainer/StatusSlot3" unique_id=2426591]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("14_status_font")
+theme_override_font_sizes/font_size = 12
+vertical_alignment = 1
+
+[node name="StatusSlot4" type="HBoxContainer" parent="TextureProgressBar/HBoxContainer" unique_id=1410011762]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Icon" type="TextureRect" parent="TextureProgressBar/HBoxContainer/StatusSlot4" unique_id=1410011763]
+texture_filter = 1
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CountLabel" type="Label" parent="TextureProgressBar/HBoxContainer/StatusSlot4" unique_id=1410011764]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("14_status_font")
+theme_override_font_sizes/font_size = 12
+vertical_alignment = 1
+
+[node name="StatusSlot5" type="HBoxContainer" parent="TextureProgressBar/HBoxContainer" unique_id=1483583324]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Icon" type="TextureRect" parent="TextureProgressBar/HBoxContainer/StatusSlot5" unique_id=1483583325]
+texture_filter = 1
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CountLabel" type="Label" parent="TextureProgressBar/HBoxContainer/StatusSlot5" unique_id=1483583326]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("14_status_font")
+theme_override_font_sizes/font_size = 12
+vertical_alignment = 1
+
+[node name="StatusSlot6" type="HBoxContainer" parent="TextureProgressBar/HBoxContainer" unique_id=1850898972]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Icon" type="TextureRect" parent="TextureProgressBar/HBoxContainer/StatusSlot6" unique_id=1850898973]
+texture_filter = 1
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CountLabel" type="Label" parent="TextureProgressBar/HBoxContainer/StatusSlot6" unique_id=1850898974]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("14_status_font")
+theme_override_font_sizes/font_size = 12
+vertical_alignment = 1
+
+[connection signal="hp_changed" from="." to="TextureProgressBar" method="_on_player_hp_changed"]
+[connection signal="statuses_changed" from="." to="TextureProgressBar" method="_on_statuses_changed"]
 [connection signal="timeout" from="SoundController/FootTimer" to="SoundController/FootTimer/FootStep" method="play"]

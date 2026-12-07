@@ -81,18 +81,24 @@ layer = 10
 
 [node name="Player2" parent="UILayer" unique_id=875090529 instance=ExtResource("15_opoki")]
 offset_left = 1495.0
-offset_top = -2.0
+offset_top = -14.0
 offset_right = 1915.0
-offset_bottom = 1078.0
+offset_bottom = 1066.0
 player_num = 2
 
-[node name="AbilityColumn" parent="UILayer/Player2" index="0" unique_id=658526889]
+[node name="Sidebar" parent="UILayer/Player2" index="0" unique_id=644722066]
+position = Vector2(68, 552)
+scale = Vector2(-1, 1)
+
+[node name="AbilityColumn" parent="UILayer/Player2" index="1" unique_id=658526889]
 offset_left = 24.0
 offset_right = 168.0
 
-[node name="PlayerIcon" parent="UILayer/Player2" index="1" unique_id=1864330877]
-offset_left = 178.0
-offset_right = 411.0
+[node name="PlayerIcon" parent="UILayer/Player2" index="2" unique_id=1864330877]
+offset_left = 153.0
+offset_top = 29.0
+offset_right = 430.0
+offset_bottom = 548.0
 
 [node name="BATBAR" parent="UILayer/Player2/POWER" parent_id_path=PackedInt32Array(875090529, 229181863) index="0" unique_id=2049311167]
 position = Vector2(422, 0)
@@ -111,9 +117,6 @@ scale = Vector2(-1, 1)
 offset_left = 89.776855
 offset_right = 153.77686
 scale = Vector2(-1, 1)
-
-[node name="BAR" parent="UILayer/Player2/POWER/INKBAR" index="1" unique_id=1046623747]
-default_color = Color(0.27450982, 0.46666667, 0.88235295, 1)
 
 [node name="DebugSkipButton" type="Button" parent="UILayer" unique_id=1894512031]
 modulate = Color(1, 1, 1, 0.78)
