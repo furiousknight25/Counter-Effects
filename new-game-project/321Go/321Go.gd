@@ -1,29 +1,42 @@
 extends Control
+
+const BEAT_INTERVAL_SEC := 0.45
+
 @onready var _3: Label = $"3"
 @onready var _2: Label = $"2"
 @onready var _1: Label = $"1"
 @onready var go: Label = $GO
 @onready var audio_stream_player: AudioStreamPlayer = $AudioStreamPlayer
 
-var playing = -1
+var playing: int = -1
+var _countdown_epoch: int = 0
+
+
 func _ready() -> void:
-	Music.connect("current_beat", beat_hit)
+	pass
 
-#func _process(delta: float) -> void: if Input.is_action_pressed("ui_up"):  start_countdown()
 
-func start_countdown():
-	await Music.current_four_bar
+func start_countdown() -> void:
+	_countdown_epoch += 1
+	var local_epoch := _countdown_epoch
 	playing = 0
+	for _step in range(6):
+		if not is_inside_tree() or local_epoch != _countdown_epoch:
+			return
+		beat_hit()
+		await get_tree().create_timer(BEAT_INTERVAL_SEC).timeout
 
-func beat_hit():
-	$Polygon2D.visible = !$Polygon2D.visible
-	
+
+func beat_hit() -> void:
+	if has_node("Polygon2D"):
+		$Polygon2D.visible = not $Polygon2D.visible
+
 	match playing:
 		0:
 			_3.show()
 			playing += 1
-			audio_stream_player.play()
 			audio_stream_player.pitch_scale = 1.2
+			audio_stream_player.play()
 		1:
 			_2.show()
 			playing += 1
@@ -38,8 +51,8 @@ func beat_hit():
 			_2.hide()
 			_1.hide()
 			go.show()
+			audio_stream_player.pitch_scale = 0.5
 			audio_stream_player.play()
-			audio_stream_player.pitch_scale = .5
 		4:
 			playing += 1
 		5:

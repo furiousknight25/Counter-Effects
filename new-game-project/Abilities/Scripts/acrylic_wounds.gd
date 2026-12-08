@@ -2,7 +2,8 @@ class_name AcrylicWoundsAbility
 extends AbilityNode
 
 const BLEED_INTERVAL_SEC: float = 0.6
-const BASE_DOLLOP_RADIUS_M: float = 2.0
+const BASE_DOLLOP_RADIUS_M: float = 2.0 / 6.0
+const SFX_WOUND: AudioStream = preload("res://assets/abilities/sfx/wound.ogg")
 
 var _bleed_timer: float = 0.0
 
@@ -15,6 +16,7 @@ func on_bat_hit_opponent(opponent: Player, _hit_info: Dictionary) -> void:
 		return
 	var wound_dur := AbilityCatalog.scale_capped(3.0, 6.0, get_ink_power())
 	opponent.status_controller.add_status("WOUND", wound_dur, 1, owner_player)
+	play_ability_sfx(SFX_WOUND)
 	emit_triggered({
 		"event": "acrylic_wounds_inflicted",
 		"target": opponent.player_number,

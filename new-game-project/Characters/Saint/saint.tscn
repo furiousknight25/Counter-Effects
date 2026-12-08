@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://fyyoe5vf3xm1" path="res://scenes/character_body_2d.tscn" id="1_base_player"]
+[ext_resource type="Script" path="res://Characters/Saint/saint_player.gd" id="2_saint_gd"]
+[ext_resource type="Texture2D" uid="uid://dw20rdankd3rl" path="res://assets/UI/portraits/saintportrait.PNG" id="3_saint_portrait"]
+
+[node name="Player" instance=ExtResource("1_base_player")]
+script = ExtResource("2_saint_gd")
+character_id = "saint"
+hud_portrait = ExtResource("3_saint_portrait")

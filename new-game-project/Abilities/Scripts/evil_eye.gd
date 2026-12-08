@@ -4,6 +4,7 @@ extends AbilityNode
 const JINX_INTERVAL_SEC: float = 0.5
 const JINX_DECAY_SEC: float = 5.0
 const SLOW_DURATION_SEC: float = 3.0
+const SFX_DETONATE: AudioStream = preload("res://assets/abilities/sfx/evileye.ogg")
 
 var _tick_timer: float = 0.0
 
@@ -41,6 +42,7 @@ func _physics_process(delta: float) -> void:
 				var dmg := AbilityCatalog.scale_capped(7.0, 12.0, get_ink_power())
 				opp.take_damage(dmg, owner_player, Vector2.ZERO, "evil_eye")
 				opp.status_controller.add_status("SLOW", SLOW_DURATION_SEC, 1, owner_player)
+				play_ability_sfx(SFX_DETONATE)
 				emit_triggered({
 					"event": "evil_eye_detonate",
 					"target": opp.player_number,

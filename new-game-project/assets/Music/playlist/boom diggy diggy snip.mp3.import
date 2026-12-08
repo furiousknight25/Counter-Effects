@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://crm15f6siauma"
+path="res://.godot/imported/boom diggy diggy snip.mp3-9832452c13e237261b1c08a94dcee23c.mp3str"
+
+[deps]
+
+source_file="res://assets/Music/playlist/boom diggy diggy snip.mp3"
+dest_files=["res://.godot/imported/boom diggy diggy snip.mp3-9832452c13e237261b1c08a94dcee23c.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

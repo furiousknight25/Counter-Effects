@@ -4,9 +4,14 @@ extends Node
 var fullscreen := false 
 var textures = []
 var debug_mode = true
+var _exit_suppressed_until_frame: int = -1
+
+func suppress_exit_briefly(frame_window: int = 2) -> void:
+	_exit_suppressed_until_frame = maxi(_exit_suppressed_until_frame, int(Engine.get_process_frames()) + frame_window)
+
 func _process(_delta):
 	
-	if Input.is_action_just_pressed("exit"):
+	if Input.is_action_just_pressed("exit") and int(Engine.get_process_frames()) > _exit_suppressed_until_frame:
 		get_tree().quit()
 	
 	if Input.is_action_just_pressed("fullscreen"):

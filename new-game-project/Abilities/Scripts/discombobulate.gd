@@ -5,7 +5,8 @@ const BONUS_MOVE_SPEED_M: float = 1.0
 const EXTRA_DAMAGE: float = 8.0
 const BASE_KNOCKBACK_M: float = 2.0
 const KNOCKBACK_SPEED_PER_PX: float = 4.5
-const WALL_SLAM_STUN_SEC: float = 0.5
+const WALL_SLAM_STUN_SEC: float = 1.0
+const WALL_SLAM_WATCH_SEC: float = 1.1
 
 func get_bonus_move_speed_m() -> float:
 	return BONUS_MOVE_SPEED_M
@@ -24,9 +25,12 @@ func on_bat_hit_opponent(opponent: Player, hit_info: Dictionary) -> void:
 	var dir := (hit_info.get("dir", Vector2.RIGHT) as Vector2).normalized()
 	if dir.length_squared() < 0.001:
 		dir = (opponent.global_position - owner_player.global_position).normalized()
-	hit_info["knockback"] = dir * (knock_px * KNOCKBACK_SPEED_PER_PX)
+	var kb := dir * (knock_px * KNOCKBACK_SPEED_PER_PX)
+	if opponent.is_on_floor() and kb.y > -120.0:
+		kb.y = -220.0
+	hit_info["knockback"] = kb
 
-	opponent.arm_wall_slam_stun(WALL_SLAM_STUN_SEC, 0.9)
+	opponent.arm_wall_slam_stun(WALL_SLAM_STUN_SEC, WALL_SLAM_WATCH_SEC)
 	emit_triggered({
 		"event": "discombobulate_hit",
 		"target": opponent.player_number,

@@ -13,6 +13,8 @@
 [ext_resource type="AudioStream" uid="uid://ccsyrcfloglo7" path="res://assets/sfx/jump.mp3" id="14_42hdn"]
 [ext_resource type="AudioStream" uid="uid://baon8vnnrh6g2" path="res://assets/sfx/ink2.mp3" id="14_inrnk"]
 [ext_resource type="FontFile" uid="uid://biu82p810b20s" path="res://assets/BadPixelFont2.ttf" id="14_status_font"]
+[ext_resource type="Texture2D" uid="uid://cnkl6ssbn7j3m" path="res://assets/abiltychargerbackground.png" id="15_inrnk"]
+[ext_resource type="Texture2D" uid="uid://be4u8ar1u8dqo" path="res://assets/abiltycharger.png" id="16_ugk0l"]
 [ext_resource type="AudioStream" uid="uid://bc32x238qoxhd" path="res://assets/sfx/landonground.mp3" id="16_wqsd8"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nckey"]
@@ -804,6 +806,15 @@ theme_override_constants/outline_size = 2
 theme_override_fonts/font = ExtResource("14_status_font")
 theme_override_font_sizes/font_size = 12
 vertical_alignment = 1
+
+[node name="AbilityCharge" type="TextureProgressBar" parent="." unique_id=86053930]
+offset_left = -79.0
+offset_top = -61.0
+offset_right = -49.0
+offset_bottom = -31.0
+fill_mode = 3
+texture_under = ExtResource("15_inrnk")
+texture_progress = ExtResource("16_ugk0l")
 
 [connection signal="hp_changed" from="." to="TextureProgressBar" method="_on_player_hp_changed"]
 [connection signal="statuses_changed" from="." to="TextureProgressBar" method="_on_statuses_changed"]

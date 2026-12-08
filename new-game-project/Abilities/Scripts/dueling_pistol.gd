@@ -8,6 +8,8 @@ const BALL_HIT_RADIUS_PX: float = 34.0
 const PLAYER_HIT_RADIUS_PX: float = 38.0
 const TARGET_KNOCKBACK: float = 135.0 * Player.WORLD_SCALE
 const SELF_RECOIL: float = 115.0 * Player.WORLD_SCALE
+const SFX_COCK: AudioStream = preload("res://assets/abilities/sfx/gun1.ogg")
+const SFX_SHOT: AudioStream = preload("res://assets/abilities/sfx/gun2.ogg")
 
 func get_effective_cooldown() -> float:
 	return AbilityCatalog.scale_capped(12.0, 7.0, get_bat_power())
@@ -46,6 +48,7 @@ func _physics_process(delta: float) -> void:
 			owner_player.is_aiming_active = true
 			owner_player.set_gun_cursor_active()
 			set_runtime_state(1.0)
+			play_ability_sfx(SFX_COCK)
 	else:
 		if not owner_player.is_ability_pressed():
 			is_aiming = false
@@ -55,6 +58,7 @@ func _physics_process(delta: float) -> void:
 			_fire_shot()
 
 func _fire_shot() -> void:
+	play_ability_sfx(SFX_SHOT)
 	var aim := owner_player.get_aim_direction().normalized()
 	if aim.length_squared() < 0.001:
 		aim = Vector2.RIGHT

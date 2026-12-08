@@ -4,6 +4,7 @@ extends AbilityNode
 const BONUS_MOVE_SPEED_M: float = 0.5
 const CHARGE_TIME_SEC: float = 2.5
 const RESET_COOLDOWN_SEC: float = 2.0
+const SFX_GAZE: AudioStream = preload("res://assets/abilities/sfx/gaze.ogg")
 
 var _charge_elapsed: float = 0.0
 
@@ -42,6 +43,7 @@ func _physics_process(delta: float) -> void:
 			var dmg := AbilityCatalog.scale_capped(5.0, 7.0, get_ink_power())
 			opp.take_damage(dmg, owner_player, Vector2.ZERO, "imposing_gaze")
 			start_cooldown(RESET_COOLDOWN_SEC)
+			play_ability_sfx(SFX_GAZE)
 			emit_triggered({
 				"event": "imposing_gaze_proc",
 				"target": opp.player_number,

@@ -3,6 +3,12 @@ extends AbilityNode
 
 const SPEED_MULT: float = 1.25
 const COOLDOWN_SEC: float = 9.0
+const SFX_EMPOWER: AudioStream = preload("res://assets/abilities/sfx/ballboozle1.ogg")
+const SFX_IMPACT: AudioStream = preload("res://assets/abilities/sfx/ballboozle2.ogg")
+
+## Plays the secondary impact cue when the empowered ball hits an opponent or phases a wall.
+func play_impact_sfx() -> void:
+	play_ability_sfx(SFX_IMPACT)
 
 func _physics_process(delta: float) -> void:
 	tick_cooldown(delta)
@@ -14,6 +20,7 @@ func _physics_process(delta: float) -> void:
 		if owner_player.status_controller != null:
 			owner_player.status_controller.add_status("BALL_BOY", -1.0, 1, owner_player)
 		start_cooldown(COOLDOWN_SEC)
+		play_ability_sfx(SFX_EMPOWER)
 		emit_triggered({"event": "ballboozle_activated"})
 
 func on_bat_hit_ball(ball_node: Node, _hit_dir: Vector2) -> void:

@@ -25,6 +25,8 @@ var is_channeling: bool = false
 var is_aiming: bool = false
 var runtime_stacks: int = 0
 var runtime_progress: float = 0.0
+var _sfx_player: AudioStreamPlayer = null
+var last_played_sfx_path: String = ""
 
 func setup(p_owner: Player, p_ability_id: String = "") -> void:
 	owner_player = p_owner
@@ -129,3 +131,19 @@ func start_cooldown(custom_duration: float = -1.0) -> void:
 
 func emit_triggered(payload: Dictionary = {}) -> void:
 	triggered.emit(payload)
+
+## Plays an ability SFX stream using a shared per-ability AudioStreamPlayer.
+func play_ability_sfx(stream: AudioStream, volume_db: float = -4.0) -> void:
+	if stream == null:
+		return
+	last_played_sfx_path = stream.resource_path
+	if not is_inside_tree():
+		return
+	if _sfx_player == null or not is_instance_valid(_sfx_player):
+		_sfx_player = AudioStreamPlayer.new()
+		_sfx_player.name = "AbilitySfxPlayer"
+		_sfx_player.bus = "Master"
+		add_child(_sfx_player)
+	_sfx_player.stream = stream
+	_sfx_player.volume_db = volume_db
+	_sfx_player.play()

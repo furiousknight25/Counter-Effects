@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://coehage3h7pku"]
+
+[ext_resource type="Script" uid="uid://d0fejr71x0eg8" path="res://Characters/Saint/tether_sword.gd" id="1_sword_gd"]
+[ext_resource type="Texture2D" uid="uid://cng56n54f7xgb" path="res://assets/characters/saint/shitsword.png" id="2_tdeki"]
+
+[node name="TetherSword" type="Node2D" unique_id=529037142]
+z_index = 5
+script = ExtResource("1_sword_gd")
+
+[node name="RopeLine" type="Line2D" parent="." unique_id=221132679]
+width = 4.0
+default_color = Color(0.55, 0.9, 1, 0.9)
+
+[node name="BladeVisual" type="Node2D" parent="." unique_id=2138705546]
+
+[node name="BladeSprite" type="Sprite2D" parent="BladeVisual" unique_id=1237392538]
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("2_tdeki")

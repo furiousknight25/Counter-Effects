@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://bqpcrmlwuixn8"]
+
+[ext_resource type="FontFile" uid="uid://dyr2q6v4qss7f" path="res://assets/system/font/seguira-sans.otf" id="1_c2k0l"]
+[ext_resource type="Texture2D" uid="uid://ddlmgftqmllf3" path="res://assets/icon.jpg" id="2_5aw2u"]
+[ext_resource type="Texture2D" uid="uid://duy7n3uf15w42" path="res://assets/UI/results/cass.PNG" id="3_i1jd7"]
+[ext_resource type="Texture2D" uid="uid://vb5rtqa2805f" path="res://assets/UI/results/saint.PNG" id="4_4w30i"]
+[ext_resource type="Script" path="res://UI/win_overlay.gd" id="5_win_gd"]
+
+[sub_resource type="Theme" id="Theme_g2jco"]
+default_font = ExtResource("1_c2k0l")
+default_font_size = 139
+
+[node name="Control" type="Control" unique_id=1210104181]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("5_win_gd")
+
+[node name="PWINS" type="RichTextLabel" parent="." unique_id=982585259]
+layout_mode = 0
+offset_left = 605.0
+offset_top = 79.0
+offset_right = 1116.0
+offset_bottom = 232.0
+theme = SubResource("Theme_g2jco")
+text = "P1 WINS"
+
+[node name="STATS" type="RichTextLabel" parent="." unique_id=1135364883]
+layout_mode = 0
+offset_left = 138.0
+offset_top = 243.0
+offset_right = 1339.0
+offset_bottom = 544.0
+theme = SubResource("Theme_g2jco")
+text = "12222 : BAT DONE
+12222 : INK DONE"
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1892062098]
+layout_mode = 0
+offset_left = 1100.0
+offset_top = 30.0
+offset_right = 1917.0
+offset_bottom = 1054.0
+texture = ExtResource("2_5aw2u")
+
+[node name="Cass" type="Sprite2D" parent="." unique_id=982244519]
+position = Vector2(2049, -223)
+texture = ExtResource("3_i1jd7")
+
+[node name="Saint" type="Sprite2D" parent="." unique_id=1581567582]
+position = Vector2(1644, -248)
+texture = ExtResource("4_4w30i")

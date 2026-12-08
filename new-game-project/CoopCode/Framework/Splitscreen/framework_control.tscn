@@ -1,6 +1,16 @@
 [gd_scene format=3 uid="uid://bsket3o1le7p1"]
 
 [ext_resource type="Script" uid="uid://cswojpfuuv2a1" path="res://CoopCode/Framework/Splitscreen/framework_control.gd" id="1_y8o0t"]
+[ext_resource type="Texture2D" uid="uid://c2lqrbig3jxo3" path="res://assets/UI/inputselect/controller.PNG" id="2_6ygiw"]
+[ext_resource type="Texture2D" uid="uid://c7sn8xex6xu0o" path="res://assets/UI/inputselect/keyboard.PNG" id="3_xdi5r"]
+[ext_resource type="Texture2D" uid="uid://behtnci2i2nj2" path="res://assets/UI/characterselect/player1puck.PNG" id="4_erfn7"]
+[ext_resource type="FontFile" uid="uid://dyr2q6v4qss7f" path="res://assets/system/font/seguira-sans.otf" id="5_i8557"]
+[ext_resource type="Texture2D" uid="uid://cbfrcf0ujrpaw" path="res://assets/UI/characterselect/player2puck.PNG" id="6_chbwk"]
+[ext_resource type="FontFile" uid="uid://dio6y0kmjikh2" path="res://assets/system/font/BigDots.ttf" id="7_h6gaj"]
+
+[sub_resource type="Theme" id="Theme_g2jco"]
+default_font = ExtResource("7_h6gaj")
+default_font_size = 52
 
 [node name="Framework Control" type="Control" unique_id=186729224]
 layout_mode = 3
@@ -13,4 +23,62 @@ script = ExtResource("1_y8o0t")
 GAME_SCENE = "uid://8ns7uk77unk0"
 minimum_players = 2
 maximum_players = 2
-zoom_matching = false
+
+[node name="bg" type="Polygon2D" parent="." unique_id=649804368]
+z_index = -999
+color = Color(0, 0, 0, 1)
+polygon = PackedVector2Array(-1421, 1430, 2515, 1797, 2521, -827, -971, -538)
+
+[node name="Controller" type="Sprite2D" parent="." unique_id=356794878]
+position = Vector2(1231, 628)
+texture = ExtResource("2_6ygiw")
+
+[node name="Keyboard" type="Sprite2D" parent="." unique_id=1060992896]
+position = Vector2(709, 630)
+texture = ExtResource("3_xdi5r")
+
+[node name="Player1Puck" type="Sprite2D" parent="." unique_id=1173019642]
+z_index = 2
+position = Vector2(713, 987)
+rotation = -3.1415927
+texture = ExtResource("4_erfn7")
+
+[node name="Label" type="Label" parent="Player1Puck" unique_id=527447442]
+offset_left = 12.999994
+offset_top = 233.0
+offset_right = 52.999992
+offset_bottom = 308.0
+rotation = 3.1415927
+theme_override_fonts/font = ExtResource("5_i8557")
+theme_override_font_sizes/font_size = 74
+text = "1"
+
+[node name="Player2Puck" type="Sprite2D" parent="." unique_id=1943284118]
+z_index = 2
+position = Vector2(714, 1078)
+rotation = -3.1415927
+texture = ExtResource("6_chbwk")
+
+[node name="Label" type="Label" parent="Player2Puck" unique_id=316339231]
+offset_left = 12.999994
+offset_top = 233.0
+offset_right = 52.999992
+offset_bottom = 308.0
+rotation = 3.1415927
+theme_override_fonts/font = ExtResource("5_i8557")
+theme_override_font_sizes/font_size = 74
+text = "2"
+
+[node name="PressAnyButtonBlinkingText" type="Label" parent="." unique_id=1946419143]
+z_index = 5
+layout_mode = 0
+offset_left = 470.0
+offset_top = 375.0
+offset_right = 1470.0
+offset_bottom = 445.0
+theme = SubResource("Theme_g2jco")
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+text = "PRESS ANY BUTTON"
+horizontal_alignment = 1
+vertical_alignment = 1

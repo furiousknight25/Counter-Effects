@@ -20,6 +20,8 @@ signal ability_removed(ability_id: String)
 @export var invince_time = .5
 @export var base_bat_damage : float = 10.0
 @export var aim_visual_length : float = 72.0
+@export var character_id : String = "saint"
+@export var hud_portrait : Texture2D = null
 
 var cooldown_on : bool = false
 var can_hit : bool = false
@@ -61,10 +63,16 @@ var _swing_epoch : int = 0
 var _invince_epoch : int = 0
 var _gun_cursor_epoch : int = 0
 var _pam_signals_bound : bool = false
+var _drop_despawning : bool = false
+var _drop_vel_y : float = 0.0
+var _drop_elapsed : float = 0.0
 
 const P2_RECOLOR_SHADER = preload("res://shaders/p2_recolor.gdshader")
 const ARROW_CURSOR_TEX = preload("res://assets/arrow.png")
 const GUN_CURSOR_TEX = preload("res://assets/gun.png")
+const STUN_ICON_TEX = preload("res://assets/abilities/statuseffects/stun.PNG")
+
+var _stun_indicator: Sprite2D = null
 
 @onready var sprite: AnimatedSprite2D = $Sprite2D
 @onready var weapon: Area2D = $Weapon
@@ -72,6 +80,8 @@ const GUN_CURSOR_TEX = preload("res://assets/gun.png")
 @onready var collision_shape_2d: CollisionShape2D = $CollisionShape2D
 @onready var player_ability_manager: PlayerAbilityManager = $PlayerAbilityManager
 @onready var arrow: Sprite2D = $Arrow
+@onready var health_bar_ui: TextureProgressBar = get_node_or_null("TextureProgressBar") as TextureProgressBar
+@onready var ability_charge_bar: TextureProgressBar = get_node_or_null("AbilityCharge") as TextureProgressBar
 
 var _cached_inking: Inking = null
 var _cached_ball: Ball = null
@@ -97,9 +107,44 @@ func _ready() -> void:
 	set_collision_mask_value(3, false) # Disable player-player collision (pass through each other)
 	_aim_dir = _get_default_aim_dir()
 	_apply_player_appearance()
+	_init_ability_charge_bar()
+	_init_stun_indicator()
 	var am := get_node_or_null("/root/AbilityManager")
 	if am != null and am.has_method("register_player"):
 		am.register_player(self)
+
+func _init_stun_indicator() -> void:
+	if _stun_indicator != null and is_instance_valid(_stun_indicator):
+		return
+	_stun_indicator = Sprite2D.new()
+	_stun_indicator.name = "StunIndicator"
+	_stun_indicator.texture = STUN_ICON_TEX
+	_stun_indicator.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_stun_indicator.z_index = 30
+	_stun_indicator.scale = Vector2(2.4, 2.4)
+	_stun_indicator.position = Vector2(0.0, -76.0)
+	_stun_indicator.visible = false
+	add_child(_stun_indicator)
+
+func _sync_stun_indicator() -> void:
+	if _stun_indicator == null or not is_instance_valid(_stun_indicator):
+		return
+	var pam := _get_ability_manager()
+	var stunned := not freeze and not ko_dead and pam != null and pam.is_stunned()
+	_stun_indicator.visible = stunned
+	if stunned:
+		_stun_indicator.position = Vector2(0.0, -76.0 + sin(float(Time.get_ticks_msec()) * 0.02) * 3.0)
+
+
+func _init_ability_charge_bar() -> void:
+	if ability_charge_bar == null:
+		ability_charge_bar = get_node_or_null("AbilityCharge") as TextureProgressBar
+	if ability_charge_bar == null:
+		return
+	ability_charge_bar.min_value = 0.0
+	ability_charge_bar.max_value = 100.0
+	ability_charge_bar.step = 0.1
+	_sync_ability_charge_ui()
 
 func _get_default_aim_dir() -> Vector2:
 	var p_in := _get_player_input()
@@ -122,7 +167,10 @@ func ensure_ability_containers() -> void:
 		_pam_signals_bound = true
 		pam.power_changed.connect(func(b: int, i: int): power_changed.emit(b, i))
 		pam.abilities_changed.connect(func(a: Array): abilities_changed.emit(a))
-		pam.statuses_changed.connect(func(s: Array): statuses_changed.emit(s))
+		pam.statuses_changed.connect(func(s: Array):
+			statuses_changed.emit(s)
+			_sync_stun_indicator()
+		)
 		pam.ability_added.connect(func(ab: AbilityNode): ability_added.emit(ab))
 		pam.ability_removed.connect(func(id: String): ability_removed.emit(id))
 	pam.setup(self)
@@ -153,6 +201,7 @@ func set_freeze(yes: bool, _pos = Vector2.ZERO):
 		clear_gun_cursor_override()
 		if player_ability_manager != null:
 			player_ability_manager.clear_discombobulate_charge()
+		_on_character_freeze()
 		collision_shape_2d.set_deferred("disabled", true)
 	if !yes and not ko_dead:
 		freeze = false
@@ -169,6 +218,12 @@ func set_combat_locked(locked: bool) -> void:
 func reset_for_round() -> void:
 	_swing_epoch += 1
 	_invince_epoch += 1
+	_drop_despawning = false
+	_drop_vel_y = 0.0
+	_drop_elapsed = 0.0
+	z_index = 0
+	rotation = 0.0
+	scale = Vector2.ONE
 	clear_gun_cursor_override()
 	ko_dead = false
 	combat_locked = false
@@ -179,10 +234,18 @@ func reset_for_round() -> void:
 	velocity = Vector2.ZERO
 	visible = true
 	modulate = Color.WHITE
+	if health_bar_ui != null:
+		health_bar_ui.visible = true
+	if ability_charge_bar != null:
+		ability_charge_bar.visible = true
+	if weapon != null:
+		weapon.visible = true
 	if collision_shape_2d != null:
 		collision_shape_2d.set_deferred("disabled", false)
 	if player_ability_manager != null:
 		player_ability_manager.on_round_reset()
+	_on_character_round_reset()
+	_sync_ability_charge_ui()
 	hp = max_hp
 	hp_changed.emit(hp, max_hp)
 
@@ -198,14 +261,22 @@ func pos_tween(pos, unfreeze_on_finish: bool = true):
 		velocity = Vector2(-25.0 * WORLD_SCALE, 2.0 * WORLD_SCALE)
 
 func _physics_process(delta: float) -> void:
+	if _drop_despawning:
+		_tick_despawn_drop(delta)
+		return
 	if freeze or ko_dead:
 		if arrow != null:
 			arrow.visible = false
+		if _stun_indicator != null:
+			_stun_indicator.visible = false
+		_sync_ability_charge_ui()
 		return
 	var pam := _get_ability_manager()
 	pam.tick_wall_slam(delta)
 	var stunned := pam.is_stunned()
+	_sync_stun_indicator()
 	if not combat_locked and not stunned:
+		_tick_character_ability(delta)
 		weapon_c(delta)
 	else:
 		pam.clear_discombobulate_charge()
@@ -213,7 +284,78 @@ func _physics_process(delta: float) -> void:
 		_update_aim_arrow(_aim_dir)
 		if stunned:
 			pam.on_owner_stunned()
-	movement(delta, combat_locked or stunned)
+			_on_character_stunned()
+	if combat_locked or stunned or not _apply_character_movement_override(delta):
+		movement(delta, combat_locked or stunned)
+	_sync_ability_charge_ui()
+
+## Virtual character extension hooks (overridden cleanly by character subclasses).
+func _get_ability_charge_display() -> Dictionary:
+	return {"ratio": 1.0, "tint": Color.WHITE}
+
+func _sync_ability_charge_ui() -> void:
+	if ability_charge_bar == null:
+		ability_charge_bar = get_node_or_null("AbilityCharge") as TextureProgressBar
+	if ability_charge_bar == null:
+		return
+	var info := _get_ability_charge_display()
+	ability_charge_bar.value = clampf(float(info.get("ratio", 1.0)), 0.0, 1.0) * 100.0
+	ability_charge_bar.tint_progress = info.get("tint", Color.WHITE) as Color
+
+func start_despawn_drop() -> void:
+	if _drop_despawning:
+		return
+	_drop_despawning = true
+	_drop_vel_y = -945.0 # Matches Ball.drop_the_ball (-15.75 px/frame at 60fps)
+	_drop_elapsed = 0.0
+	combat_locked = true
+	can_hit = false
+	is_aiming_active = false
+	velocity = Vector2.ZERO
+	visible = true
+	z_index = 25
+	clear_gun_cursor_override()
+	_clear_discombobulate_charge()
+	_on_character_freeze()
+	if collision_shape_2d != null:
+		collision_shape_2d.set_deferred("disabled", true)
+	if arrow != null:
+		arrow.visible = false
+	if weapon != null:
+		weapon.visible = false
+	if health_bar_ui != null:
+		health_bar_ui.visible = false
+	if ability_charge_bar != null:
+		ability_charge_bar.visible = false
+
+func _tick_despawn_drop(delta: float) -> void:
+	_drop_elapsed += delta
+	_drop_vel_y += (0.2 * WORLD_SCALE * 3600.0) * delta
+	position.y += _drop_vel_y * delta
+	if _drop_elapsed >= 1.75 or global_position.y > 1400.0:
+		visible = false
+		_drop_despawning = false
+
+func _can_bat_swing() -> bool:
+	return true
+
+func _tick_character_ability(_delta: float) -> void:
+	pass
+
+func _apply_character_movement_override(_delta: float) -> bool:
+	return false
+
+func _on_character_round_reset() -> void:
+	pass
+
+func _on_character_freeze() -> void:
+	pass
+
+func _on_character_knockout() -> void:
+	pass
+
+func _on_character_stunned() -> void:
+	pass
 
 #region Input Helpers
 func _get_player_input() -> PlayerInput:
@@ -258,6 +400,18 @@ func is_ability_pressed() -> bool:
 func is_ability_just_released() -> bool:
 	var p_in := _get_player_input()
 	return p_in != null and p_in.ABILITY != "" and Input.is_action_just_released(p_in.ABILITY)
+
+func is_character_ability_just_pressed() -> bool:
+	var p_in := _get_player_input()
+	return p_in != null and p_in.CHARACTER_ABILITY != "" and Input.is_action_just_pressed(p_in.CHARACTER_ABILITY)
+
+func is_character_ability_pressed() -> bool:
+	var p_in := _get_player_input()
+	return p_in != null and p_in.CHARACTER_ABILITY != "" and Input.is_action_pressed(p_in.CHARACTER_ABILITY)
+
+func is_character_ability_just_released() -> bool:
+	var p_in := _get_player_input()
+	return p_in != null and p_in.CHARACTER_ABILITY != "" and Input.is_action_just_released(p_in.CHARACTER_ABILITY)
 
 func get_interact_hint() -> String:
 	var p_in := _get_player_input()
@@ -422,9 +576,11 @@ func weapon_c(delta: float) -> void:
 	_update_aim_arrow(dir)
 
 	var pam := _get_ability_manager()
-	if is_aiming_active:
+	var can_swing := _can_bat_swing()
+	if is_aiming_active or not can_swing:
 		pam.clear_discombobulate_charge()
-		weapon.modulate = Color.WHITE
+		can_hit = false
+		weapon.modulate = Color(1.0, 1.0, 1.0, 0.25) if not can_swing else Color.WHITE
 		return
 
 	var bat_cmd := pam.handle_bat_input(delta, cooldown_on, is_hit_just_pressed(), is_hit_pressed())
@@ -442,7 +598,7 @@ func weapon_c(delta: float) -> void:
 		weapon.modulate = Color.WHITE
 
 func swing(charged_discombobulate: bool = false) -> void:
-	if cooldown_on or combat_locked or ko_dead or is_stunned():
+	if cooldown_on or combat_locked or ko_dead or is_stunned() or not _can_bat_swing():
 		return
 	_swing_epoch += 1
 	var local_epoch := _swing_epoch
@@ -515,7 +671,8 @@ func movement(delta: float, lock_inputs: bool = false) -> void:
 	elif direction != 0.0:
 		velocity.x = lerp(velocity.x, eff_speed * direction, 12.0 * delta)
 
-	if is_on_floor() and velocity.length() > 2.0 and direction == 0.0:
+	var slam_launched := player_ability_manager != null and player_ability_manager.is_wall_slam_armed()
+	if is_on_floor() and velocity.length() > 2.0 and direction == 0.0 and not slam_launched:
 		velocity.x = lerp(velocity.x, 0.0, slowdown_speed * delta)
 
 	if not lock_inputs:
@@ -541,8 +698,23 @@ func movement(delta: float, lock_inputs: bool = false) -> void:
 	velocity.y += gravity * delta
 	move_and_slide()
 
-	if player_ability_manager != null:
-		player_ability_manager.check_wall_slam(is_on_wall() and not ko_dead)
+	if player_ability_manager != null and not ko_dead:
+		var hit_wall := is_on_wall()
+		var hit_normal := get_wall_normal() if hit_wall else Vector2.ZERO
+		if not hit_wall:
+			for ci in range(get_slide_collision_count()):
+				var col := get_slide_collision(ci)
+				if col != null and absf(col.get_normal().x) >= 0.45:
+					hit_wall = true
+					hit_normal = col.get_normal()
+					break
+		if player_ability_manager.check_wall_slam(hit_wall):
+			modulate = Color(1.0, 0.92, 0.35, 1.0)
+			var stun_tween := get_tree().create_tween()
+			stun_tween.tween_property(self, "modulate", Color.WHITE, 0.25)
+			var cam := get_node_or_null("/root/Camera")
+			if cam != null and cam.has_method("add_trauma"):
+				cam.add_trauma(0.45, -hit_normal * 8.0)
 
 func _start_invince() -> void:
 	_invince_epoch += 1
@@ -590,7 +762,12 @@ func take_damage(amount: float, attacker: Player = null, impulse: Vector2 = Vect
 		shield_tween.tween_property(self, "modulate", Color.WHITE, 0.25)
 		return false
 
+	var before_hp := hp
 	hp = maxf(0.0, hp - amount)
+	var actual_dmg := before_hp - hp
+	if actual_dmg > 0.0 and attacker != null and attacker != self and (source == "bat" or source == "saint_sword"):
+		if PvPManager != null and PvPManager.has_method("record_bat_damage"):
+			PvPManager.record_bat_damage(attacker.player_number, actual_dmg)
 	velocity += impulse
 	hp_changed.emit(hp, max_hp)
 	modulate = Color("ff3030")
@@ -609,6 +786,7 @@ func _on_knockout(attacker: Player, impulse: Vector2, source: String = "generic"
 	can_hit = false
 	clear_gun_cursor_override()
 	_clear_discombobulate_charge()
+	_on_character_knockout()
 	is_aiming_active = false
 	velocity = Vector2.ZERO
 	if collision_shape_2d != null:
@@ -622,6 +800,6 @@ func _on_knockout(attacker: Player, impulse: Vector2, source: String = "generic"
 				ink.splat_ko(global_position, burst_dir, damage_color)
 			else:
 				ink.splat_player(global_position, burst_dir, damage_color)
-	visible = false
+	start_despawn_drop()
 	var attacker_num := attacker.player_number if attacker != null else 0
 	SignalBus.emit_signal("player_ko", player_number, attacker_num)

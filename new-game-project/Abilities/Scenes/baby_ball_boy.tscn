@@ -1,9 +1,7 @@
 [gd_scene format=3 uid="uid://blom5tqj5sbr"]
 
 [ext_resource type="Script" uid="uid://pcgwq0xwllgu" path="res://Abilities/Scripts/baby_ball_boy.gd" id="1_bbb"]
-[ext_resource type="Texture2D" uid="uid://dib51u375738y" path="res://assets/arrow.png" id="2_0cno5"]
 
 [node name="BabyBallBoy" type="Node" unique_id=2097661267]
 script = ExtResource("1_bbb")
 ability_id = "baby_ball_boy"
-icon = ExtResource("2_0cno5")

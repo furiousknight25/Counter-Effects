@@ -14,7 +14,9 @@ class_name PlayerInput extends Node
 @onready var JUMP: String = ""
 ## Hit / Primary attack input: Left Mouse Button for WASD+Mouse, Right Trigger (R2) for controller.
 @onready var HIT: String = ""
-## Equipped Active Ability input: Right Mouse Button for WASD+Mouse, Right Bumper (R1/RB) for controller.
+## Character Signature Ability input: Right Mouse Button for WASD+Mouse, Right Bumper (R1/RB) for controller.
+@onready var CHARACTER_ABILITY: String = ""
+## Equipped Shop Active Ability input: Middle Mouse Button for WASD+Mouse, Left Bumper (L1/LB) for controller.
 @onready var ABILITY: String = ""
 ## Short on-screen interact prompt for this control scheme.
 var interact_hint: String = "LMB"
@@ -118,6 +120,7 @@ func _unassign_inputs() -> void:
 	RIGHT = ""
 	JUMP = ""
 	HIT = ""
+	CHARACTER_ABILITY = ""
 	ABILITY = ""
 	interact_hint = "LMB"
 	A = ""
@@ -195,17 +198,20 @@ func _assign_inputs(input_type: String) -> void:
 			CLICK_RIGHT_STICK = input_type + "_rs_click"
 			JUMP = LEFT_TRIGGER
 			HIT = RIGHT_TRIGGER
-			ABILITY = RIGHT_BUMPER
+			CHARACTER_ABILITY = RIGHT_BUMPER
+			ABILITY = LEFT_BUMPER
 			interact_hint = "RT"
 		elif input_type == "keyboard_arrow_keys":
 			_clear_controller_exclusive_inputs()
 			JUMP = input_type + "_jump"
 			HIT = input_type + "_hit"
+			CHARACTER_ABILITY = input_type + "_character_ability"
 			ABILITY = input_type + "_ability"
 			interact_hint = "K"
 		else:
 			_clear_controller_exclusive_inputs()
 			JUMP = input_type + "_jump"
 			HIT = "left_click"
-			ABILITY = "right_click"
+			CHARACTER_ABILITY = "right_click"
+			ABILITY = "middle_click"
 			interact_hint = "LMB"

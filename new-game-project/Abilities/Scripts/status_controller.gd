@@ -49,8 +49,10 @@ func get_remaining(status_id: String) -> float:
 		return 0.0
 	return float((_statuses[status_id] as Dictionary).get("remaining", -1.0))
 
-func add_status(status_id: String, duration: float = -1.0, stacks_to_add: int = 1, source: Player = null) -> int:
+func add_status(status_id: String, duration: float = -1.0, stacks_to_add: int = 1, source: Player = null, custom_meta: Dictionary = {}) -> int:
 	var meta := AbilityCatalog.get_status_metadata(status_id)
+	for k in custom_meta.keys():
+		meta[k] = custom_meta[k]
 	var is_debuff := bool(meta.get("is_debuff", true))
 
 	if is_debuff and has_status("AURA"):
@@ -58,6 +60,12 @@ func add_status(status_id: String, duration: float = -1.0, stacks_to_add: int = 
 
 	if status_id == "AURA":
 		clear_debuffs()
+
+	if status_id == "SLOW" and _statuses.has("SLOW"):
+		var existing_meta: Dictionary = (_statuses["SLOW"] as Dictionary).get("metadata", {})
+		var prev_slow := float(existing_meta.get("slow_pct", 0.3))
+		var next_slow := float(meta.get("slow_pct", 0.3))
+		meta["slow_pct"] = maxf(prev_slow, next_slow)
 
 	var max_stacks := int(meta.get("max_stacks", 99))
 	var current_stacks := get_stacks(status_id)
@@ -113,7 +121,9 @@ func clear_all() -> void:
 
 func get_move_speed_multiplier() -> float:
 	if has_status("SLOW"):
-		return 0.7
+		var meta: Dictionary = (_statuses["SLOW"] as Dictionary).get("metadata", {})
+		var slow_pct := clampf(float(meta.get("slow_pct", 0.3)), 0.0, 0.95)
+		return 1.0 - slow_pct
 	return 1.0
 
 func get_active_statuses() -> Array[Dictionary]:

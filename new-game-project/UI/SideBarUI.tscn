@@ -4,15 +4,25 @@
 [ext_resource type="PackedScene" uid="uid://cddojnot5qd4d" path="res://UI/ability_slot.tscn" id="2_2ghff"]
 [ext_resource type="Texture2D" uid="uid://6nmo4cheddip" path="res://assets/UI/sidebar.PNG" id="2_n7jbm"]
 [ext_resource type="Script" uid="uid://6rrvh3ivf53x" path="res://UI/ability_column.gd" id="2_o3esi"]
-[ext_resource type="Script" uid="uid://cdte8mvitsn6s" path="res://UI/BarScript.gd" id="4_n7jbm"]
 [ext_resource type="Texture2D" uid="uid://dw20rdankd3rl" path="res://assets/UI/portraits/saintportrait.PNG" id="5_o3esi"]
-[ext_resource type="Texture2D" uid="uid://o1e6cy1ehymh" path="res://UI/circle.png" id="5_ywh0o"]
+[ext_resource type="FontFile" uid="uid://dyr2q6v4qss7f" path="res://assets/system/font/seguira-sans.otf" id="7_o3esi"]
+[ext_resource type="Texture2D" uid="uid://byru7gvvdq1o2" path="res://assets/UI/powerbars.PNG" id="8_n7jbm"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_baseplate"]
 bg_color = Color(0.08, 0.08, 0.095, 1)
 
-[sub_resource type="LabelSettings" id="LabelSettings_g2jco"]
-font_size = 87
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bar"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bat_fill"]
+bg_color = Color(0.9372549, 0.5058824, 0.15294118, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ink_fill"]
+bg_color = Color(0.2627451, 0.4627451, 0.88235295, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_power_num"]
+font = ExtResource("7_o3esi")
+font_size = 54
+outline_color = Color(0, 0, 0, 0.65)
 
 [node name="Player1" type="Panel" unique_id=559820189]
 self_modulate = Color(1, 1, 1, 0)
@@ -28,10 +38,9 @@ texture = ExtResource("2_n7jbm")
 
 [node name="AbilityColumn" type="VBoxContainer" parent="." unique_id=658526889]
 layout_mode = 0
-offset_left = 264.0
-offset_top = 11.0
-offset_right = 408.0
-offset_bottom = 549.0
+offset_left = 271.0
+offset_right = 410.0
+offset_bottom = 537.0
 script = ExtResource("2_o3esi")
 
 [node name="0" parent="AbilityColumn" unique_id=1446144525 instance=ExtResource("2_2ghff")]
@@ -51,73 +60,88 @@ layout_mode = 0
 offset_left = -3.0
 offset_top = 23.0
 offset_right = 274.0
-offset_bottom = 542.0
+offset_bottom = 455.0
 texture = ExtResource("5_o3esi")
 
 [node name="POWER" type="Control" parent="." unique_id=229181863]
 anchors_preset = 0
-offset_left = -1.0
 offset_top = 563.0
-offset_right = 246.0
+offset_right = 420.0
 offset_bottom = 1083.0
+scale = Vector2(1.25363, 1.25363)
+pivot_offset = Vector2(-4, 509)
+mouse_filter = 2
 
-[node name="BATBAR" type="Line2D" parent="POWER" unique_id=2049311167]
-position = Vector2(-1.5258789e-05, 0)
-points = PackedVector2Array(1, 458, 46, 458, 80, 441, 80, 390.74908, 80, 329.5231, 80, 278.9451, 80, 235.0221, 80, 195.09207, 80, 142, 80, 92)
-width = 20.0
-default_color = Color(0, 0, 0, 1)
-script = ExtResource("4_n7jbm")
-
-[node name="Circle" type="TextureRect" parent="POWER/BATBAR" unique_id=814455876]
-self_modulate = Color(0.9490196, 0.5058824, 0.14901961, 1)
-offset_left = 35.000015
-offset_top = 13.0
-offset_right = 163.00002
-offset_bottom = 141.0
-scale = Vector2(0.6977343, 0.6977343)
-texture = ExtResource("5_ywh0o")
-
-[node name="TextEdit" type="Label" parent="POWER/BATBAR/Circle" unique_id=100488266]
+[node name="Powerbars" type="TextureRect" parent="POWER" unique_id=876378101]
 layout_mode = 0
-offset_left = 38.696682
-offset_top = 4.299631
-offset_right = 102.696686
-offset_bottom = 123.29963
-text = "0"
-label_settings = SubResource("LabelSettings_g2jco")
+offset_top = 18.0
+offset_right = 164.0
+offset_bottom = 514.0
+mouse_filter = 2
+texture = ExtResource("8_n7jbm")
+expand_mode = 1
+stretch_mode = 4
 
-[node name="BAR" type="Line2D" parent="POWER/BATBAR" unique_id=706445451]
-position = Vector2(1.5258789e-05, 0)
-points = PackedVector2Array(1, 458, 46, 458, 80, 441, 80, 390.74908, 80, 329.5231, 80, 278.9451, 80, 235.0221, 80, 195.09207)
-width = 12.0
-default_color = Color(0.9372549, 0.5058824, 0.14901961, 1)
-
-[node name="INKBAR" type="Line2D" parent="POWER" unique_id=1767585058]
-position = Vector2(-1.5258789e-05, 0)
-points = PackedVector2Array(1.5258789e-05, 512, 115.000015, 511, 190, 452, 190.00002, 380.10046, 190.00002, 320.20544, 190.00002, 256.31744, 190.00002, 201.74644, 190.00002, 155.16142, 190.00002, 124.54845, 190, 95)
-width = 20.0
-default_color = Color(0, 0, 0, 1)
-script = ExtResource("4_n7jbm")
-
-[node name="Circle" type="TextureRect" parent="POWER/INKBAR" unique_id=429164643]
-self_modulate = Color(0.27450982, 0.46666667, 0.88235295, 1)
-offset_left = 145.00002
-offset_top = 13.0
-offset_right = 273.0
-offset_bottom = 141.0
-scale = Vector2(0.6794623, 0.6794623)
-texture = ExtResource("5_ywh0o")
-
-[node name="TextEdit" type="Label" parent="POWER/INKBAR/Circle" unique_id=1216522825]
+[node name="BatProgress" type="ProgressBar" parent="POWER" unique_id=2049311167]
+z_index = 1
 layout_mode = 0
-offset_left = 38.0
-offset_right = 102.0
-offset_bottom = 119.0
-text = "0"
-label_settings = SubResource("LabelSettings_g2jco")
+offset_left = 40.0
+offset_top = 85.0
+offset_right = 66.0
+offset_bottom = 439.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bat_fill")
+max_value = 10.0
+step = 1.0
+fill_mode = 3
+show_percentage = false
 
-[node name="BAR" type="Line2D" parent="POWER/INKBAR" unique_id=1046623747]
-position = Vector2(1.5258789e-05, 0)
-points = PackedVector2Array(1, 513)
-width = 12.0
-default_color = Color(0.27450982, 0.46666667, 0.88235295, 1)
+[node name="InkProgress" type="ProgressBar" parent="POWER" unique_id=1767585058]
+z_index = 1
+layout_mode = 0
+offset_left = 118.0
+offset_top = 85.0
+offset_right = 143.0
+offset_bottom = 439.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/fill = SubResource("StyleBoxFlat_ink_fill")
+max_value = 10.0
+step = 1.0
+fill_mode = 3
+show_percentage = false
+
+[node name="BatValueLabel" type="Label" parent="POWER" unique_id=100488266]
+z_index = 2
+layout_mode = 0
+offset_left = 21.0
+offset_top = 19.0
+offset_right = 85.0
+offset_bottom = 83.0
+text = "0"
+label_settings = SubResource("LabelSettings_power_num")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InkValueLabel" type="Label" parent="POWER" unique_id=1216522825]
+z_index = 2
+layout_mode = 0
+offset_left = 98.0
+offset_top = 19.0
+offset_right = 162.0
+offset_bottom = 83.0
+text = "0"
+label_settings = SubResource("LabelSettings_power_num")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PointCircles" type="HBoxContainer" parent="." unique_id=98123401]
+layout_mode = 0
+offset_left = 256.0
+offset_top = 568.0
+offset_right = 412.0
+offset_bottom = 602.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1

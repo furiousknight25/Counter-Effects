@@ -253,6 +253,9 @@ func handle_bat_input(delta: float, cooldown_on: bool, hit_just_pressed: bool, h
 				_current_swing_charged = charged
 	return result
 
+func is_wall_slam_armed() -> bool:
+	return _wall_slam_timer > 0.0
+
 func arm_wall_slam_stun(stun_dur: float, watch_window: float = 0.9) -> void:
 	_wall_slam_stun_dur = maxf(_wall_slam_stun_dur, stun_dur)
 	_wall_slam_timer = maxf(_wall_slam_timer, watch_window)
@@ -261,13 +264,15 @@ func tick_wall_slam(delta: float) -> void:
 	if _wall_slam_timer > 0.0:
 		_wall_slam_timer = maxf(0.0, _wall_slam_timer - delta)
 
-func check_wall_slam(touching_wall: bool) -> void:
+func check_wall_slam(touching_wall: bool) -> bool:
 	if _wall_slam_timer > 0.0 and touching_wall:
 		_wall_slam_timer = 0.0
-		var slam_stun := _wall_slam_stun_dur if _wall_slam_stun_dur > 0.0 else 0.5
+		var slam_stun := _wall_slam_stun_dur if _wall_slam_stun_dur > 0.0 else 1.0
 		_wall_slam_stun_dur = 0.0
 		if status_controller != null:
 			status_controller.add_status("STUN", slam_stun, 1, null)
+			return true
+	return false
 
 func try_consume_aura_shield(source: String, amount: float) -> bool:
 	if status_controller == null or not status_controller.try_consume_aura_shield():

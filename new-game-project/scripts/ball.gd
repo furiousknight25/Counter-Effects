@@ -19,8 +19,8 @@ func get_inking() -> Inking:
 
 const WORLD_SCALE : float = 4.5
 const BASE_SPEED : float = 12.0 * WORLD_SCALE
-const MIN_POST_HIT_SPEED : float = 24.0 * WORLD_SCALE
-const BABY_MIN_POST_HIT_SPEED : float = 50.0
+const MIN_POST_HIT_SPEED : float = 100.0 * WORLD_SCALE
+const BABY_MIN_POST_HIT_SPEED : float = 300.0
 const BABY_BASE_SPEED : float = 23.0
 const BASE_STRENGTH : float = 12.0 * WORLD_SCALE
 const BASE_TRAIL_WIDTH_PX : float = 20.0
@@ -115,6 +115,19 @@ func _emit_trail_to(target_pos: Vector2, force: bool = false) -> void:
 		ink.splat_line(_prev_trail_pos, target_pos, trail_width_px, trail_color, false)
 		_prev_trail_pos = target_pos
 
+## Warps the ball safely across portals without painting a connecting ink streak.
+func teleport_to(world_pos: Vector2, new_velocity: Vector2 = velocity) -> void:
+	_emit_trail_to(global_position, true)
+	global_position = world_pos
+	_prev_trail_pos = global_position
+	_has_prev_trail_pos = trail_active
+	if spring_x != null:
+		spring_x.goal = global_position.x
+	if spring_y != null:
+		spring_y.goal = global_position.y
+	velocity = new_velocity
+	speed = maxf(speed, new_velocity.length())
+
 func moving_process(delta: float) -> void:
 	if spring_enabled and spring_x != null and spring_y != null:
 		velocity.x += spring_x.interpolate_spring(position.x, delta) * delta
@@ -127,6 +140,9 @@ func moving_process(delta: float) -> void:
 		if collider is Node and boozled_active and boozled_phase_charges > 0 and _is_interior_wall(collider, collision.get_position()):
 			boozled_phase_charges -= 1
 			_grant_wall_phase_exception(collider as Node)
+			var bb_wall := _get_boozle_ability_node()
+			if bb_wall != null and bb_wall.has_method("play_impact_sfx"):
+				bb_wall.play_impact_sfx()
 			var rem := collision.get_remainder()
 			if rem.length_squared() > 0.001:
 				move_and_collide(rem)
@@ -301,11 +317,12 @@ func hit_object(object: Object) -> void:
 			if boozled_active:
 				dmg += boozled_damage
 				source = "ballboozle"
-				var boozle_owner := _find_player_by_num(boozled_owner_num)
+				var bb := _get_boozle_ability_node()
 				clear_boozled()
-				if boozle_owner != null:
-					var bb := boozle_owner.get_ability_node("ballboozle")
-					if bb != null and bb.has_method("emit_triggered"):
+				if bb != null:
+					if bb.has_method("play_impact_sfx"):
+						bb.play_impact_sfx()
+					if bb.has_method("emit_triggered"):
 						bb.emit_triggered({"target": target_player.player_number, "damage": dmg})
 			target_player.on_ball_hit(dmg, owner_p, velocity * 0.45, velocity, source)
 		set_collision_mask_value(3, false)
@@ -318,20 +335,27 @@ func hit_object(object: Object) -> void:
 	elif object.is_in_group("Hitable") and object.has_method("hit"):
 		object.hit(velocity)
 
-func drop_the_ball(amt, vel):
-	if not is_inside_tree():
+func drop_the_ball(amt, vel, expected_epoch: int = -1):
+	var local_epoch := _freeze_epoch if expected_epoch < 0 else expected_epoch
+	if not is_inside_tree() or local_epoch != _freeze_epoch:
 		return
 	await get_tree().physics_frame
-	if not is_inside_tree():
+	if not is_inside_tree() or local_epoch != _freeze_epoch:
 		return
 	if amt < 100:
 		amt += 1
 		vel += 0.2 * WORLD_SCALE
 		position.y += vel
-		drop_the_ball(amt, vel)
+		drop_the_ball(amt, vel, local_epoch)
 
 func _on_end_game_timer_timeout() -> void:
 	set_state_freezing()
+
+func _get_boozle_ability_node() -> AbilityNode:
+	var boozle_owner := _find_player_by_num(boozled_owner_num)
+	if boozle_owner == null or not boozle_owner.has_method("get_ability_node"):
+		return null
+	return boozle_owner.get_ability_node("ballboozle") as AbilityNode
 
 func reset() -> void:
 	_freeze_epoch += 1

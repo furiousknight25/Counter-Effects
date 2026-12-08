@@ -195,6 +195,7 @@ texture = SubResource("GradientTexture2D_60ttm")
 position = Vector2(970.312, 787.5)
 
 [node name="RichTextLabel" type="RichTextLabel" parent="." unique_id=19067949]
+visible = false
 offset_left = 140.0
 offset_top = 100.0
 offset_right = 940.0

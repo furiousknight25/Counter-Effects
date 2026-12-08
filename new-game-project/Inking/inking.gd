@@ -6,27 +6,46 @@ const INK_CANVAS_SIZE := Vector2i(270, 270)
 const ARENA_SIZE := Vector2(1080.0, 1080.0)
 const INK_SCAN_MARGIN := 14
 const INVERT_SWEEP_DURATION_SEC := 3.0
-const SHOP_TRANSITION_DELAY_SEC := 4.0
+const TALLY_HOLD_AFTER_SWEEP_SEC := 2.0
+const DRIP_STEP_INTERVAL_SEC := 0.08
+const DRIP_STEPS := 3
+const MAX_ACTIVE_DRIPS := 12
+const LEVELS_MANIFEST_PATH := "res://OpenGL/subway_levels.json"
+const BEHIND_GLASS_NON_PAINTABLE: Array[String] = [
+	"Cube.007", "Cube.008", "Cube.009", "Cube.014", "Cube.018", "Cube.021",
+	"Cube.029", "Cube.030", "Cube.031", "Cube.032", "Cube.033", "Cube.034",
+	"Cube.035", "Cube.039", "Cube.040", "Cube.041", "Cube.042", "Cube.054",
+	"Cylinder.003", "Cylinder.004", "Cylinder.005", "Paint_Layer_1", "Paint_Layer_6",
+	"Plane.003", "Plane.007", "Plane.008", "Plane.009", "Plane.010", "Plane.011",
+	"Plane.014", "Plane.018", "eyegraff", "garagedoor",
+]
+
+const P1_INK_COLOR := Color("ee9900")
+const P2_INK_COLOR := Color("009384")
 
 const CAM_ARENA_POS := Vector3(7.36, 5.63, 5.25)
 const CAM_ARENA_TARGET := Vector3(-8.5, 5.63, 5.25)
 const CAM_ARENA_FOV := 61.045
 
 signal camera_pan_finished
+signal tally_started(p1_pixels: int, p2_pixels: int, predicted_winner: int)
+signal tally_progress(progress: float, p1_pixels: int, p2_pixels: int)
+signal tally_revealed(winner_num: int, p1_pixels: int, p2_pixels: int)
 
 @export var shop_pan_down_offset: float = 53.0
-@export var camera_pan_duration_sec: float = 1.1
+@export var camera_pan_duration_sec: float = 4.0
 @export var arena_plane_distance: float = 10.0
 
-@onready var yin_2: ProgressBar = $Node2D/Tally/Yin2
-@onready var yin_p: Path2D = $Node2D/Tally/Yin2/Yin
-@onready var yang_2: ProgressBar = $Node2D/Tally/Yang2
-@onready var yang_p: Path2D = $Node2D/Tally/Yang2/Yang
+# @deprecated Legacy Yin-Yang counter HUD nodes removed from Inking.tscn.
+var yin_2: ProgressBar = null
+var yin_p: Path2D = null
+var yang_2: ProgressBar = null
+var yang_p: Path2D = null
 
 @onready var texture_rect: TextureRect = $TextureRect
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
-@onready var tally: Panel = $Node2D/Tally
-@onready var ying_tang_tally: Node2D = $Node2D/Tally/YingTangTally
+var tally: Panel = null
+var ying_tang_tally: Node2D = null
 const TUTORIAL_LEVEL = preload("res://assets/tutorial_level.png")
 const MONEY = preload("res://assets/money.png")
 
@@ -46,11 +65,16 @@ var _pan_epoch: int = 0
 var canvas_image: Image # Fallback 2D canvas when GL bridge is unavailable.
 var canvas_texture: ImageTexture
 var round_epoch: int = 0
+var _train_leave_started_epoch: int = -1
 var _circle_cache: Dictionary = {}
 var painting_locked: bool = false
 var _evaluating: bool = false
 var _waiting_for_shop: bool = false
 var _ink_owner_grid: PackedByteArray = PackedByteArray()
+var _levels_manifest: Dictionary = {}
+var _active_level_id: String = ""
+var _active_level_idx: int = 0
+var _active_drips: Array[Dictionary] = []
 
 @export var spray_speed = 10.0
 
@@ -59,6 +83,7 @@ var spray_spots
 func _process(delta: float) -> void:
 	if Input.is_key_pressed(KEY_P):
 		splat_bug()
+	_tick_active_drips(delta)
 	if not _is_camera_panning:
 		var t := minf(delta * 4.5, 1.0)
 		_cam_pos = _cam_pos.lerp(_target_cam_pos, t)
@@ -102,6 +127,9 @@ func _init_gl_bridge() -> void:
 	if bridge.init_renderer(int(ARENA_SIZE.x), int(ARENA_SIZE.y)):
 		gl_bridge = bridge
 		_use_gl_renderer = true
+		_setup_gl_level_props()
+		if _active_level_id != "":
+			configure_level_props(_active_level_id)
 		set_camera_mode("arena", true)
 		gl_bridge.render_frame(0.0)
 		var gl_tex := gl_bridge.get_texture() as ImageTexture
@@ -142,9 +170,7 @@ func set_camera_mode(mode: String, immediate: bool = false) -> void:
 		_target_cam_pos = CAM_ARENA_POS
 		_target_cam_target = CAM_ARENA_TARGET
 		_target_cam_fov = CAM_ARENA_FOV
-		if is_gl_active():
-			for door_name in ["doorl", "doorr", "doorl.001", "doorl.002", "doorl.003"]:
-				gl_bridge.set_object_visible(door_name, true)
+		configure_level_objects(_active_level_idx)
 	if immediate:
 		_cam_pos = _target_cam_pos
 		_cam_target = _target_cam_target
@@ -156,9 +182,7 @@ func pan_to_shop(immediate: bool = false) -> void:
 	await _pan_camera_to(get_shop_camera_pos(), get_shop_camera_target(), CAM_ARENA_FOV, immediate)
 
 func pan_to_arena(immediate: bool = false) -> void:
-	if is_gl_active():
-		for door_name in ["doorl", "doorr", "doorl.001", "doorl.002", "doorl.003"]:
-			gl_bridge.set_object_visible(door_name, true)
+	configure_level_objects(_active_level_idx)
 	await _pan_camera_to(CAM_ARENA_POS, CAM_ARENA_TARGET, CAM_ARENA_FOV, immediate)
 
 func _pan_camera_to(goal_pos: Vector3, goal_target: Vector3, goal_fov: float, immediate: bool) -> void:
@@ -184,7 +208,7 @@ func _pan_camera_to(goal_pos: Vector3, goal_target: Vector3, goal_fov: float, im
 	_is_camera_panning = true
 	_cam_tween = create_tween()
 	_cam_tween.set_parallel(true)
-	_cam_tween.set_trans(Tween.TRANS_CUBIC)
+	_cam_tween.set_trans(Tween.TRANS_EXPO)
 	_cam_tween.set_ease(Tween.EASE_IN_OUT)
 	_cam_tween.tween_property(self, "_cam_pos", goal_pos, camera_pan_duration_sec)
 	_cam_tween.tween_property(self, "_cam_target", goal_target, camera_pan_duration_sec)
@@ -195,7 +219,18 @@ func _pan_camera_to(goal_pos: Vector3, goal_target: Vector3, goal_fov: float, im
 		_cam_tween = null
 		camera_pan_finished.emit()
 
+func start_train_leave_animation() -> void:
+	if not is_gl_active() or not gl_bridge.has_method("play_scene_animation"):
+		return
+	if _train_leave_started_epoch == round_epoch:
+		return
+	_train_leave_started_epoch = round_epoch
+	gl_bridge.play_scene_animation("train_leave", false)
+
 func play_train_leave_animation() -> void:
+	if _train_leave_started_epoch == round_epoch:
+		return
+	_train_leave_started_epoch = round_epoch
 	await _play_gl_clip_once("train_leave")
 
 func play_train_arrive_animation() -> void:
@@ -230,14 +265,108 @@ func _wait_for_gl_clip(clip_name: String) -> void:
 		elapsed += get_process_delta_time()
 
 func configure_level_objects(level_index: int) -> void:
+	_active_level_idx = level_index
 	if not is_gl_active():
 		return
 	var alt := (level_index % 2) == 1
 	gl_bridge.set_object_visible("doorl", not alt)
 	gl_bridge.set_object_visible("doorr", not alt)
+	gl_bridge.set_object_visible("leftdoor", not alt)
+	gl_bridge.set_object_visible("rightdoor", not alt)
 	gl_bridge.set_object_visible("doorl.001", not alt)
 	gl_bridge.set_object_visible("doorl.002", alt)
 	gl_bridge.set_object_visible("doorl.003", alt)
+
+
+func get_levels_manifest() -> Dictionary:
+	if not _levels_manifest.is_empty():
+		return _levels_manifest
+	if not FileAccess.file_exists(LEVELS_MANIFEST_PATH):
+		return {}
+	var f := FileAccess.open(LEVELS_MANIFEST_PATH, FileAccess.READ)
+	if f == null:
+		return {}
+	var parsed = JSON.parse_string(f.get_as_text())
+	if parsed is Dictionary:
+		_levels_manifest = parsed as Dictionary
+	return _levels_manifest
+
+
+func get_level_definitions() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var manifest := get_levels_manifest()
+	var raw_levels = manifest.get("levels", [])
+	if raw_levels is Array:
+		for item in raw_levels:
+			if item is Dictionary:
+				out.append(item as Dictionary)
+	return out
+
+
+func _setup_gl_level_props() -> void:
+	if not is_gl_active():
+		return
+	var manifest := get_levels_manifest()
+	if manifest.is_empty():
+		return
+	var excluded = manifest.get("excluded_objects", [])
+	if excluded is Array:
+		for obj_name in excluded:
+			var s := str(obj_name)
+			gl_bridge.set_object_visible(s, false)
+			gl_bridge.set_object_paintable(s, false)
+	var all_props = manifest.get("all_level_objects", [])
+	if all_props is Array:
+		for obj_name in all_props:
+			var s := str(obj_name)
+			gl_bridge.set_object_paintable(s, false)
+			if gl_bridge.has_method("set_object_foreground_prop"):
+				gl_bridge.set_object_foreground_prop(s, true)
+			gl_bridge.set_object_visible(s, false)
+	_apply_glass_paint_rules()
+
+
+func _apply_glass_paint_rules() -> void:
+	if not is_gl_active():
+		return
+	gl_bridge.set_object_paintable("GLASS", true)
+	for behind_obj in BEHIND_GLASS_NON_PAINTABLE:
+		gl_bridge.set_object_paintable(behind_obj, false)
+
+
+func configure_level_props(level_id: String) -> void:
+	_active_level_id = level_id
+	if not is_gl_active():
+		return
+	var manifest := get_levels_manifest()
+	if manifest.is_empty():
+		return
+
+	var target_objs: Dictionary = {}
+	for lvl_def in get_level_definitions():
+		if str(lvl_def.get("id", "")) == level_id:
+			var objs = lvl_def.get("objects", [])
+			if objs is Array:
+				for o in objs:
+					target_objs[str(o)] = true
+			break
+
+	var excluded = manifest.get("excluded_objects", [])
+	if excluded is Array:
+		for obj_name in excluded:
+			var s := str(obj_name)
+			gl_bridge.set_object_visible(s, false)
+			gl_bridge.set_object_paintable(s, false)
+
+	var all_props = manifest.get("all_level_objects", [])
+	if all_props is Array:
+		for obj_name in all_props:
+			var s := str(obj_name)
+			gl_bridge.set_object_paintable(s, false)
+			if gl_bridge.has_method("set_object_foreground_prop"):
+				gl_bridge.set_object_foreground_prop(s, true)
+			gl_bridge.set_object_visible(s, target_objs.has(s))
+	_apply_glass_paint_rules()
 #endregion
 
 func _world_to_ink_pos(world_pos: Vector2) -> Vector2:
@@ -349,7 +478,7 @@ func _run_ink_droplet(velocity: Vector2, ink_pos: Vector2, shape: Image, damping
 		return
 	_run_ink_droplet(velocity, ink_pos, shape, damping_speed, color, epoch)
 
-func splat_player(pos: Vector2, hit_dir: Vector2, ink_color: Color = Color.BLACK):
+func splat_player(pos: Vector2, hit_dir: Vector2, ink_color: Color = P2_INK_COLOR):
 	if painting_locked:
 		return
 	var epoch := round_epoch
@@ -359,7 +488,7 @@ func splat_player(pos: Vector2, hit_dir: Vector2, ink_color: Color = Color.BLACK
 	for i in 6:
 		_run_ink_droplet(-hit_dir.rotated(randf_range(-0.3, 0.3)) * randf_range(1, 30), origin, create_circle_image(int(randf_range(2, 4))), 0.4, ink_color, epoch)
 
-func splat_ball(pos: Vector2, hit_dir: Vector2, ink_color: Color = Color.WHITE, radius_scale: float = 1.0):
+func splat_ball(pos: Vector2, hit_dir: Vector2, ink_color: Color = P1_INK_COLOR, radius_scale: float = 1.0):
 	if painting_locked:
 		return
 	var epoch := round_epoch
@@ -369,7 +498,7 @@ func splat_ball(pos: Vector2, hit_dir: Vector2, ink_color: Color = Color.WHITE, 
 	for i in 6:
 		_run_ink_droplet(hit_dir.rotated(randf_range(-0.45, 0.45)) * randf_range(3.0, 10.0), origin, create_circle_image(int(randf_range(min_r, max_r))), randf_range(0.25, 0.45), ink_color, epoch)
 
-func splat_ball_line(pos: Vector2, hit_dir: Vector2, ink_color: Color = Color.WHITE):
+func splat_ball_line(pos: Vector2, hit_dir: Vector2, ink_color: Color = P1_INK_COLOR):
 	if painting_locked:
 		return
 	var origin := _world_to_ink_pos(pos)
@@ -397,6 +526,40 @@ func splat_acrylic_dollop(world_pos: Vector2, radius_px: float, ink_color: Color
 	if painting_locked:
 		return
 	_stamp_circle_arena(world_pos, radius_px, ink_color)
+	if _active_drips.size() >= MAX_ACTIVE_DRIPS:
+		_active_drips.pop_front()
+	_active_drips.append({
+		"pos": world_pos,
+		"radius": radius_px,
+		"color": ink_color,
+		"step": 0,
+		"timer": DRIP_STEP_INTERVAL_SEC,
+		"epoch": round_epoch,
+	})
+
+
+func _tick_active_drips(delta: float) -> void:
+	if _active_drips.is_empty() or painting_locked:
+		return
+	for i in range(_active_drips.size() - 1, -1, -1):
+		var drip := _active_drips[i]
+		if int(drip.get("epoch", -1)) != round_epoch:
+			_active_drips.remove_at(i)
+			continue
+		var timer := float(drip.get("timer", 0.0)) - delta
+		drip["timer"] = timer
+		while float(drip["timer"]) <= 0.0:
+			drip["timer"] = float(drip["timer"]) + DRIP_STEP_INTERVAL_SEC
+			var next_step := int(drip.get("step", 0)) + 1
+			drip["step"] = next_step
+			var next_pos := (drip.get("pos", Vector2.ZERO) as Vector2) + Vector2(0.0, randf_range(12.0, 18.0))
+			drip["pos"] = next_pos
+			var base_r := float(drip.get("radius", 16.0))
+			var drip_r := maxf(3.5, base_r * (0.62 - 0.14 * float(next_step)))
+			_stamp_circle_arena(next_pos, drip_r, drip.get("color", P1_INK_COLOR) as Color)
+			if next_step >= DRIP_STEPS:
+				_active_drips.remove_at(i)
+				break
 
 func splat_ko(world_pos: Vector2, burst_dir: Vector2, ink_color: Color) -> void:
 	var was_locked := painting_locked
@@ -417,7 +580,14 @@ func splat_bug():
 		return
 	for i in 20:
 		var circle = create_circle_image(int(randf_range(1, 8)))
-		_stamp_ink_pixel(Vector2(randf_range(0, INK_CANVAS_SIZE.x), randf_range(0, INK_CANVAS_SIZE.y)), Color.WHITE, circle)
+		_stamp_ink_pixel(Vector2(randf_range(0, INK_CANVAS_SIZE.x), randf_range(0, INK_CANVAS_SIZE.y)), P1_INK_COLOR, circle)
+
+static func _is_p1_ink_color(paint_color: Color) -> bool:
+	# Both P1 (#EE9900, r=0.933) and legacy white have high red; P2 (#009384, r=0.0) and black have near-zero red.
+	return paint_color.r > 0.45
+
+static func _get_team_ink_color(owner_num: int) -> Color:
+	return P1_INK_COLOR if owner_num == 1 else P2_INK_COLOR
 
 #region --- Main Reusable Stamping Function ---
 func stamp_image(world_pos: Vector2, paint_color: Color, stamp_image_data: Image):
@@ -431,10 +601,10 @@ func _stamp_circle_arena(world_pos: Vector2, radius_px: float, paint_color: Colo
 	var ink_pos := _world_to_ink_pos(world_pos)
 	var scale_px := ARENA_SIZE / Vector2(INK_CANVAS_SIZE)
 	var grid_r := maxf(1.0, radius_px / scale_px.x)
-	var is_white := paint_color.r > 0.5
-	_mark_ink_grid_circle(ink_pos, grid_r, 1 if is_white else 2)
+	var is_p1 := _is_p1_ink_color(paint_color)
+	_mark_ink_grid_circle(ink_pos, grid_r, 1 if is_p1 else 2)
 	if _use_gl_renderer and gl_bridge != null:
-		gl_bridge.splat_ink(ink_pos * scale_px, radius_px, is_white)
+		gl_bridge.splat_ink(ink_pos * scale_px, radius_px, is_p1)
 		return
 	if canvas_image == null:
 		return
@@ -445,7 +615,7 @@ func _stamp_circle_arena(world_pos: Vector2, radius_px: float, paint_color: Colo
 	var max_x := clampi(int(ceil(ink_pos.x + grid_r)), 0, w - 1)
 	var min_y := clampi(int(floor(ink_pos.y - grid_r)), 0, h - 1)
 	var max_y := clampi(int(ceil(ink_pos.y + grid_r)), 0, h - 1)
-	var draw_col := Color(1, 1, 1, 1) if is_white else Color(0, 0, 0, 1)
+	var draw_col := _get_team_ink_color(1 if is_p1 else 2)
 	for y in range(min_y, max_y + 1):
 		var dy := float(y) - ink_pos.y
 		for x in range(min_x, max_x + 1):
@@ -459,7 +629,7 @@ func _stamp_ink_pixel(ink_pos: Vector2, paint_color: Color, stamp_image_data: Im
 	if painting_locked:
 		return
 	var base_r := float(stamp_image_data.get_width()) * 0.5 if stamp_image_data != null else 4.0
-	var owner_num := 1 if paint_color.r > 0.5 else 2
+	var owner_num := 1 if _is_p1_ink_color(paint_color) else 2
 	_mark_ink_grid_circle(ink_pos, maxf(1.0, base_r), owner_num)
 	if _use_gl_renderer and gl_bridge != null:
 		var scale_px := ARENA_SIZE / Vector2(INK_CANVAS_SIZE)
@@ -470,12 +640,13 @@ func _stamp_ink_pixel(ink_pos: Vector2, paint_color: Color, stamp_image_data: Im
 	if canvas_image == null or stamp_image_data == null:
 		return
 	var stamp_size = stamp_image_data.get_size()
+	var team_col := _get_team_ink_color(owner_num)
 	var tinted_stamp_image = stamp_image_data.duplicate()
 	for y in range(stamp_size.y):
 		for x in range(stamp_size.x):
 			var pixel_color = tinted_stamp_image.get_pixel(x, y)
 			if pixel_color.a > 0.05:
-				tinted_stamp_image.set_pixel(x, y, Color(paint_color.r, paint_color.g, paint_color.b, pixel_color.a))
+				tinted_stamp_image.set_pixel(x, y, Color(team_col.r, team_col.g, team_col.b, pixel_color.a))
 	var draw_pos = Vector2i(ink_pos - Vector2(stamp_size) / 2.0)
 	canvas_image.blend_rect(
 		tinted_stamp_image,
@@ -485,39 +656,70 @@ func _stamp_ink_pixel(ink_pos: Vector2, paint_color: Color, stamp_image_data: Im
 	canvas_texture.update(canvas_image)
 #endregion
 
-func _finish_round_evaluation(white_pixels: int, black_pixels: int, forced_winner_num: int = 0, eval_epoch: int = -1, skip_wait: bool = false) -> void:
-	if eval_epoch < 0:
-		eval_epoch = round_epoch
-	if Music != null:
-		Music.mute_perc_and_chop()
-	PvPManager.record_round_result(white_pixels, black_pixels, forced_winner_num)
-	$Win.play()
+func _finish_round_evaluation(p1_pixels: int, p2_pixels: int, forced_winner_num: int = 0, _eval_epoch: int = -1, _skip_wait: bool = false) -> void:
+	PvPManager.record_round_result(p1_pixels, p2_pixels, forced_winner_num)
 	SignalBus.emit_signal("round_ended", PvPManager.last_round_winner)
-	ying_tang_tally.trans_out(PvPManager.last_round_winner == 2)
-	if not skip_wait and is_inside_tree():
-		_waiting_for_shop = true
-		await get_tree().create_timer(SHOP_TRANSITION_DELAY_SEC).timeout
-		_waiting_for_shop = false
-		if eval_epoch != round_epoch or not is_inside_tree():
-			return
+	_waiting_for_shop = false
 	_evaluating = false
 	SignalBus.emit_signal("switch_scene", "shop")
+
+static func _classify_fallback_pixel(pixel: Color) -> int:
+	if pixel.a <= 0.1:
+		return 0
+	if (pixel.r > 0.45 and pixel.g > 0.35 and pixel.b < 0.25) or pixel.v > 0.9:
+		return 1
+	if pixel.b > 0.30 and pixel.g > 0.30 and pixel.r < 0.25:
+		return 2
+	return 0
 
 func _count_fallback_canvas_pixels() -> Vector2i:
 	if canvas_image == null:
 		return Vector2i.ZERO
-	var black_pixels := 0
-	var white_pixels := 0
+	var p1_pixels := 0
+	var p2_pixels := 0
 	var max_y := maxi(canvas_image.get_height() - INK_SCAN_MARGIN, INK_SCAN_MARGIN)
 	var max_x := maxi(canvas_image.get_width() - INK_SCAN_MARGIN, INK_SCAN_MARGIN)
 	for y in range(INK_SCAN_MARGIN, max_y):
 		for x in range(INK_SCAN_MARGIN, max_x):
-			var brightness := canvas_image.get_pixel(x, y).v
-			if brightness < 0.1:
-				black_pixels += 1
-			elif brightness > 0.9:
-				white_pixels += 1
-	return Vector2i(white_pixels, black_pixels)
+			var owner := _classify_fallback_pixel(canvas_image.get_pixel(x, y))
+			if owner == 1:
+				p1_pixels += 1
+			elif owner == 2:
+				p2_pixels += 1
+	if p1_pixels == 0 and p2_pixels == 0 and not _ink_owner_grid.is_empty():
+		for o in _ink_owner_grid:
+			if o == 1:
+				p1_pixels += 1
+			elif o == 2:
+				p2_pixels += 1
+	return Vector2i(p1_pixels, p2_pixels)
+
+func _apply_fallback_invert_rows(base_image: Image, prev_row_limit: int, next_row_limit: int) -> void:
+	if canvas_image == null or base_image == null or canvas_texture == null:
+		return
+	var w := mini(canvas_image.get_width(), base_image.get_width())
+	var h := mini(canvas_image.get_height(), base_image.get_height())
+	var y_start := clampi(prev_row_limit, 0, h)
+	var y_end := clampi(next_row_limit, 0, h)
+	if y_end <= y_start:
+		return
+	for y in range(y_start, y_end):
+		for x in range(w):
+			var owner := _classify_fallback_pixel(base_image.get_pixel(x, y))
+			if owner == 1:
+				canvas_image.set_pixel(x, y, P2_INK_COLOR)
+			elif owner == 2:
+				canvas_image.set_pixel(x, y, P1_INK_COLOR)
+	canvas_texture.update(canvas_image)
+
+## Counts current P1 (#EE9900) / P2 (#009384) ink pixels from GL ScoreFBO (or 2D fallback canvas).
+func _read_ink_pixel_counts() -> Vector2i:
+	if _use_gl_renderer and gl_bridge != null:
+		gl_bridge.set_invert_sweep(0.0)
+		gl_bridge.render_frame(_gl_time)
+		var counts: Dictionary = gl_bridge.get_ink_counts()
+		return Vector2i(int(counts.get("white", 0)), int(counts.get("black", 0)))
+	return _count_fallback_canvas_pixels()
 
 func debug_skip_round_evaluation(forced_winner_num: int = 0) -> void:
 	if _waiting_for_shop:
@@ -529,96 +731,71 @@ func debug_skip_round_evaluation(forced_winner_num: int = 0) -> void:
 	round_epoch += 1
 	_evaluating = true
 	painting_locked = true
-	var total_white := 0
-	var total_black := 0
+	var counts := _read_ink_pixel_counts()
+	var winner_preview := forced_winner_num if (forced_winner_num == 1 or forced_winner_num == 2) else (1 if counts.x >= counts.y else 2)
+	SignalBus.emit_signal("round_end_tally_started")
+	tally_started.emit(counts.x, counts.y, winner_preview)
 	if _use_gl_renderer and gl_bridge != null:
 		gl_bridge.set_invert_sweep(1.0)
-		gl_bridge.render_frame(_gl_time)
-		var counts: Dictionary = gl_bridge.get_ink_counts()
-		total_white = int(counts.get("white", 0))
-		total_black = int(counts.get("black", 0))
-	else:
-		var bw := _count_fallback_canvas_pixels()
-		total_white = bw.x
-		total_black = bw.y
-	if tally != null:
-		tally.set_bw(total_black, total_white)
-	_finish_round_evaluation(total_white, total_black, forced_winner_num, round_epoch, true)
+	_finish_round_evaluation(counts.x, counts.y, forced_winner_num, round_epoch, true)
 
+## Runs the round-end top-to-bottom ink invert sweep, pie tally, and winner reveal.
 func iterate_pixels(forced_winner_num: int = 0):
 	if _evaluating:
 		return
 	_evaluating = true
 	painting_locked = true
 	var eval_epoch := round_epoch
+	var counts := _read_ink_pixel_counts()
+	var p1_px := counts.x
+	var p2_px := counts.y
+	var predicted_winner := forced_winner_num if (forced_winner_num == 1 or forced_winner_num == 2) else (1 if p1_px >= p2_px else 2)
+
 	SignalBus.emit_signal("round_end_tally_started")
-	ying_tang_tally.trans_in()
-	if forced_winner_num == 0 and Music != null and Music.current_song != null and Music.current_song.master_track != null and Music.current_song.master_track.playing:
-		await Music.current_bar
-	if eval_epoch != round_epoch or not is_inside_tree():
-		_evaluating = false
-		return
-	$Buildup.play()
+	tally_started.emit(p1_px, p2_px, predicted_winner)
+	start_train_leave_animation()
+
+	var fallback_base: Image = canvas_image.duplicate() if (not _use_gl_renderer and canvas_image != null) else null
+	var prev_rows := 0
+	var sweep_elapsed := 0.0
+	while sweep_elapsed < INVERT_SWEEP_DURATION_SEC:
+		if not is_inside_tree() or eval_epoch != round_epoch:
+			return
+		await get_tree().process_frame
+		if not is_inside_tree() or eval_epoch != round_epoch:
+			return
+		sweep_elapsed += get_process_delta_time()
+		var progress := clampf(sweep_elapsed / INVERT_SWEEP_DURATION_SEC, 0.0, 1.0)
+		if _use_gl_renderer and gl_bridge != null:
+			gl_bridge.set_invert_sweep(progress)
+		elif fallback_base != null:
+			var next_rows := int(round(progress * float(canvas_image.get_height())))
+			_apply_fallback_invert_rows(fallback_base, prev_rows, next_rows)
+			prev_rows = next_rows
+		tally_progress.emit(progress, p1_px, p2_px)
 
 	if _use_gl_renderer and gl_bridge != null:
-		gl_bridge.render_frame(_gl_time)
-		var counts: Dictionary = gl_bridge.get_ink_counts()
-		var total_white := int(counts.get("white", 0))
-		var total_black := int(counts.get("black", 0))
-		gl_bridge.set_invert_sweep(0.0)
-		var elapsed := 0.0
-		while elapsed < INVERT_SWEEP_DURATION_SEC:
-			await get_tree().process_frame
-			if eval_epoch != round_epoch or not is_inside_tree():
-				_evaluating = false
-				return
-			elapsed = minf(elapsed + get_process_delta_time(), INVERT_SWEEP_DURATION_SEC)
-			var frac := elapsed / INVERT_SWEEP_DURATION_SEC
-			gl_bridge.set_invert_sweep(frac)
-			tally.set_bw(int(total_black * frac), int(total_white * frac))
 		gl_bridge.set_invert_sweep(1.0)
-		tally.set_bw(total_black, total_white)
-		_finish_round_evaluation(total_white, total_black, forced_winner_num, eval_epoch, false)
-		return
+	elif fallback_base != null:
+		_apply_fallback_invert_rows(fallback_base, prev_rows, canvas_image.get_height())
 
-	var final_image := canvas_image
-	var black_pixels := 0
-	var white_pixels := 0
-	var max_y := maxi(final_image.get_height() - INK_SCAN_MARGIN, INK_SCAN_MARGIN)
-	var max_x := maxi(final_image.get_width() - INK_SCAN_MARGIN, INK_SCAN_MARGIN)
-	var cur_y := INK_SCAN_MARGIN
-	var fallback_elapsed := 0.0
+	PvPManager.record_round_result(p1_px, p2_px, forced_winner_num)
+	var final_winner: int = PvPManager.last_round_winner
+	SignalBus.emit_signal("round_ended", final_winner)
+	tally_revealed.emit(final_winner, p1_px, p2_px)
 
-	while cur_y < max_y or fallback_elapsed < INVERT_SWEEP_DURATION_SEC:
-		await get_tree().process_frame
-		if eval_epoch != round_epoch or not is_inside_tree():
-			_evaluating = false
+	var hold_elapsed := 0.0
+	while hold_elapsed < TALLY_HOLD_AFTER_SWEEP_SEC:
+		if not is_inside_tree() or eval_epoch != round_epoch:
 			return
-		fallback_elapsed = minf(fallback_elapsed + get_process_delta_time(), INVERT_SWEEP_DURATION_SEC)
-		var frac := fallback_elapsed / INVERT_SWEEP_DURATION_SEC
-		var target_y := clampi(
-			INK_SCAN_MARGIN + int(round(frac * float(max_y - INK_SCAN_MARGIN))),
-			INK_SCAN_MARGIN,
-			max_y
-		)
-		while cur_y < target_y:
-			for x in range(INK_SCAN_MARGIN, max_x):
-				var color := final_image.get_pixel(x, cur_y)
-				if color.a > 0.1:
-					var brightness := color.v
-					if brightness < 0.1:
-						black_pixels += 1
-						canvas_image.set_pixel(x, cur_y, Color(1.0, 1.0, 1.0, color.a))
-					elif brightness > 0.9:
-						white_pixels += 1
-						canvas_image.set_pixel(x, cur_y, Color(0.0, 0.0, 0.0, color.a))
-			cur_y += 1
-		tally.set_bw(black_pixels, white_pixels)
-		canvas_texture.update(canvas_image)
+		await get_tree().process_frame
+		if not is_inside_tree() or eval_epoch != round_epoch:
+			return
+		hold_elapsed += get_process_delta_time()
 
-	tally.set_bw(black_pixels, white_pixels)
-	canvas_texture.update(canvas_image)
-	_finish_round_evaluation(white_pixels, black_pixels, forced_winner_num, eval_epoch, false)
+	_waiting_for_shop = false
+	_evaluating = false
+	SignalBus.emit_signal("switch_scene", "shop")
 
 func close():
 	animation_player.play("close")
@@ -628,6 +805,8 @@ func open():
 
 func reset(image : Image = null):
 	round_epoch += 1
+	_train_leave_started_epoch = -1
+	_active_drips.clear()
 	_evaluating = false
 	_waiting_for_shop = false
 	painting_locked = false
@@ -655,9 +834,11 @@ func reset(image : Image = null):
 
 func shop():
 	round_epoch += 1
+	_train_leave_started_epoch = -1
+	_active_drips.clear()
 	_evaluating = false
 	_waiting_for_shop = false
-	painting_locked = false
+	painting_locked = true
 	if _use_gl_renderer and gl_bridge != null:
 		gl_bridge.set_invert_sweep(0.0)
 		return

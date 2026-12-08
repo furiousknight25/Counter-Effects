@@ -2,6 +2,7 @@ class_name BabyBallBoyAbility
 extends AbilityNode
 
 const BABY_BALL_SCENE := preload("res://Abilities/Scenes/BabyBall.tscn")
+const SFX_GIGGLE: AudioStream = preload("res://assets/abilities/sfx/babyballboy.ogg")
 const CHANNEL_TIME_SEC: float = 2.0
 const BABY_LIFETIME_SEC: float = 7.0
 const COOLDOWN_SEC: float = 14.0
@@ -80,6 +81,7 @@ func _spawn_baby_ball() -> void:
 	parent_node.add_child(baby)
 	baby.position = spawn_local
 	baby.baby_giggled.connect(func(by_p: int):
+		play_ability_sfx(SFX_GIGGLE)
 		emit_triggered({"event": "baby_giggled", "hitter": by_p, "position": baby.global_position})
 	)
 	_spawned_baby = baby

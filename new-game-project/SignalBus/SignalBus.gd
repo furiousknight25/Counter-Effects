@@ -39,6 +39,7 @@ signal remove_upgrades()
 @warning_ignore("unused_signal")
 signal player_ko(player_num: int, attacker_num: int)
 
+# @deprecated Legacy Yin-Yang counter signal kept inert for script compatibility.
 @warning_ignore("unused_signal")
 signal round_end_tally_started
 

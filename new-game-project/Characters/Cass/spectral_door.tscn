@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Characters/Cass/spectral_door.gd" id="1_door_gd"]
+
+[node name="SpectralDoor" type="Node2D"]
+z_index = -1
+script = ExtResource("1_door_gd")
+
+[node name="SuctionRing" type="Line2D" parent="."]
+visible = false
+width = 2.0
+default_color = Color(0.3, 0.95, 0.72, 0.4)
+
+[node name="FramePoly" type="Polygon2D" parent="."]
+color = Color(0.15, 0.36, 0.35, 0.95)
+polygon = PackedVector2Array(-13, -56, 13, -56, 13, 56, -13, 56)
+
+[node name="PanelPoly" type="Polygon2D" parent="."]
+color = Color(0.18, 0.42, 0.39, 0.55)
+polygon = PackedVector2Array(-7, -49, 8, -49, 8, 49, -7, 49)
+
+[node name="DirectionArrow" type="Polygon2D" parent="."]
+color = Color(0.65, 0.85, 0.8, 0.65)
+polygon = PackedVector2Array(10, -9, 28, 0, 10, 9)

@@ -53,6 +53,11 @@ func _ready() -> void:
 		var right_click := InputEventMouseButton.new()
 		right_click.button_index = MOUSE_BUTTON_RIGHT
 		InputMap.action_add_event("right_click", right_click)
+	if not InputMap.has_action("middle_click"):
+		InputMap.add_action("middle_click")
+		var middle_click := InputEventMouseButton.new()
+		middle_click.button_index = MOUSE_BUTTON_MIDDLE
+		InputMap.action_add_event("middle_click", middle_click)
 
 	# WASD + Mouse controls (arrow keys intentionally excluded).
 	_register_key_action("keyboard_wasd_up", [KEY_W], "keyboard_wasd_join")
@@ -77,7 +82,8 @@ func _ready() -> void:
 	_register_key_action("keyboard_arrow_keys_right", [KEY_RIGHT], "keyboard_arrow_keys_join")
 	_register_key_action("keyboard_arrow_keys_hit", [KEY_K], "keyboard_arrow_keys_join")
 	_register_key_action("keyboard_arrow_keys_jump", [KEY_L], "keyboard_arrow_keys_join")
-	_register_key_action("keyboard_arrow_keys_ability", [KEY_SEMICOLON])
+	_register_key_action("keyboard_arrow_keys_character_ability", [KEY_SEMICOLON])
+	_register_key_action("keyboard_arrow_keys_ability", [KEY_APOSTROPHE])
 	_register_key_action("keyboard_arrow_keys_a", [KEY_L], "keyboard_arrow_keys_join")
 	_register_key_action("keyboard_arrow_keys_b", [KEY_K], "keyboard_arrow_keys_join")
 	_register_key_action("keyboard_arrow_keys_x", no_keys)

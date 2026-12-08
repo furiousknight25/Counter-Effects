@@ -1,0 +1,159 @@
+[gd_scene format=3 uid="uid://bbkxvjkyrhec"]
+
+[ext_resource type="Texture2D" uid="uid://c0400vp4hpsla" path="res://UI/selectconcept.png" id="1_d42wk"]
+[ext_resource type="FontFile" uid="uid://c28c2gf111ii7" path="res://assets/system/font/nucalor.otf" id="2_fbwlg"]
+[ext_resource type="Texture2D" uid="uid://igbsfe6ls0o" path="res://assets/UI/characterselect/portraits/cass.PNG" id="3_st2j0"]
+[ext_resource type="Texture2D" uid="uid://dibb60gsnlcdh" path="res://assets/UI/characterselect/portraits/saint.PNG" id="4_b5xri"]
+[ext_resource type="Texture2D" uid="uid://behtnci2i2nj2" path="res://assets/UI/characterselect/player1puck.PNG" id="5_agd3y"]
+[ext_resource type="FontFile" uid="uid://dyr2q6v4qss7f" path="res://assets/system/font/seguira-sans.otf" id="6_plmxr"]
+[ext_resource type="Texture2D" uid="uid://cbfrcf0ujrpaw" path="res://assets/UI/characterselect/player2puck.PNG" id="7_ik2hn"]
+[ext_resource type="Script" uid="uid://c31r31d043acf" path="res://UI/character_select_screen.gd" id="8_charsel_gd"]
+[ext_resource type="Texture2D" uid="uid://qkx3tsjho6yl" path="res://assets/backgroundstatic.png" id="9_bg_tex"]
+[ext_resource type="AudioStream" uid="uid://bxk2rca01jjex" path="res://assets/Music/cselect.mp3" id="10_b5xri"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1r7uq"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+expand_margin_left = 5.0
+expand_margin_top = 5.0
+expand_margin_right = 5.0
+expand_margin_bottom = 10.0
+
+[node name="CharacterSelectScreen" type="Control" unique_id=741469689]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("8_charsel_gd")
+
+[node name="BackgroundRoot" type="Node2D" parent="." unique_id=195510101]
+z_index = -10
+position = Vector2(960, 540)
+
+[node name="BackgroundSprite" type="Sprite2D" parent="BackgroundRoot" unique_id=195510102]
+scale = Vector2(1.045, 1.045)
+texture = ExtResource("9_bg_tex")
+
+[node name="Panel" type="Panel" parent="." unique_id=1506381406]
+self_modulate = Color(0, 0, 0, 1)
+layout_mode = 0
+offset_left = 710.0
+offset_top = -19.0
+offset_right = 1250.0
+offset_bottom = 1105.0
+
+[node name="Selectconcept" type="Sprite2D" parent="." unique_id=281877244]
+visible = false
+position = Vector2(1132, -474)
+texture = ExtResource("1_d42wk")
+
+[node name="ScrollingCharname" type="RichTextLabel" parent="." unique_id=675196497]
+layout_mode = 0
+offset_top = 960.0
+offset_right = 711.0
+offset_bottom = 1070.0
+theme_override_fonts/normal_font = ExtResource("2_fbwlg")
+theme_override_font_sizes/normal_font_size = 75
+scroll_active = false
+
+[node name="ScrollingCharname2" type="RichTextLabel" parent="." unique_id=1661354858]
+layout_mode = 0
+offset_left = 1233.0
+offset_top = 960.0
+offset_right = 1922.0
+offset_bottom = 1070.0
+theme_override_fonts/normal_font = ExtResource("2_fbwlg")
+theme_override_font_sizes/normal_font_size = 75
+scroll_active = false
+
+[node name="cass" type="Panel" parent="." unique_id=1991024144]
+layout_mode = 0
+offset_left = 776.0
+offset_top = 505.0
+offset_right = 926.0
+offset_bottom = 566.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_1r7uq")
+
+[node name="TextureRect" type="TextureRect" parent="cass" unique_id=1462610352]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_st2j0")
+
+[node name="saint" type="Panel" parent="." unique_id=486269572]
+layout_mode = 0
+offset_left = 1023.0
+offset_top = 505.0
+offset_right = 1173.0
+offset_bottom = 563.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_1r7uq")
+
+[node name="TextureRect" type="TextureRect" parent="saint" unique_id=2139071551]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -0.5
+offset_bottom = 7.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_b5xri")
+
+[node name="Player1Puck" type="Sprite2D" parent="." unique_id=1712048360]
+position = Vector2(847, 238)
+texture = ExtResource("5_agd3y")
+
+[node name="Label" type="Label" parent="Player1Puck" unique_id=737393494]
+offset_left = -17.0
+offset_top = 166.0
+offset_right = 23.0
+offset_bottom = 241.0
+theme_override_fonts/font = ExtResource("6_plmxr")
+theme_override_font_sizes/font_size = 74
+text = "1"
+
+[node name="Player2Puck" type="Sprite2D" parent="." unique_id=1931699334]
+position = Vector2(847, 155)
+texture = ExtResource("7_ik2hn")
+
+[node name="Label" type="Label" parent="Player2Puck" unique_id=306518320]
+offset_left = -14.0
+offset_top = 163.0
+offset_right = 26.0
+offset_bottom = 238.0
+theme_override_fonts/font = ExtResource("6_plmxr")
+theme_override_font_sizes/font_size = 74
+text = "2"
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=516321051]
+stream = ExtResource("10_b5xri")
+volume_db = -10.0
+autoplay = true
+
+[node name="TvTurnOnOverlay" type="Node2D" parent="."]
+z_index = 50
+
+[node name="TopShutter" type="Polygon2D" parent="TvTurnOnOverlay"]
+color = Color(0, 0, 0, 1)
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 540, 0, 540)
+
+[node name="BottomShutter" type="Polygon2D" parent="TvTurnOnOverlay"]
+color = Color(0, 0, 0, 1)
+polygon = PackedVector2Array(0, 540, 1920, 540, 1920, 1080, 0, 1080)

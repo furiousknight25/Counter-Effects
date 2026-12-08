@@ -68,7 +68,7 @@ const ABILITIES: Dictionary = {
 		"cooldown": 0.0,
 		"cooldown_min": 0.0,
 		"statuses_inflicted": ["DISCOMBOBULATE", "STUN"],
-		"description": "Increases move speed by 1m/s. Hold HIT >= 0.8s to charge [DISCOMBOBULATE]; releasing deals +8 damage and 2m (+10%/INK) knockback, stunning 0.5s on wall slam.",
+		"description": "Increases move speed by 1m/s. Hold HIT >= 0.8s to charge [DISCOMBOBULATE]; releasing deals +8 damage and 2m (+10%/INK) knockback, stunning 1.0s on wall slam.",
 		"icon_path": "res://assets/abilities/discombobulate.PNG",
 		"scene_path": "res://Abilities/Scenes/discombobulate.tscn",
 	},
@@ -188,7 +188,7 @@ const ABILITIES: Dictionary = {
 		"cooldown_min": 14.0,
 		"statuses_inflicted": [],
 		"description": "Active (14s CD): Channel for 2.0s (interruptible only by [STUN]) to summon a secondary Baby Ball for 7.0s (0.75x ink width, halved scaling stats, giggles on hit).",
-		"icon_path": "res://assets/arrow.png",
+		"icon_path": "res://assets/abilities/baby ball boy.PNG",
 		"scene_path": "res://Abilities/Scenes/baby_ball_boy.tscn",
 	},
 	"insurmountable_aura": {
@@ -205,7 +205,7 @@ const ABILITIES: Dictionary = {
 		"cooldown_min": 30.0,
 		"statuses_inflicted": ["AURA"],
 		"description": "Passive: +20 max HP. Active (30s CD): Grant [AURA], cleanse all debuffs, block new debuffs, and negate the next damage hit.",
-		"icon_path": "res://assets/arrow.png",
+		"icon_path": "res://assets/abilities/insurmountable aura.PNG",
 		"scene_path": "res://Abilities/Scenes/insurmountable_aura.tscn",
 	},
 }
@@ -226,7 +226,7 @@ const STATUSES: Dictionary = {
 		"is_debuff": true,
 		"max_stacks": 1,
 		"default_duration": 1.0,
-		"icon_path": "",
+		"icon_path": "res://assets/abilities/statuseffects/stun.PNG",
 		"description": "Blocks movement, jumping, bat swings, and ability inputs.",
 	},
 	"WOUND": {

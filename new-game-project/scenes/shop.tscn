@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://lnwbof5s0xcp"]
+
+[ext_resource type="PackedScene" uid="uid://bec657gd23voc" path="res://assets/theartmarket/theartmarket.glb" id="1_lx5au"]
+
+[sub_resource type="Environment" id="Environment_g2jco"]
+
+[node name="SubViewportContainer" type="SubViewportContainer" unique_id=383205150]
+offset_left = 419.0
+offset_right = 1499.0
+offset_bottom = 1080.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="SubViewport" type="SubViewport" parent="." unique_id=1212335955]
+handle_input_locally = false
+size = Vector2i(1080, 1080)
+render_target_update_mode = 4
+
+[node name="theartmarket" parent="SubViewport" unique_id=1343584231 instance=ExtResource("1_lx5au")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
+
+[node name="Camera3D" type="Camera3D" parent="SubViewport" unique_id=1380844853]
+fov = 39.6
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewport" unique_id=151250241]
+environment = SubResource("Environment_g2jco")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="SubViewport" unique_id=1307737449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3403802, 2.6587129, -10.302168)
+light_color = Color(1, 0.20669591, 0.6666162, 1)
+
+[node name="OmniLight3D2" type="OmniLight3D" parent="SubViewport" unique_id=118970200]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1611588, -0.47069556, -6.792242)
+light_color = Color(0.7454477, 0.5475766, 0.36318037, 1)
+light_energy = 0.5
+omni_range = 2.657
+
+[editable path="SubViewport/theartmarket"]

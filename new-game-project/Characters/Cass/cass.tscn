@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://cjep30iibqdgh"]
+
+[ext_resource type="PackedScene" uid="uid://fyyoe5vf3xm1" path="res://scenes/character_body_2d.tscn" id="1_base_player"]
+[ext_resource type="Script" uid="uid://gfse74ljm4sk" path="res://Characters/Cass/cass_player.gd" id="2_cass_gd"]
+[ext_resource type="Texture2D" uid="uid://cewhqgt53wux5" path="res://assets/UI/portraits/cassportrait.PNG" id="3_xc7ke"]
+[ext_resource type="AudioStream" uid="uid://dtyhjxkoebqsx" path="res://assets/characters/cass/dooropen.mp3" id="4_door_open"]
+[ext_resource type="AudioStream" uid="uid://daa6xqe70q5jj" path="res://assets/characters/cass/doorclose.mp3" id="5_door_close"]
+
+[node name="Player" unique_id=1356962647 instance=ExtResource("1_base_player")]
+script = ExtResource("2_cass_gd")
+character_id = "cass"
+hud_portrait = ExtResource("3_xc7ke")
+
+[node name="DoorOpenSFX" type="AudioStreamPlayer" parent="." index="13" unique_id=1130189757]
+stream = ExtResource("4_door_open")
+
+[node name="DoorCloseSFX" type="AudioStreamPlayer" parent="." index="14" unique_id=1319151828]
+stream = ExtResource("5_door_close")
