@@ -8,6 +8,10 @@
 texture = ExtResource("1_5ppjk")
 script = ExtResource("3_cardid")
 
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1278630583]
+offset_right = 40.0
+offset_bottom = 40.0
+
 [node name="AbilityName" type="RichTextLabel" parent="." unique_id=839564107]
 offset_left = -196.0
 offset_top = -236.0
@@ -15,8 +19,8 @@ offset_right = 88.0
 offset_bottom = -174.0
 mouse_filter = 2
 theme_override_fonts/normal_font = ExtResource("2_yjyow")
-theme_override_font_sizes/normal_font_size = 24
-text = "ABILITY NAME"
+theme_override_font_sizes/normal_font_size = 44
+text = "Rule Of Thirds"
 scroll_active = false
 vertical_alignment = 2
 
@@ -27,11 +31,11 @@ offset_right = 169.0
 offset_bottom = 249.0
 mouse_filter = 2
 theme_override_fonts/normal_font = ExtResource("2_yjyow")
-theme_override_font_sizes/normal_font_size = 25
+theme_override_font_sizes/normal_font_size = 28
 bbcode_enabled = true
-text = "hitting the ball will consume BALL BOY, inflicting BOOZLED, and increase the ball's speed by 1.25x.
-when the ball is BOOZLED, it will go through one surface. if the ball is hit afterwards, it can go through an additional surface. 
-if the opponent hits the ball while ball is BOOZLED, they take 10*INK (max 13) damage."
+text = "When hitting the opponent, WOUND them.
+
+WOUNDED opponents BLEED onto the stage."
 scroll_active = false
 
 [node name="Polygon2D" type="Polygon2D" parent="." unique_id=557037710]
@@ -42,12 +46,15 @@ polygon = PackedVector2Array(-200, -155, -198, -115, 191, -113, 190, -155)
 modulate = Color(0.95, 0.95, 0.95, 1)
 offset_left = -193.0
 offset_top = -149.0
-offset_right = 56.0
-offset_bottom = -117.0
+offset_right = 80.57141
+offset_bottom = -124.0
 scale = Vector2(1.4, 1.4)
 mouse_filter = 2
+theme_override_colors/default_color = Color(0, 0, 0, 1)
 theme_override_fonts/normal_font = ExtResource("2_yjyow")
+theme_override_font_sizes/normal_font_size = 26
 text = "Passive"
+fit_content = true
 scroll_active = false
 
 [node name="Label" type="Label" parent="." unique_id=1744133753]

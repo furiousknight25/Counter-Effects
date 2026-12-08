@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bbkxvjkyrhec"]
 
 [ext_resource type="Texture2D" uid="uid://c0400vp4hpsla" path="res://UI/selectconcept.png" id="1_d42wk"]
-[ext_resource type="FontFile" uid="uid://c28c2gf111ii7" path="res://assets/system/font/nucalor.otf" id="2_fbwlg"]
 [ext_resource type="Texture2D" uid="uid://igbsfe6ls0o" path="res://assets/UI/characterselect/portraits/cass.PNG" id="3_st2j0"]
+[ext_resource type="FontFile" uid="uid://bdflfr1ctkasm" path="res://assets/system/font/synthet.otf" id="4_agd3y"]
 [ext_resource type="Texture2D" uid="uid://dibb60gsnlcdh" path="res://assets/UI/characterselect/portraits/saint.PNG" id="4_b5xri"]
 [ext_resource type="Texture2D" uid="uid://behtnci2i2nj2" path="res://assets/UI/characterselect/player1puck.PNG" id="5_agd3y"]
 [ext_resource type="FontFile" uid="uid://dyr2q6v4qss7f" path="res://assets/system/font/seguira-sans.otf" id="6_plmxr"]
@@ -57,7 +57,6 @@ offset_right = 1250.0
 offset_bottom = 1105.0
 
 [node name="Selectconcept" type="Sprite2D" parent="." unique_id=281877244]
-visible = false
 position = Vector2(1132, -474)
 texture = ExtResource("1_d42wk")
 
@@ -66,7 +65,7 @@ layout_mode = 0
 offset_top = 960.0
 offset_right = 711.0
 offset_bottom = 1070.0
-theme_override_fonts/normal_font = ExtResource("2_fbwlg")
+theme_override_fonts/normal_font = ExtResource("4_agd3y")
 theme_override_font_sizes/normal_font_size = 75
 scroll_active = false
 
@@ -76,8 +75,9 @@ offset_left = 1233.0
 offset_top = 960.0
 offset_right = 1922.0
 offset_bottom = 1070.0
-theme_override_fonts/normal_font = ExtResource("2_fbwlg")
+theme_override_fonts/normal_font = ExtResource("4_agd3y")
 theme_override_font_sizes/normal_font_size = 75
+text = "selecta"
 scroll_active = false
 
 [node name="cass" type="Panel" parent="." unique_id=1991024144]
@@ -147,13 +147,14 @@ stream = ExtResource("10_b5xri")
 volume_db = -10.0
 autoplay = true
 
-[node name="TvTurnOnOverlay" type="Node2D" parent="."]
+[node name="TvTurnOnOverlay" type="Node2D" parent="." unique_id=1141555366]
+visible = false
 z_index = 50
 
-[node name="TopShutter" type="Polygon2D" parent="TvTurnOnOverlay"]
+[node name="TopShutter" type="Polygon2D" parent="TvTurnOnOverlay" unique_id=1028500100]
 color = Color(0, 0, 0, 1)
 polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 540, 0, 540)
 
-[node name="BottomShutter" type="Polygon2D" parent="TvTurnOnOverlay"]
+[node name="BottomShutter" type="Polygon2D" parent="TvTurnOnOverlay" unique_id=1743019095]
 color = Color(0, 0, 0, 1)
 polygon = PackedVector2Array(0, 540, 1920, 540, 1920, 1080, 0, 1080)
