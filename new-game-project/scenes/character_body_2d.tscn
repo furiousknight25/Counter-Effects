@@ -13,8 +13,8 @@
 [ext_resource type="AudioStream" uid="uid://ccsyrcfloglo7" path="res://assets/sfx/jump.mp3" id="14_42hdn"]
 [ext_resource type="AudioStream" uid="uid://baon8vnnrh6g2" path="res://assets/sfx/ink2.mp3" id="14_inrnk"]
 [ext_resource type="FontFile" uid="uid://biu82p810b20s" path="res://assets/BadPixelFont2.ttf" id="14_status_font"]
-[ext_resource type="Texture2D" uid="uid://cnkl6ssbn7j3m" path="res://assets/abiltychargerbackground.png" id="15_inrnk"]
-[ext_resource type="Texture2D" uid="uid://be4u8ar1u8dqo" path="res://assets/abiltycharger.png" id="16_ugk0l"]
+[ext_resource type="Texture2D" uid="uid://hngpkc5yh35k" path="res://assets/abilityiconunder.PNG" id="15_inrnk"]
+[ext_resource type="Texture2D" uid="uid://u52xqhqchdhw" path="res://assets/abilityicon.PNG" id="16_ugk0l"]
 [ext_resource type="AudioStream" uid="uid://bc32x238qoxhd" path="res://assets/sfx/landonground.mp3" id="16_wqsd8"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nckey"]
@@ -670,7 +670,6 @@ theme_override_constants/separation = 3
 alignment = 1
 
 [node name="StatusSlot1" type="HBoxContainer" parent="TextureProgressBar/HBoxContainer" unique_id=976841629]
-visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 1
@@ -808,10 +807,11 @@ theme_override_font_sizes/font_size = 12
 vertical_alignment = 1
 
 [node name="AbilityCharge" type="TextureProgressBar" parent="." unique_id=86053930]
-offset_left = -79.0
-offset_top = -61.0
-offset_right = -49.0
-offset_bottom = -31.0
+offset_left = -70.00001
+offset_top = -62.0
+offset_right = -17.000008
+offset_bottom = -8.0
+scale = Vector2(0.44574985, 0.44574985)
 fill_mode = 3
 texture_under = ExtResource("15_inrnk")
 texture_progress = ExtResource("16_ugk0l")

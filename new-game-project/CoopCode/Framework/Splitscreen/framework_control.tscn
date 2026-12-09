@@ -21,8 +21,6 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_y8o0t")
 GAME_SCENE = "uid://8ns7uk77unk0"
-minimum_players = 2
-maximum_players = 2
 
 [node name="bg" type="Polygon2D" parent="." unique_id=649804368]
 z_index = -999
@@ -60,10 +58,10 @@ rotation = -3.1415927
 texture = ExtResource("6_chbwk")
 
 [node name="Label" type="Label" parent="Player2Puck" unique_id=316339231]
-offset_left = 12.999994
-offset_top = 233.0
-offset_right = 52.999992
-offset_bottom = 308.0
+offset_left = 17.999994
+offset_top = 235.0
+offset_right = 57.999992
+offset_bottom = 310.0
 rotation = 3.1415927
 theme_override_fonts/font = ExtResource("5_i8557")
 theme_override_font_sizes/font_size = 74

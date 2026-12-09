@@ -14,7 +14,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="New Game Project"
+config/name="NYB"
 run/main_scene="uid://bsket3o1le7p1"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="uid://bg7xk4sbowye4"

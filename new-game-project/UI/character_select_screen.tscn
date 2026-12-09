@@ -45,7 +45,8 @@ z_index = -10
 position = Vector2(960, 540)
 
 [node name="BackgroundSprite" type="Sprite2D" parent="BackgroundRoot" unique_id=195510102]
-scale = Vector2(1.045, 1.045)
+position = Vector2(0.9999447, 2.4999313)
+scale = Vector2(1.0041666, 1.0009259)
 texture = ExtResource("9_bg_tex")
 
 [node name="Panel" type="Panel" parent="." unique_id=1506381406]
@@ -60,21 +61,34 @@ offset_bottom = 1105.0
 position = Vector2(1132, -474)
 texture = ExtResource("1_d42wk")
 
+[node name="Label" type="Label" parent="." unique_id=1994978494]
+visible = false
+layout_mode = 0
+offset_left = 2.0
+offset_top = 1026.0
+offset_right = 487.0
+offset_bottom = 1081.0
+theme_override_fonts/font = ExtResource("6_plmxr")
+theme_override_font_sizes/font_size = 54
+text = "Select Your Character"
+
 [node name="ScrollingCharname" type="RichTextLabel" parent="." unique_id=675196497]
 layout_mode = 0
-offset_top = 960.0
+offset_top = 994.0
 offset_right = 711.0
-offset_bottom = 1070.0
+offset_bottom = 1104.0
 theme_override_fonts/normal_font = ExtResource("4_agd3y")
 theme_override_font_sizes/normal_font_size = 75
 scroll_active = false
 
 [node name="ScrollingCharname2" type="RichTextLabel" parent="." unique_id=1661354858]
+z_index = -1
 layout_mode = 0
 offset_left = 1233.0
-offset_top = 960.0
+offset_top = 994.0
 offset_right = 1922.0
-offset_bottom = 1070.0
+offset_bottom = 1104.0
+theme_override_colors/default_color = Color(0, 0, 0, 0.6745098)
 theme_override_fonts/normal_font = ExtResource("4_agd3y")
 theme_override_font_sizes/normal_font_size = 75
 text = "selecta"
@@ -121,10 +135,10 @@ position = Vector2(847, 238)
 texture = ExtResource("5_agd3y")
 
 [node name="Label" type="Label" parent="Player1Puck" unique_id=737393494]
-offset_left = -17.0
-offset_top = 166.0
-offset_right = 23.0
-offset_bottom = 241.0
+offset_left = -14.0
+offset_top = 164.0
+offset_right = 26.0
+offset_bottom = 239.0
 theme_override_fonts/font = ExtResource("6_plmxr")
 theme_override_font_sizes/font_size = 74
 text = "1"
@@ -134,9 +148,9 @@ position = Vector2(847, 155)
 texture = ExtResource("7_ik2hn")
 
 [node name="Label" type="Label" parent="Player2Puck" unique_id=306518320]
-offset_left = -14.0
+offset_left = -17.0
 offset_top = 163.0
-offset_right = 26.0
+offset_right = 23.0
 offset_bottom = 238.0
 theme_override_fonts/font = ExtResource("6_plmxr")
 theme_override_font_sizes/font_size = 74

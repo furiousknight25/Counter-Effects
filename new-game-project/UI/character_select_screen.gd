@@ -4,15 +4,15 @@ extends Control
 signal character_locked(player_num: int, character_id: String)
 signal all_players_locked(selections: Dictionary)
 
-const CHAR_NAME_FONT := preload("res://assets/system/font/nucalor.otf")
+const CHAR_NAME_FONT := preload("res://assets/system/font/synthet.otf")
 
 const SLOTS: Array[Dictionary] = [
 	{"id": "cass", "display_name": "CASS", "panel_path": "cass"},
 	{"id": "saint", "display_name": "SAINT", "panel_path": "saint"},
 ]
 
-const P1_ACCENT := Color(0.96, 0.43, 0.17, 1.0)
-const P2_ACCENT := Color(0.28, 0.45, 0.96, 1.0)
+const P1_ACCENT := Color(0.909, 0.644, 0.298, 1.0)
+const P2_ACCENT := Color(0.254, 0.664, 0.546, 1.0)
 const SHARED_ACCENT := Color(0.95, 0.95, 1.0, 1.0)
 const IDLE_BORDER := Color(0.75, 0.75, 0.78, 0.65)
 const PUCK_HOVER_MODULATE := Color(0.9, 0.9, 0.95, 0.92)
@@ -234,14 +234,16 @@ func _process(delta: float) -> void:
 
 
 func _tick_background_sway(delta: float) -> void:
-	if bg_sprite == null or _noise == null:
-		return
-	_noise_time += delta
-	var nx := _noise.get_noise_2d(_noise_time, 11.3)
-	var ny := _noise.get_noise_2d(_noise_time, 47.9)
-	var nrot := _noise.get_noise_2d(_noise_time, 93.1)
-	bg_sprite.position = Vector2(nx * BG_SWAY_MAX_X, ny * BG_SWAY_MAX_Y)
-	bg_sprite.rotation = nrot * BG_SWAY_ROT_RAD
+	pass
+
+	#if bg_sprite == null or _noise == null:
+	#	return
+	#_noise_time += delta
+	#var nx := _noise.get_noise_2d(_noise_time, 11.3)
+	#var ny := _noise.get_noise_2d(_noise_time, 47.9)
+	#var nrot := _noise.get_noise_2d(_noise_time, 93.1)
+	#bg_sprite.position = Vector2(nx * BG_SWAY_MAX_X, ny * BG_SWAY_MAX_Y)
+	#bg_sprite.rotation = nrot * BG_SWAY_ROT_RAD
 
 
 func _tick_marquees(delta: float) -> void:
