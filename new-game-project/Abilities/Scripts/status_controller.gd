@@ -126,6 +126,23 @@ func get_move_speed_multiplier() -> float:
 		return 1.0 - slow_pct
 	return 1.0
 
+func set_status_stacks( id: String, stacks : int, duration : float = -1.0, source : Player = null):
+	if stacks <= 0:
+		remove_status(id)
+		return 0
+	if _statuses.has(id):
+		var entry: Dictionary = _statuses[id]
+		var meta: Dictionary = entry.get("metadata", {})
+		var max_stacks := int(meta.get("max_stacks", 99))
+		var clamped := clampi(stacks, 1, max_stacks)
+		entry["stacks"] = clamped
+		if not is_equal_approx(duration, -2.0):
+			entry["remaining"] = duration
+			entry["duration"] = duration
+		_emit_changed()
+		return clamped
+	return add_status(id, duration, stacks, source)
+
 func get_active_statuses() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for sid in _statuses.keys():

@@ -260,6 +260,12 @@ func pos_tween(pos, unfreeze_on_finish: bool = true):
 		velocity = Vector2(-25.0 * WORLD_SCALE, 2.0 * WORLD_SCALE)
 
 func _physics_process(delta: float) -> void:
+	if Input.is_action_just_pressed("plus"):
+		ink_power += 1
+	
+	if Input.is_action_just_pressed("minus"):
+		bat_power += 1
+	
 	if _drop_despawning:
 		_tick_despawn_drop(delta)
 		return
@@ -370,15 +376,19 @@ func get_move_axis() -> float:
 
 func is_jump_just_pressed() -> bool:
 	var p_in := _get_player_input()
-	return p_in != null and p_in.JUMP != "" and Input.is_action_just_pressed(p_in.JUMP)
+	return p_in != null and ((p_in.JUMP != "" and Input.is_action_just_pressed(p_in.JUMP)) or
+	(p_in.UP != "" and Input.is_action_just_pressed(p_in.UP)))
 
 func is_jump_pressed() -> bool:
-	var p_in := _get_player_input()
-	return p_in != null and p_in.JUMP != "" and Input.is_action_pressed(p_in.JUMP)
+		var p_in := _get_player_input()
+		return p_in != null and ((p_in.JUMP != "" and Input.is_action_pressed(p_in.JUMP)) or (p_in.UP !=
+		"" and Input.is_action_pressed(p_in.UP)))
 
-func is_jump_just_released() -> bool:
+func is_jump_just_released() -> bool: 
 	var p_in := _get_player_input()
-	return p_in != null and p_in.JUMP != "" and Input.is_action_just_released(p_in.JUMP)
+	return p_in != null and ((p_in.JUMP != "" and Input.is_action_just_released(p_in.JUMP)) or
+	(p_in.UP != "" and Input.is_action_just_released(p_in.UP)))
+
 
 func is_hit_just_pressed() -> bool:
 	var p_in := _get_player_input()

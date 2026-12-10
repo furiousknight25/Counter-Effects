@@ -102,7 +102,7 @@ script = ExtResource("2_c64r5")
 
 [node name="EndGameTimer" type="Timer" parent="." unique_id=1535107223]
 unique_name_in_owner = true
-wait_time = 20.0
+wait_time = 30.0
 one_shot = true
 script = ExtResource("7_utl7c")
 

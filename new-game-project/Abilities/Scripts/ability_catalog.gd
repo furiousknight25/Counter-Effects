@@ -292,6 +292,16 @@ const STATUSES: Dictionary = {
 		"icon_path": "res://assets/abilities/statuseffects/aura.PNG",
 		"description": "Immune to debuffs and prevents the next incoming damage hit.",
 	},
+	"VOYEUR": {
+		"id": "VOYEUR",
+		"name": "Voyeur",
+		"is_debuff": false,
+		"max_stacks": 10,
+		"default_duration": -1.0,
+		"icon_path": "res://assets/abilities/statuseffects/voyeur.PNG",
+		"description": "Grants +0.3m/s move speed per stack while far from the opponent.",
+	},
+
 }
 
 static func scale_capped(base_val: float, cap_val: float, meter: int) -> float:

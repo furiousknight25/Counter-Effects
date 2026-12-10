@@ -23,7 +23,7 @@ const BASE_SPEED : float = 12.0 * WORLD_SCALE
 const MIN_POST_HIT_SPEED : float = 100.0 * WORLD_SCALE
 const BABY_MIN_POST_HIT_SPEED : float = 300.0
 const BABY_BASE_SPEED : float = 23.0
-const BASE_STRENGTH : float = 12.0 * WORLD_SCALE
+const BASE_STRENGTH : float = 25.0 * WORLD_SCALE
 const BASE_TRAIL_WIDTH_PX : float = 20.0
 const LINEAR_SPEED_RATE : float = 48.0 * WORLD_SCALE
 
@@ -333,7 +333,7 @@ func hit_object(object: Object) -> void:
 						bb.play_impact_sfx()
 					if bb.has_method("emit_triggered"):
 						bb.emit_triggered({"target": target_player.player_number, "damage": dmg})
-			target_player.on_ball_hit(dmg, owner_p, velocity * 0.45, velocity, source)
+			target_player.on_ball_hit(dmg, owner_p, velocity * 0.15, velocity, source)
 		set_collision_mask_value(3, false)
 		set_collision_layer_value(2, false)
 		await get_tree().create_timer(0.2).timeout
