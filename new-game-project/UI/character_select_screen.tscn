@@ -4,10 +4,10 @@
 [ext_resource type="Texture2D" uid="uid://igbsfe6ls0o" path="res://assets/UI/characterselect/portraits/cass.PNG" id="3_st2j0"]
 [ext_resource type="FontFile" uid="uid://bdflfr1ctkasm" path="res://assets/system/font/synthet.otf" id="4_agd3y"]
 [ext_resource type="Texture2D" uid="uid://dibb60gsnlcdh" path="res://assets/UI/characterselect/portraits/saint.PNG" id="4_b5xri"]
-[ext_resource type="Texture2D" uid="uid://behtnci2i2nj2" path="res://assets/UI/characterselect/player1puck.PNG" id="5_agd3y"]
 [ext_resource type="FontFile" uid="uid://dyr2q6v4qss7f" path="res://assets/system/font/seguira-sans.otf" id="6_plmxr"]
-[ext_resource type="Texture2D" uid="uid://cbfrcf0ujrpaw" path="res://assets/UI/characterselect/player2puck.PNG" id="7_ik2hn"]
+[ext_resource type="Texture2D" uid="uid://djnl0e2sd0rqk" path="res://assets/UI/characterselect/player1puckV2.PNG" id="8_b5xri"]
 [ext_resource type="Script" uid="uid://c31r31d043acf" path="res://UI/character_select_screen.gd" id="8_charsel_gd"]
+[ext_resource type="Texture2D" uid="uid://um8as6dsq1rv" path="res://assets/UI/characterselect/player2puckV2.PNG" id="9_agd3y"]
 [ext_resource type="Texture2D" uid="uid://qkx3tsjho6yl" path="res://assets/backgroundstatic.png" id="9_bg_tex"]
 [ext_resource type="AudioStream" uid="uid://bxk2rca01jjex" path="res://assets/Music/cselect.mp3" id="10_b5xri"]
 
@@ -132,7 +132,8 @@ texture = ExtResource("4_b5xri")
 
 [node name="Player1Puck" type="Sprite2D" parent="." unique_id=1712048360]
 position = Vector2(847, 238)
-texture = ExtResource("5_agd3y")
+texture = ExtResource("8_b5xri")
+offset = Vector2(0, -71.66)
 
 [node name="Label" type="Label" parent="Player1Puck" unique_id=737393494]
 offset_left = -14.0
@@ -145,7 +146,8 @@ text = "1"
 
 [node name="Player2Puck" type="Sprite2D" parent="." unique_id=1931699334]
 position = Vector2(847, 155)
-texture = ExtResource("7_ik2hn")
+texture = ExtResource("9_agd3y")
+offset = Vector2(0, -64.295)
 
 [node name="Label" type="Label" parent="Player2Puck" unique_id=306518320]
 offset_left = -17.0

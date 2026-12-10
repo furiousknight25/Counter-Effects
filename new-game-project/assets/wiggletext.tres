@@ -2,11 +2,15 @@
 
 [ext_resource type="Shader" uid="uid://b1xoboe2clwcs" path="res://Managers/art.gdshader" id="1_qbtqs"]
 
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_erfn7"]
+frequency = 0.0073
+
 [sub_resource type="NoiseTexture2D" id="NoiseTexture2D_ltomf"]
+noise = SubResource("FastNoiseLite_erfn7")
 
 [resource]
 shader = ExtResource("1_qbtqs")
-shader_parameter/scale = Vector2(1, 1)
-shader_parameter/strength = 0.25
-shader_parameter/fps = 6.0
+shader_parameter/scale = Vector2(2, 2)
+shader_parameter/strength = 0.6
+shader_parameter/fps = 2.0
 shader_parameter/noise = SubResource("NoiseTexture2D_ltomf")

@@ -3,9 +3,9 @@
 [ext_resource type="Script" uid="uid://cswojpfuuv2a1" path="res://CoopCode/Framework/Splitscreen/framework_control.gd" id="1_y8o0t"]
 [ext_resource type="Texture2D" uid="uid://c2lqrbig3jxo3" path="res://assets/UI/inputselect/controller.PNG" id="2_6ygiw"]
 [ext_resource type="Texture2D" uid="uid://c7sn8xex6xu0o" path="res://assets/UI/inputselect/keyboard.PNG" id="3_xdi5r"]
-[ext_resource type="Texture2D" uid="uid://behtnci2i2nj2" path="res://assets/UI/characterselect/player1puck.PNG" id="4_erfn7"]
+[ext_resource type="Texture2D" uid="uid://djnl0e2sd0rqk" path="res://assets/UI/characterselect/player1puckV2.PNG" id="4_6ygiw"]
 [ext_resource type="FontFile" uid="uid://dyr2q6v4qss7f" path="res://assets/system/font/seguira-sans.otf" id="5_i8557"]
-[ext_resource type="Texture2D" uid="uid://cbfrcf0ujrpaw" path="res://assets/UI/characterselect/player2puck.PNG" id="6_chbwk"]
+[ext_resource type="Texture2D" uid="uid://um8as6dsq1rv" path="res://assets/UI/characterselect/player2puckV2.PNG" id="6_xdi5r"]
 [ext_resource type="FontFile" uid="uid://dio6y0kmjikh2" path="res://assets/system/font/BigDots.ttf" id="7_h6gaj"]
 
 [sub_resource type="Theme" id="Theme_g2jco"]
@@ -39,7 +39,8 @@ texture = ExtResource("3_xdi5r")
 z_index = 2
 position = Vector2(713, 987)
 rotation = -3.1415927
-texture = ExtResource("4_erfn7")
+texture = ExtResource("4_6ygiw")
+offset = Vector2(0, -74.225)
 
 [node name="Label" type="Label" parent="Player1Puck" unique_id=527447442]
 offset_left = 12.999994
@@ -55,7 +56,8 @@ text = "1"
 z_index = 2
 position = Vector2(714, 1078)
 rotation = -3.1415927
-texture = ExtResource("6_chbwk")
+texture = ExtResource("6_xdi5r")
+offset = Vector2(0, -64)
 
 [node name="Label" type="Label" parent="Player2Puck" unique_id=316339231]
 offset_left = 17.999994

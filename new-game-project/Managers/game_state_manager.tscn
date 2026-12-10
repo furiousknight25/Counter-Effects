@@ -266,7 +266,6 @@ size_flags_vertical = 3
 stream = SubResource("AudioStreamRandomizer_g2jco")
 
 [node name="TheArtMarket2" type="Sprite2D" parent="SHOPSCENE/Control" unique_id=884425990]
-material = ExtResource("23_ii2x4")
 position = Vector2(779, 72.5)
 texture = ExtResource("24_vs87d")
 
