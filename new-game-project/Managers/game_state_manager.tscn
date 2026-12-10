@@ -10,13 +10,13 @@
 [ext_resource type="Script" uid="uid://8vop7w1dd83g" path="res://TillEndGameTimer/end_game_timer.gd" id="7_utl7c"]
 [ext_resource type="PackedScene" uid="uid://lnwbof5s0xcp" path="res://scenes/shop.tscn" id="10_utuad"]
 [ext_resource type="AudioStream" uid="uid://c1b243l263nwi" path="res://assets/theartmarket/voicelines/thebrokerentrapment.mp3" id="13_2j00j"]
-[ext_resource type="Texture2D" uid="uid://cfnbu55nk3f47" path="res://assets/timer.png" id="13_wvgvl"]
 [ext_resource type="AudioStream" uid="uid://gk4grv4hvevp" path="res://assets/theartmarket/voicelines/thebrokerexotic.mp3" id="14_1h6q5"]
 [ext_resource type="FontFile" uid="uid://dyr2q6v4qss7f" path="res://assets/system/font/seguira-sans.otf" id="14_c1nxs"]
 [ext_resource type="Script" uid="uid://b63fx8i7dr58a" path="res://UI/timer.gd" id="14_jevf0"]
 [ext_resource type="AudioStream" uid="uid://b7m6ex2s1gvfh" path="res://assets/theartmarket/voicelines/thebrokerhowbadly.mp3" id="15_6ydj2"]
 [ext_resource type="PackedScene" uid="uid://cjxumypfegc06" path="res://UI/SideBarUI.tscn" id="15_opoki"]
 [ext_resource type="PackedScene" uid="uid://bail3boibo5hv" path="res://UI/item_ui.tscn" id="16_6xp3o"]
+[ext_resource type="FontFile" uid="uid://desygv1lk0ma2" path="res://assets/system/font/numbers.otf" id="16_nwrny"]
 [ext_resource type="Script" uid="uid://crrn3fhywr8iy" path="res://UI/shop_ui.gd" id="16_tveiv"]
 [ext_resource type="AudioStream" uid="uid://byg1dgrivpw8t" path="res://assets/theartmarket/voicelines/thebrokerimprovements.mp3" id="16_vs87d"]
 [ext_resource type="AudioStream" uid="uid://buchmkjto23m3" path="res://assets/theartmarket/voicelines/thebrokermisdemeanor.mp3" id="17_ii2x4"]
@@ -237,16 +237,17 @@ max_polyphony = 6
 
 [node name="Timer" type="Sprite2D" parent="UILayer" unique_id=726605201]
 position = Vector2(968, 21)
-texture = ExtResource("13_wvgvl")
 script = ExtResource("14_jevf0")
 
 [node name="Label" type="Label" parent="UILayer/Timer" unique_id=607637325]
-modulate = Color(0, 0, 0, 1)
-offset_left = -17.0
-offset_top = -18.0
-offset_right = 31.0
-offset_bottom = 17.0
+offset_left = -25.0
+offset_top = -22.0
+offset_right = 36.0
+offset_bottom = 43.0
 theme = SubResource("Theme_g2jco")
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("16_nwrny")
+theme_override_font_sizes/font_size = 64
 text = "30"
 
 [node name="Timer" type="Timer" parent="UILayer/Timer" unique_id=1006476016]
