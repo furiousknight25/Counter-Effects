@@ -1,9 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://cwcahiqh3tii4"]
 
-[ext_resource type="Script" path="res://Abilities/Scripts/discombobulate.gd" id="1_disc"]
+[ext_resource type="Script" uid="uid://cqckn44qsy3ag" path="res://Abilities/Scripts/discombobulate.gd" id="1_disc"]
 [ext_resource type="Texture2D" uid="uid://bwtpmwm3seecb" path="res://assets/abilities/discombobulate.PNG" id="2_icon"]
 
-[node name="Discombobulate" type="Node"]
+[node name="Discombobulate" type="Node" unique_id=1921106205]
 script = ExtResource("1_disc")
 ability_id = "discombobulate"
+description = "+1m Speed
+
+You can now CHARGE your swing. when you do, gain DISCOMBOBULATE.
+
+while DISCOMBOBULATE is active, hitting the opponent while KNOCK them back. if they hit a wall, STUN them."
 icon = ExtResource("2_icon")

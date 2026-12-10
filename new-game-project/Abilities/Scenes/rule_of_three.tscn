@@ -1,9 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://buc72l606jwb1"]
 
-[ext_resource type="Script" path="res://Abilities/Scripts/rule_of_three.gd" id="1_rot"]
+[ext_resource type="Script" uid="uid://dw635q72m5ptg" path="res://Abilities/Scripts/rule_of_three.gd" id="1_rot"]
 [ext_resource type="Texture2D" uid="uid://cvjmtutgowcuu" path="res://assets/abilities/rule_of_three.PNG" id="2_icon"]
 
-[node name="RuleOfThree" type="Node"]
+[node name="RuleOfThree" type="Node" unique_id=1071926169]
 script = ExtResource("1_rot")
 ability_id = "rule_of_three"
+description = "+15% Swing Speed
+
+when hitting the opponent with your bat, inflict STREAK.
+
+when the opponent reaches 3 STREAK stacks, STUN them."
 icon = ExtResource("2_icon")

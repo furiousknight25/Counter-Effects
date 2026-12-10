@@ -1,9 +1,11 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://cplyxl0eyt5jw"]
 
-[ext_resource type="Script" path="res://Abilities/Scripts/evil_eye.gd" id="1_ee"]
+[ext_resource type="Script" uid="uid://d1m764bg5yq2q" path="res://Abilities/Scripts/evil_eye.gd" id="1_ee"]
 [ext_resource type="Texture2D" uid="uid://dhknn5yq1dlfy" path="res://assets/abilities/evileye.PNG" id="2_icon"]
 
-[node name="EvilEye" type="Node"]
+[node name="EvilEye" type="Node" unique_id=1974496617]
 script = ExtResource("1_ee")
 ability_id = "evil_eye"
+description = "when the opponent is in your ink, inflict JINX stacks. 
+when the opponent reaches 5 JINX stacks, INK DAMAGE. Also, SLOW the opponent."
 icon = ExtResource("2_icon")

@@ -1,9 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://dkh8hnke4fy5i"]
 
-[ext_resource type="Script" path="res://Abilities/Scripts/ballboozle.gd" id="1_bb"]
+[ext_resource type="Script" uid="uid://bgnr17ge13bei" path="res://Abilities/Scripts/ballboozle.gd" id="1_bb"]
 [ext_resource type="Texture2D" uid="uid://bucorebyfgei8" path="res://assets/abilities/ballboozle.PNG" id="2_icon"]
 
-[node name="Ballboozle" type="Node"]
+[node name="Ballboozle" type="Node" unique_id=794428738]
 script = ExtResource("1_bb")
 ability_id = "ballboozle"
+description = "When activated, gain BALL BOY.
+
+hitting the ball will consume BALL BOY, inflicting BOOZLED, and increase the ball's speed.
+
+when the ball is BOOZLED, it will go through one surface. "
 icon = ExtResource("2_icon")
