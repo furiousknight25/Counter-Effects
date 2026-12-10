@@ -6,6 +6,8 @@
 [node name="DuelingPistol" type="Node" unique_id=2086378250]
 script = ExtResource("1_dp")
 ability_id = "dueling_pistol"
+ability_name = "Dueling Pistol"
+tier = 2
 description = "+1 BAT POWER
 
 When activated, AIM your PISTOL. 

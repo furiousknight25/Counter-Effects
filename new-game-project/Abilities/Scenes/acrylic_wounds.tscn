@@ -6,6 +6,8 @@
 [node name="AcrylicWounds" type="Node" unique_id=1385332470]
 script = ExtResource("1_aw")
 ability_id = "acrylic_wounds"
+ability_name = "Acrylic Wounds"
+tier = 2
 description = "when hitting the opponent with your bat, WOUND them.
 
 wounded opponents BLEED onto the stage."

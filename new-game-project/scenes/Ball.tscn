@@ -63,6 +63,7 @@ texture_offset = Vector2(21.5775, 20.6325)
 polygon = PackedVector2Array(0, -22.5, 13.5, -18, 22.5, 0, 18, 18, 0, 22.5, -13.5, 18, -22.5, 0, -18, -13.5)
 
 [node name="Team" type="Polygon2D" parent="Polygon2D" unique_id=1834431584]
+z_index = 1
 polygon = PackedVector2Array(-13, 0, 0, 15, 14, 0, 0, -13)
 
 [node name="Sounds" type="Node" parent="." unique_id=497207855]

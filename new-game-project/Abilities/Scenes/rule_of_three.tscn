@@ -7,6 +7,8 @@
 script = ExtResource("1_rot")
 ability_id = "rule_of_three"
 ability_name = "Rule Of Thirds"
+tier = 3
+slot_type = "active"
 description = "+15% Swing Speed
 
 when hitting the opponent with your bat, inflict STREAK.

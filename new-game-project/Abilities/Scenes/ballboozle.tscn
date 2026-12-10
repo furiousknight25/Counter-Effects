@@ -6,9 +6,12 @@
 [node name="Ballboozle" type="Node" unique_id=794428738]
 script = ExtResource("1_bb")
 ability_id = "ballboozle"
+ability_name = "Ballboozle"
+tier = 3
+slot_type = "active"
 description = "When activated, gain BALL BOY.
 
-hitting the ball will consume BALL BOY, inflicting BOOZLED, and increase the ball's speed.
+hitting the ball will consume BALL BOY, inflicting BOOZLED, and increasing the ball's speed.
 
 when the ball is BOOZLED, it will go through one surface. "
 icon = ExtResource("2_icon")

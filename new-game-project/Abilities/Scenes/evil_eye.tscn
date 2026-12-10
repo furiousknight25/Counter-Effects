@@ -6,6 +6,10 @@
 [node name="EvilEye" type="Node" unique_id=1974496617]
 script = ExtResource("1_ee")
 ability_id = "evil_eye"
-description = "when the opponent is in your ink, inflict JINX stacks. 
-when the opponent reaches 5 JINX stacks, INK DAMAGE. Also, SLOW the opponent."
+ability_name = "Evil Eye"
+slot_type = "active"
+description = "when the opponent is in your ink, inflict JINX. 
+
+when the opponent reaches 5 JINX stacks, deal INK DAMAGE. 
+Also, SLOW the opponent."
 icon = ExtResource("2_icon")

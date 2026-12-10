@@ -5,6 +5,9 @@
 [node name="InsurmountableAura" type="Node" unique_id=1876210811]
 script = ExtResource("1_ia")
 ability_id = "insurmountable_aura"
+ability_name = "Insurmountable Aura"
+tier = 2
+slot_type = "active"
 description = "+20 HP
 
 When activated, gain AURA and dispel all debuffs.

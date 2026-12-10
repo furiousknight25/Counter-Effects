@@ -6,6 +6,7 @@
 [node name="ImposingGaze" type="Node" unique_id=1512921044]
 script = ExtResource("1_ig")
 ability_id = "imposing_gaze"
+ability_name = "Imposing Gaze"
 description = "+0.5m Speed
 
 when close to the opponent, CHARGE Imposing Gaze.

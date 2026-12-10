@@ -5,6 +5,9 @@
 [node name="BabyBallBoy" type="Node" unique_id=2097661267]
 script = ExtResource("1_bbb")
 ability_id = "baby_ball_boy"
+ability_name = "Baby Ball Boy"
+tier = 3
+slot_type = "active"
 description = "When activated, CHANNEL Baby Ball Boy.
 
 When CHANNELING is complete, Summon BABY BALL BOY in front of you."

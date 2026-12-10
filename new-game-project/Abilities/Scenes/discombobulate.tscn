@@ -6,6 +6,8 @@
 [node name="Discombobulate" type="Node" unique_id=1921106205]
 script = ExtResource("1_disc")
 ability_id = "discombobulate"
+ability_name = "Discombobulate"
+tier = 2
 description = "+1m Speed
 
 You can now CHARGE your swing. when you do, gain DISCOMBOBULATE.
