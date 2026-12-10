@@ -18,6 +18,11 @@
 [ext_resource type="Texture2D" uid="uid://u52xqhqchdhw" path="res://assets/abilityicon.PNG" id="16_ugk0l"]
 [ext_resource type="AudioStream" uid="uid://bc32x238qoxhd" path="res://assets/sfx/landonground.mp3" id="16_wqsd8"]
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wqsd8"]
+shader = ExtResource("10_wqsd8")
+shader_parameter/outline_color = Color(1, 1, 1, 1)
+shader_parameter/outline_width = 1.0000000475
+
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nckey"]
 radius = 22.5
 height = 90.0
@@ -551,6 +556,7 @@ shader_parameter/outline_color = Color(0, 0, 0, 1)
 shader_parameter/outline_width = 1.6910000803225
 
 [node name="Player" type="CharacterBody2D" unique_id=684891767 groups=["Hitable", "Player"]]
+material = SubResource("ShaderMaterial_wqsd8")
 collision_layer = 4
 script = ExtResource("1_g2brh")
 aim_visual_length = 40.0
@@ -561,6 +567,7 @@ shape = SubResource("CapsuleShape2D_nckey")
 
 [node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=1996684891]
 texture_filter = 3
+use_parent_material = true
 position = Vector2(0, 54)
 scale = Vector2(4.356089, 4.356089)
 sprite_frames = ExtResource("2_yi2kj")

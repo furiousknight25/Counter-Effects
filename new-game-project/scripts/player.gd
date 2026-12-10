@@ -109,6 +109,7 @@ func _ready() -> void:
 	_apply_player_appearance()
 	_init_ability_charge_bar()
 	_init_stun_indicator()
+	
 	var am := get_node_or_null("/root/AbilityManager")
 	if am != null and am.has_method("register_player"):
 		am.register_player(self)
@@ -188,13 +189,11 @@ func set_player_num(player_num: int) -> void:
 func _apply_player_appearance() -> void:
 	if sprite == null:
 		return
-	if player_number == 2:
-		var mat = ShaderMaterial.new()
-		mat.shader = P2_RECOLOR_SHADER
-		sprite.material = mat
-	else:
-		sprite.material = null
-	
+	var mat := material as ShaderMaterial
+	if mat != null:
+		mat = mat.duplicate() as ShaderMaterial
+		material = mat
+		mat.set_shader_parameter("outline_color", PvPManager.get_damage_ink_color(player_number))
 func set_freeze(yes: bool, _pos = Vector2.ZERO):
 	if yes:
 		freeze = true

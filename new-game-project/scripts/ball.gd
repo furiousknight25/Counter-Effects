@@ -6,6 +6,7 @@ class_name Ball
 @onready var spring_y: Spring = $SpringY
 @onready var visual_follow_line: VisualFollowLine = $VisualFollowLine
 @onready var collision_shape_2d: CollisionShape2D = $CollisionShape2D
+@onready var team: Polygon2D = $Polygon2D/Team
 
 var _cached_inking: Inking = null
 func get_inking() -> Inking:
@@ -188,6 +189,8 @@ func hit_ball(direction: Vector2, freeze_length: float = 0.0, hitter: Player = n
 	if boozled_active:
 		boozled_phase_charges += 1
 	trail_color = PvPManager.get_hit_ink_color(last_hitter_num)
+	team.color = trail_color
+	
 	trail_width_px = BASE_TRAIL_WIDTH_PX * AbilityCatalog.get_ball_ink_width_mult(last_hitter_ink_power, is_baby_ball)
 	trail_active = last_hitter_num != 0
 	_has_prev_trail_pos = false
