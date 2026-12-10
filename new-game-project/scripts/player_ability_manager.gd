@@ -8,7 +8,7 @@ signal ability_added(ability_node: AbilityNode)
 signal ability_removed(ability_id: String)
 
 const STATUS_CONTROLLER_SCENE := preload("res://Abilities/Scenes/StatusController.tscn")
-const DISCOMBOBULATE_CHARGE_SEC: float = 0.8
+const DISCOMBOBULATE_CHARGE_SEC: float = 0.4
 
 var owner_player: Player = null
 var status_controller: StatusController = null
