@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://6rrvh3ivf53x" path="res://UI/ability_column.gd" id="2_o3esi"]
 [ext_resource type="Texture2D" uid="uid://dw20rdankd3rl" path="res://assets/UI/portraits/saintportrait.PNG" id="5_o3esi"]
 [ext_resource type="FontFile" uid="uid://dyr2q6v4qss7f" path="res://assets/system/font/seguira-sans.otf" id="7_o3esi"]
+[ext_resource type="FontFile" uid="uid://dio6y0kmjikh2" path="res://assets/system/font/BigDots.ttf" id="8_6mmfk"]
 [ext_resource type="Texture2D" uid="uid://byru7gvvdq1o2" path="res://assets/UI/powerbars.PNG" id="8_n7jbm"]
 [ext_resource type="Texture2D" uid="uid://crbnh7dcokgqf" path="res://assets/UI/inputs/LB.PNG" id="8_xkg4u"]
 [ext_resource type="Texture2D" uid="uid://dahgk15wfajyg" path="res://assets/UI/inputs/LS.PNG" id="9_6mmfk"]
@@ -34,8 +35,9 @@ font_size = 54
 outline_color = Color(0, 0, 0, 0.65)
 
 [sub_resource type="LabelSettings" id="LabelSettings_g2jco"]
-font = ExtResource("7_o3esi")
-font_size = 24
+font = ExtResource("8_6mmfk")
+font_size = 25
+font_color = Color(1, 1, 1, 0.84313726)
 
 [node name="Player1" type="Panel" unique_id=559820189]
 self_modulate = Color(1, 1, 1, 0)

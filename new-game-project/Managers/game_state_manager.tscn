@@ -163,11 +163,13 @@ offset_right = 168.0
 [node name="Label" parent="UILayer/Player2" index="5" unique_id=1563644742]
 offset_left = 35.950363
 offset_right = 229.95036
+theme_override_font_sizes/font_size = 39
 text = "Item Ability -"
 
 [node name="Label2" parent="UILayer/Player2" index="6" unique_id=847045449]
 offset_left = 36.94902
 offset_right = 213.94902
+theme_override_font_sizes/font_size = 39
 text = "Movement -"
 
 [node name="Label3" parent="UILayer/Player2" index="7" unique_id=674194974]
@@ -175,6 +177,7 @@ offset_left = 63.911827
 offset_top = 807.0
 offset_right = 208.91183
 offset_bottom = 845.0
+theme_override_font_sizes/font_size = 39
 text = "Aim Bat -"
 
 [node name="Label4" parent="UILayer/Player2" index="8" unique_id=1850171979]
@@ -182,6 +185,7 @@ offset_left = 88.87738
 offset_top = 871.0
 offset_right = 193.87738
 offset_bottom = 909.0
+theme_override_font_sizes/font_size = 39
 text = "Jump -"
 
 [node name="Label5" parent="UILayer/Player2" index="9" unique_id=1748971789]
@@ -189,6 +193,7 @@ offset_left = 113.84294
 offset_top = 943.0
 offset_right = 212.84294
 offset_bottom = 981.0
+theme_override_font_sizes/font_size = 39
 text = "Hit -"
 
 [node name="Controller" parent="UILayer/Player2" index="10" unique_id=533455521]
