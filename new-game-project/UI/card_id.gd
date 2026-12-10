@@ -39,10 +39,10 @@ static func _format_seconds(sec: float) -> String:
 	return "%.1f" % sec
 
 
-static func _normalize_ability_data(ability_data: Variant) -> Dictionary:
+func _normalize_ability_data(ability_data: Variant) -> Dictionary:
 	if ability_data is AbilityNode:
 		var ab := ability_data as AbilityNode
-		var meta := AbilityCatalog.get_ability_metadata(ab.ability_id)
+		var meta := AbilityManager.get_ability_metadata(ab.ability_id)
 		if meta.is_empty():
 			meta = {
 				"id": ab.ability_id,
@@ -54,7 +54,6 @@ static func _normalize_ability_data(ability_data: Variant) -> Dictionary:
 				"ink_power_gain": ab.ink_power_gain,
 				"cooldown": ab.cooldown,
 				"cooldown_min": ab.cooldown_min,
-				"description": ab.description,
 			}
 		return meta
 	if ability_data is Dictionary:

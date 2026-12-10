@@ -10,7 +10,9 @@
 [ext_resource type="Script" uid="uid://8vop7w1dd83g" path="res://TillEndGameTimer/end_game_timer.gd" id="7_utl7c"]
 [ext_resource type="PackedScene" uid="uid://lnwbof5s0xcp" path="res://scenes/shop.tscn" id="10_utuad"]
 [ext_resource type="AudioStream" uid="uid://c1b243l263nwi" path="res://assets/theartmarket/voicelines/thebrokerentrapment.mp3" id="13_2j00j"]
+[ext_resource type="Texture2D" uid="uid://cfnbu55nk3f47" path="res://assets/timer.png" id="13_wvgvl"]
 [ext_resource type="AudioStream" uid="uid://gk4grv4hvevp" path="res://assets/theartmarket/voicelines/thebrokerexotic.mp3" id="14_1h6q5"]
+[ext_resource type="FontFile" uid="uid://dyr2q6v4qss7f" path="res://assets/system/font/seguira-sans.otf" id="14_c1nxs"]
 [ext_resource type="AudioStream" uid="uid://b7m6ex2s1gvfh" path="res://assets/theartmarket/voicelines/thebrokerhowbadly.mp3" id="15_6ydj2"]
 [ext_resource type="PackedScene" uid="uid://cjxumypfegc06" path="res://UI/SideBarUI.tscn" id="15_opoki"]
 [ext_resource type="PackedScene" uid="uid://bail3boibo5hv" path="res://UI/item_ui.tscn" id="16_6xp3o"]
@@ -29,6 +31,10 @@
 [ext_resource type="PackedScene" path="res://UI/tally_overlay.tscn" id="26_tally_ui"]
 [ext_resource type="Script" uid="uid://d4fvrkm4a7brl" path="res://321Go/321Go.gd" id="27_321go"]
 [ext_resource type="PackedScene" uid="uid://bqpcrmlwuixn8" path="res://UI/WinOverlay.tscn" id="28_win_overlay"]
+
+[sub_resource type="Theme" id="Theme_g2jco"]
+default_font = ExtResource("14_c1nxs")
+default_font_size = 33
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_g2jco"]
 streams_count = 10
@@ -56,7 +62,7 @@ metadata/_custom_type_script = "uid://bc44oqh2kl3sh"
 
 [node name="Polygon2D" type="Polygon2D" parent="." unique_id=1817817043]
 z_index = -999
-position = Vector2(-24, 554)
+position = Vector2(57, 550)
 color = Color(0, 0, 0, 1)
 polygon = PackedVector2Array(-2189, -2046, 8420, -1774, 5904, 8937, -3957, 8495)
 
@@ -226,6 +232,18 @@ polygon = PackedVector2Array(7, 17, 0, 28, 7, 40, 14, 28)
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="UILayer/321Go" unique_id=1830088101]
 max_polyphony = 6
+
+[node name="Timer" type="Sprite2D" parent="UILayer" unique_id=726605201]
+position = Vector2(968, 21)
+texture = ExtResource("13_wvgvl")
+
+[node name="Label" type="Label" parent="UILayer/Timer" unique_id=607637325]
+modulate = Color(0, 0, 0, 1)
+offset_left = -36.0
+offset_top = -22.0
+offset_right = 4.0
+offset_bottom = 13.0
+theme = SubResource("Theme_g2jco")
 
 [node name="SHOPSCENE" parent="." unique_id=383205150 instance=ExtResource("10_utuad")]
 offset_top = 3086.0

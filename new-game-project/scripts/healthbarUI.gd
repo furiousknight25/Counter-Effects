@@ -14,6 +14,7 @@ func _ready() -> void:
 			owner_player.connect("statuses_changed", _on_statuses_changed)
 		if owner_player.has_method("get_active_statuses"):
 			_on_statuses_changed(owner_player.get_active_statuses())
+
 			return
 	_on_statuses_changed([])
 
@@ -86,7 +87,7 @@ func _on_statuses_changed(statuses: Array) -> void:
 		var label := slot["label"] as Label
 		if i < ordered.size():
 			icon.texture = ordered[i]["texture"] as Texture2D
-			label.text = "x%d" % int(ordered[i]["stacks"])
+			label.text = "x%d" % int(ordered[i]["stacks"]) 
 			root.visible = true
 		else:
 			icon.texture = null

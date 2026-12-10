@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://cwcahiqh3tii4"]
+[gd_scene format=3 uid="uid://d3lgbr0yf5c4"]
 
 [ext_resource type="Script" uid="uid://cqckn44qsy3ag" path="res://Abilities/Scripts/discombobulate.gd" id="1_disc"]
 [ext_resource type="Texture2D" uid="uid://bwtpmwm3seecb" path="res://assets/abilities/discombobulate.PNG" id="2_icon"]

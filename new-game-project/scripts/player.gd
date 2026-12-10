@@ -11,14 +11,14 @@ signal ability_added(ability_node: AbilityNode)
 signal ability_removed(ability_id: String)
 
 @export_group("possible variables that could be affected by 'effects'")
-@export var jump_strength : int = 675
-@export var speed : int = 675
+@export var jump_strength : int =  420
+@export var speed : int = 450
 @export var gravity : float = 980.0 * WORLD_SCALE
 @export var slowdown_speed = 12.0
 @export var hit_time_frame : float = .2
-@export var cooldown_time : float = .3
+@export var cooldown_time : float = .6
 @export var invince_time = .5
-@export var base_bat_damage : float = 10.0
+@export var base_bat_damage : float = 5.0
 @export var aim_visual_length : float = 72.0
 @export var character_id : String = "saint"
 @export var hud_portrait : Texture2D = null
@@ -647,7 +647,7 @@ func _check_hit_targets(aim_dir: Vector2, charged_swing: bool = false) -> void:
 			PvPManager.register_hit(player_number)
 			body.hit_ball(dir, 0.1, self)
 			pam.notify_bat_hit_ball(body, dir)
-		elif body is Player and body != self and not _hit_opponent_this_swing and not body.ko_dead:
+		elif body is Player and body != self and not _hit_opponent_this_swing and not body.ko_dead and PvPManager.last_hitter != 0:
 			_hit_opponent_this_swing = true
 			var opp := body as Player
 			var hit_dir := aim_dir.normalized() if aim_dir.length_squared() >= 0.001 else (opp.global_position - global_position).normalized()
@@ -674,7 +674,8 @@ func movement(delta: float, lock_inputs: bool = false) -> void:
 	var slam_launched := player_ability_manager != null and player_ability_manager.is_wall_slam_armed()
 	if is_on_floor() and velocity.length() > 2.0 and direction == 0.0 and not slam_launched:
 		velocity.x = lerp(velocity.x, 0.0, slowdown_speed * delta)
-
+		if abs(velocity.x) < .01:
+			velocity.x = 0
 	if not lock_inputs:
 		if is_jump_just_pressed():
 			buff_jump = 0.2

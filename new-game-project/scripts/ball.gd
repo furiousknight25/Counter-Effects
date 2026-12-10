@@ -168,7 +168,8 @@ func hit_ball(direction: Vector2, freeze_length: float = 0.0, hitter: Player = n
 	if direction == Vector2.ZERO:
 		direction = Vector2.RIGHT
 	direction = direction.normalized()
-
+	
+	
 	# Flush any active previous-owner trail up to the bat contact point before changing colors.
 	_emit_trail_to(global_position, true)
 
@@ -178,7 +179,12 @@ func hit_ball(direction: Vector2, freeze_length: float = 0.0, hitter: Player = n
 	last_hitter_num = resolved_hitter.player_number if resolved_hitter != null else PvPManager.last_hitter
 	last_hitter_bat_power = resolved_hitter.bat_power if resolved_hitter != null else 0
 	last_hitter_ink_power = resolved_hitter.ink_power if resolved_hitter != null else 0
+	
+	for i in get_collision_exceptions():
+		remove_collision_exception_with(i)
 
+	add_collision_exception_with(resolved_hitter)
+	
 	if boozled_active:
 		boozled_phase_charges += 1
 	trail_color = PvPManager.get_hit_ink_color(last_hitter_num)

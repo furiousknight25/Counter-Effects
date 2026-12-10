@@ -51,7 +51,6 @@ func set_item(ability: Variant) -> void:
 	var icon_tex: Texture2D = null
 	if ability is AbilityNode:
 		var ab := ability as AbilityNode
-		offer_data = AbilityCatalog.get_ability_metadata(ab.ability_id)
 		ability_id = ab.ability_id
 		icon_tex = ab.icon
 		if icon_tex == null:
@@ -62,7 +61,8 @@ func set_item(ability: Variant) -> void:
 		offer_data = (ability as Dictionary).duplicate(true)
 		ability_id = String(offer_data.get("id", ""))
 		var icon_path := String(offer_data.get("icon_path", ""))
-		if icon_path != "" and ResourceLoader.exists(icon_path):
+		if icon_tex == null and icon_path != "" and ResourceLoader.exists(icon_path):
+			icon_tex = offer_data.get("icon", null) as Texture2D
 			icon_tex = load(icon_path) as Texture2D
 	else:
 		clear_item()

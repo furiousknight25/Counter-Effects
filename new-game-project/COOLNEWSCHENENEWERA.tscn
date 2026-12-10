@@ -1,0 +1,112 @@
+[gd_scene format=3 uid="uid://btuwmvdjsx4w2"]
+
+[ext_resource type="Shader" uid="uid://ceca4wktaecrb" path="res://COOLNEWSCHENENEWERA.gdshader" id="1_gg1sn"]
+[ext_resource type="Shader" uid="uid://xoks6r1wst6i" path="res://zoonshader.gdshader" id="2_hn8tb"]
+[ext_resource type="ArrayMesh" uid="uid://dc6ohvgp4gxrj" path="res://OpenGL/subway.obj" id="2_psvty"]
+
+[sub_resource type="Environment" id="Environment_hn8tb"]
+background_energy_multiplier = 0.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_g2jco"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gg1sn"]
+render_priority = 0
+shader = ExtResource("1_gg1sn")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_g2jco"]
+render_priority = 0
+shader = ExtResource("2_hn8tb")
+shader_parameter/albedo = Color(0.61096233, 0.7532942, 1.92523e-06, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_g2jco"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ntshp"]
+render_priority = 0
+shader = ExtResource("1_gg1sn")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ermp8"]
+render_priority = 0
+shader = ExtResource("1_gg1sn")
+
+[node name="Node3D" type="Node3D" unique_id=1460348344]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1494111344]
+environment = SubResource("Environment_hn8tb")
+
+[node name="sphere" type="MeshInstance3D" parent="." unique_id=1773515348]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.034235597, 0)
+mesh = SubResource("SphereMesh_g2jco")
+skeleton = NodePath("")
+surface_material_override/0 = SubResource("ShaderMaterial_gg1sn")
+
+[node name="sphere2" type="MeshInstance3D" parent="." unique_id=279113238]
+transform = Transform3D(1.0377747, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.034235597, -2.2193103)
+mesh = SubResource("SphereMesh_g2jco")
+skeleton = NodePath("")
+surface_material_override/0 = SubResource("ShaderMaterial_g2jco")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=912293718]
+transform = Transform3D(0.082808405, -0.39069802, 0.91678673, 0, 0.9199463, 0.39204448, -0.9965655, -0.032464575, 0.07617928, 2.8972912, 1.0949106, -0.20091905)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1394882171]
+transform = Transform3D(2.4530656, 0, 0, 0, 1.0845445, 0.029824913, 0, -0.010905225, 2.9661446, 0, -0.77179193, 0)
+mesh = SubResource("PlaneMesh_g2jco")
+skeleton = NodePath("")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="." unique_id=889678538]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.553663, 0, -6.673211)
+mesh = ExtResource("2_psvty")
+surface_material_override/0 = SubResource("ShaderMaterial_ntshp")
+surface_material_override/1 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/2 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/3 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/5 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/7 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/10 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/13 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/16 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/20 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/21 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/24 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/25 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/26 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/28 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/32 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/35 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/39 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/41 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/43 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/44 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/48 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/49 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/53 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/55 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/57 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/60 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/63 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/64 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/65 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/68 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/70 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/72 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/75 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/77 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/80 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/85 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/89 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/93 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/96 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/100 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/102 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/104 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/106 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/111 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/113 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/117 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/119 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/123 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/128 = SubResource("ShaderMaterial_ermp8")
+surface_material_override/134 = SubResource("ShaderMaterial_ermp8")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=2118528169]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83439374, -1.7545439)
