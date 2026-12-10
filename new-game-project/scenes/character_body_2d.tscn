@@ -4,7 +4,8 @@
 [ext_resource type="SpriteFrames" uid="uid://cef7m282uumfv" path="res://nanimations.tres" id="2_yi2kj"]
 [ext_resource type="Script" uid="uid://dhmrpw5gokk5h" path="res://scripts/player_animation_c.gd" id="3_dn4c7"]
 [ext_resource type="Script" uid="uid://csmp42hi41r7r" path="res://scripts/player_ability_manager.gd" id="9_cibgq"]
-[ext_resource type="Texture2D" uid="uid://dib51u375738y" path="res://assets/arrow.png" id="10_mfdas"]
+[ext_resource type="Texture2D" uid="uid://bai4j2wkufpd8" path="res://assets/UI/dirindicator.png" id="10_inrnk"]
+[ext_resource type="Shader" uid="uid://cbbnyp5inw3ky" path="res://shaders/ability_icon_outline.gdshader" id="10_wqsd8"]
 [ext_resource type="Texture2D" uid="uid://c1or6jqctbbxw" path="res://assets/healthbarback.png" id="11_42hdn"]
 [ext_resource type="Script" uid="uid://ytgykf1yg2ik" path="res://scenes/sound_controller.gd" id="12_7pl6r"]
 [ext_resource type="Texture2D" uid="uid://cse5c3t5ssc4q" path="res://assets/healthbar.png" id="12_el37e"]
@@ -544,6 +545,11 @@ _data = {
 [sub_resource type="Gradient" id="Gradient_yi2kj"]
 colors = PackedColorArray(0.45840502, 0.45840508, 0.45840502, 1, 1, 1, 1, 1)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_inrnk"]
+shader = ExtResource("10_wqsd8")
+shader_parameter/outline_color = Color(0, 0, 0, 1)
+shader_parameter/outline_width = 1.6910000803225
+
 [node name="Player" type="CharacterBody2D" unique_id=684891767 groups=["Hitable", "Player"]]
 collision_layer = 4
 script = ExtResource("1_g2brh")
@@ -648,7 +654,11 @@ color_initial_ramp = SubResource("Gradient_yi2kj")
 script = ExtResource("9_cibgq")
 
 [node name="Arrow" type="Sprite2D" parent="." unique_id=1721674867]
-texture = ExtResource("10_mfdas")
+z_index = 1
+material = SubResource("ShaderMaterial_inrnk")
+position = Vector2(2.0000002, -34.000004)
+scale = Vector2(1.7037035, 1.7037038)
+texture = ExtResource("10_inrnk")
 
 [node name="TextureProgressBar" type="TextureProgressBar" parent="." unique_id=609913842]
 offset_left = -45.0

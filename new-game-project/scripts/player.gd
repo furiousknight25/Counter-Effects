@@ -68,7 +68,7 @@ var _drop_vel_y : float = 0.0
 var _drop_elapsed : float = 0.0
 
 const P2_RECOLOR_SHADER = preload("res://shaders/p2_recolor.gdshader")
-const ARROW_CURSOR_TEX = preload("res://assets/arrow.png")
+const ARROW_CURSOR_TEX = preload("res://assets/UI/dirindicator.png")
 const GUN_CURSOR_TEX = preload("res://assets/gun.png")
 const STUN_ICON_TEX = preload("res://assets/abilities/statuseffects/stun.PNG")
 
