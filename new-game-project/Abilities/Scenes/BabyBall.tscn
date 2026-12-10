@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://c7a6cijicq3rd" path="res://scenes/Ball.tscn" id="1_base"]
 [ext_resource type="Script" uid="uid://dr2exsf6xoig" path="res://Abilities/Scripts/baby_ball.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://67v7prqfu1up" path="res://assets/abilities/vfx/babyballboy/bbb.png" id="3_6vr5j"]
 
 [node name="BabyBall" unique_id=264021839 instance=ExtResource("1_base")]
 modulate = Color(0.85, 0.96, 1, 1)
@@ -10,3 +11,9 @@ script = ExtResource("2_script")
 lifetime = 7.0
 ink_radius_multiplier = 0.75
 is_baby_ball = true
+
+[node name="Bbb" type="Sprite2D" parent="." index="0" unique_id=1543210924]
+z_index = 2
+position = Vector2(1.4285711, -1.4285711)
+scale = Vector2(1.3333333, 1.3333331)
+texture = ExtResource("3_6vr5j")

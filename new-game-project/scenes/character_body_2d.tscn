@@ -561,6 +561,8 @@ shader_parameter/add_margins = false
 material = SubResource("ShaderMaterial_wqsd8")
 collision_layer = 4
 script = ExtResource("1_g2brh")
+cooldown_time = 1.0
+base_bat_damage = 10.0
 aim_visual_length = 40.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=204386881]

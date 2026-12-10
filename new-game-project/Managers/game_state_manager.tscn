@@ -150,10 +150,10 @@ offset_bottom = 91.39113
 scale = Vector2(-1, 1)
 
 [node name="InkValueLabel" parent="UILayer/Player2/POWER" index="4" unique_id=1216522825]
-offset_left = 160.6764
-offset_top = 15.03572
-offset_right = 224.6764
-offset_bottom = 89.03572
+offset_left = 161.46167
+offset_top = 17.391129
+offset_right = 225.46167
+offset_bottom = 91.39113
 scale = Vector2(-1, 1)
 
 [node name="PointCircles" parent="UILayer/Player2" index="4" unique_id=98123401]
