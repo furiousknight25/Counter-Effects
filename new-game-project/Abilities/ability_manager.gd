@@ -94,7 +94,7 @@ func get_status_metadata(status_id: String) -> Dictionary:
 	return AbilityCatalog.get_status_metadata(status_id)
 
 func is_tier_allowed_for_round(tier: int, round_num: int) -> bool:
-	if round_num <= 1 and tier == 3:
+	if round_num <= 2 and tier == 3:
 		return false
 	if round_num >= 8 and tier == 1:
 		return false
