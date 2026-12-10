@@ -64,9 +64,29 @@ func reset_match() -> void:
 func get_all_abilities_metadata() -> Dictionary:
 	return AbilityCatalog.get_all_abilities_metadata()
 
+var _scene_override_cache: Dictionary = {}
 func get_ability_metadata(ability_id: String) -> Dictionary:
-	return AbilityCatalog.get_ability_metadata(ability_id)
-
+	var meta := AbilityCatalog.get_ability_metadata(ability_id)
+	var overrides := {}
+	
+	var scene_path := String(meta.get("scene_path", ""))
+	var packed := load(scene_path) as PackedScene
+	
+	if packed != null:
+		var ab := packed.instantiate() as AbilityNode
+		overrides["name"] = ab.ability_name
+		overrides["description"] = ab.description
+		overrides["icon"] = ab.icon
+		overrides["statuses_inflicted"] = Array(ab.statuses_inflicted)
+		ab.free()
+	_scene_override_cache[ability_id] = overrides
+	
+	var cached: Dictionary = _scene_override_cache[ability_id]
+	for k in cached.keys():
+		meta[k] = cached[k]
+	
+	return meta
+	
 func get_all_statuses_metadata() -> Dictionary:
 	return AbilityCatalog.get_all_statuses_metadata()
 
@@ -96,7 +116,7 @@ func roll_shop_offers(round_num: int = -1, shop_player_num: int = -1, count: int
 	for id_str in AbilityCatalog.ABILITY_ORDER:
 		if buyer != null and buyer.has_ability(id_str):
 			continue
-		var meta := AbilityCatalog.get_ability_metadata(id_str)
+		var meta :=get_ability_metadata(id_str)
 		if not is_tier_allowed_for_round(int(meta.get("tier", 1)), round_num):
 			continue
 		if buyer_has_active and String(meta.get("slot_type", "passive")) == "active":
@@ -109,7 +129,7 @@ func roll_shop_offers(round_num: int = -1, shop_player_num: int = -1, count: int
 	pool.shuffle()
 	_shop_offers.clear()
 	for i in range(mini(count, pool.size())):
-		_shop_offers.append(AbilityCatalog.get_ability_metadata(pool[i]))
+		_shop_offers.append(get_ability_metadata(pool[i]))
 
 	shop_offers_ready.emit(_shop_buyer_num, round_num, get_shop_offers())
 	shop_pick_state_changed.emit(_shop_buyer_num, _shop_picks_remaining)

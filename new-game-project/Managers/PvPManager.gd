@@ -47,6 +47,7 @@ const CHARACTER_SCENES : Dictionary = {
 	"saint": "res://Characters/Saint/saint.tscn",
 	"cass": "res://Characters/Cass/cass.tscn",
 }
+
 var player_characters : Dictionary = {1: "saint", 2: "cass"}
 
 func set_player_character(player_num: int, char_id: String) -> void:

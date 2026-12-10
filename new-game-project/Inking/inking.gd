@@ -483,9 +483,9 @@ func splat_player(pos: Vector2, hit_dir: Vector2, ink_color: Color = P2_INK_COLO
 		return
 	var epoch := round_epoch
 	var origin := _world_to_ink_pos(pos)
-	for i in 12:
+	for i in 4:
 		_run_ink_droplet(Vector2.UP.rotated(randf_range(-0.5, 0.5)) * randf_range(1, 40), origin, create_circle_image(int(randf_range(2, 5))), 0.8, ink_color, epoch)
-	for i in 6:
+	for i in 2:
 		_run_ink_droplet(-hit_dir.rotated(randf_range(-0.3, 0.3)) * randf_range(1, 30), origin, create_circle_image(int(randf_range(2, 4))), 0.4, ink_color, epoch)
 
 func splat_ball(pos: Vector2, hit_dir: Vector2, ink_color: Color = P1_INK_COLOR, radius_scale: float = 1.0):

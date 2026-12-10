@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://cplyxl0eyt5jw"]
+[gd_scene format=3 uid="uid://bugiruxyh51mr"]
 
 [ext_resource type="Script" uid="uid://d1m764bg5yq2q" path="res://Abilities/Scripts/evil_eye.gd" id="1_ee"]
 [ext_resource type="Texture2D" uid="uid://dhknn5yq1dlfy" path="res://assets/abilities/evileye.PNG" id="2_icon"]

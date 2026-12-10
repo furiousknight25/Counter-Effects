@@ -29,35 +29,36 @@ var _sfx_player: AudioStreamPlayer = null
 var last_played_sfx_path: String = ""
 
 func setup(p_owner: Player, p_ability_id: String = "") -> void:
-	owner_player = p_owner
-	if p_owner != null:
-		owner_player_num = p_owner.player_number
-	if p_ability_id != "":
-		ability_id = p_ability_id
-	var meta := AbilityCatalog.get_ability_metadata(ability_id)
-	if not meta.is_empty():
-		if ability_name.strip_edges() == "":
-			ability_name = String(meta.get("name", ability_id))
-		category = String(meta.get("category", category))
-		tier = int(meta.get("tier", tier))
-		slot_type = String(meta.get("slot_type", slot_type))
-		bat_power_gain = int(meta.get("bat_power_gain", bat_power_gain))
-		ink_power_gain = int(meta.get("ink_power_gain", ink_power_gain))
-		if description.strip_edges() == "":
-			description = String(meta.get("description", ""))
-		if statuses_inflicted.is_empty():
-			var raw_statuses: Array = meta.get("statuses_inflicted", [])
-			var packed := PackedStringArray()
-			for st in raw_statuses:
-				packed.append(String(st))
-			statuses_inflicted = packed
-		if icon == null:
-			var icon_path := String(meta.get("icon_path", ""))
-			if icon_path != "" and ResourceLoader.exists(icon_path):
-				icon = load(icon_path) as Texture2D
-		cooldown_duration = float(meta.get("cooldown", 0.0))
-	is_active_ability = (slot_type == "active")
-	on_equipped()
+		owner_player = p_owner
+		if p_owner != null:
+			owner_player_num = p_owner.player_number
+		if p_ability_id != "":
+			ability_id = p_ability_id
+		var meta := AbilityCatalog.get_ability_metadata(ability_id)
+		if not meta.is_empty():
+			if ability_name.strip_edges() == "":
+				ability_name = String(meta.get("name", ability_id))
+			category = String(meta.get("category", category))
+			tier = int(meta.get("tier", tier))
+			slot_type = String(meta.get("slot_type", slot_type))
+			bat_power_gain = int(meta.get("bat_power_gain", bat_power_gain))
+			ink_power_gain = int(meta.get("ink_power_gain", ink_power_gain))
+			if description.strip_edges() == "":
+				description = String(meta.get("description", ""))
+			if statuses_inflicted.is_empty():
+				var raw_statuses: Array = meta.get("statuses_inflicted", [])
+				var packed := PackedStringArray()
+				for st in raw_statuses:
+					packed.append(String(st))
+				statuses_inflicted = packed
+			if icon == null:
+				var icon_path := String(meta.get("icon_path", ""))
+				if icon_path != "" and ResourceLoader.exists(icon_path):
+					icon = load(icon_path) as Texture2D
+			cooldown_duration = float(meta.get("cooldown", 0.0))
+		is_active_ability = (slot_type == "active")
+		on_equipped()
+
 
 func on_equipped() -> void:
 	pass
