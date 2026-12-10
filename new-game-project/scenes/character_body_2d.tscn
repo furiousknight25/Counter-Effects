@@ -22,6 +22,7 @@
 shader = ExtResource("10_wqsd8")
 shader_parameter/outline_color = Color(1, 1, 1, 1)
 shader_parameter/outline_width = 1.0000000475
+shader_parameter/add_margins = false
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nckey"]
 radius = 22.5
@@ -554,6 +555,7 @@ colors = PackedColorArray(0.45840502, 0.45840508, 0.45840502, 1, 1, 1, 1, 1)
 shader = ExtResource("10_wqsd8")
 shader_parameter/outline_color = Color(0, 0, 0, 1)
 shader_parameter/outline_width = 1.6910000803225
+shader_parameter/add_margins = false
 
 [node name="Player" type="CharacterBody2D" unique_id=684891767 groups=["Hitable", "Player"]]
 material = SubResource("ShaderMaterial_wqsd8")

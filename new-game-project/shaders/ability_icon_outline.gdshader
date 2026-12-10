@@ -2,14 +2,19 @@ shader_type canvas_item;
 
 uniform vec4 outline_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float outline_width : hint_range(0.0, 16.0) = 4.0;
+uniform bool add_margins = false;
 
 varying vec2 v_uv;
 varying vec4 v_modulate;
 
 void vertex() {
-	vec2 pad_uv = outline_width * TEXTURE_PIXEL_SIZE;
-	VERTEX += (UV * 2.0 - 1.0) * outline_width;
-	v_uv = mix(-pad_uv, vec2(1.0) + pad_uv, UV);
+	if (add_margins) {
+		vec2 pad_uv = outline_width * TEXTURE_PIXEL_SIZE;
+		VERTEX += (UV * 2.0 - 1.0) * outline_width;
+		v_uv = mix(-pad_uv, vec2(1.0) + pad_uv, UV);
+	} else {
+		v_uv = UV;
+	}
 	v_modulate = COLOR;
 }
 

@@ -193,7 +193,7 @@ func _apply_player_appearance() -> void:
 	if mat != null:
 		mat = mat.duplicate() as ShaderMaterial
 		material = mat
-		mat.set_shader_parameter("outline_color", PvPManager.get_damage_ink_color(player_number))
+		mat.set_shader_parameter("outline_color", PvPManager.get_hit_ink_color(player_number))
 func set_freeze(yes: bool, _pos = Vector2.ZERO):
 	if yes:
 		freeze = true
@@ -292,7 +292,7 @@ func _physics_process(delta: float) -> void:
 func _get_ability_charge_display() -> Dictionary:
 	return {"ratio": 1.0, "tint": Color.WHITE}
 
-func _sync_ability_charge_ui() -> void:
+func _sync_ability_charge_ui() -> void: #ALSO HANDLES BAR
 	if ability_charge_bar == null:
 		ability_charge_bar = get_node_or_null("AbilityCharge") as TextureProgressBar
 	if ability_charge_bar == null:
@@ -617,6 +617,9 @@ func swing(charged_discombobulate: bool = false) -> void:
 	can_hit = true
 	velocity += -hit_dir * (120.0 * WORLD_SCALE)
 	_check_hit_targets(hit_dir, charged_discombobulate)
+	var tween = get_tree().create_tween()
+	arrow.self_modulate = Color.BLACK
+	tween.tween_property(arrow, "self_modulate", Color.WHITE, cooldown_time / swing_mult)
 	await get_tree().create_timer(cooldown_time / swing_mult).timeout
 	if not is_inside_tree() or local_epoch != _swing_epoch:
 		return

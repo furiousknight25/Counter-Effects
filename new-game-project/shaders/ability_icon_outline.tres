@@ -1,8 +1,9 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://631iriamwx0r"]
 
-[ext_resource type="Shader" path="res://shaders/ability_icon_outline.gdshader" id="1_outline_shader"]
+[ext_resource type="Shader" uid="uid://cbbnyp5inw3ky" path="res://shaders/ability_icon_outline.gdshader" id="1_outline_shader"]
 
 [resource]
 shader = ExtResource("1_outline_shader")
 shader_parameter/outline_color = Color(1, 1, 1, 1)
 shader_parameter/outline_width = 4.0
+shader_parameter/add_margins = true

@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://bsu4iuoimjuax"]
+[gd_scene format=3 uid="uid://hwaxvh7ubfrh"]
 
 [ext_resource type="Script" uid="uid://brhnq7m5wevtm" path="res://Abilities/Scripts/voyeur.gd" id="1_voy"]
 [ext_resource type="Texture2D" uid="uid://2qtu5js1fod1" path="res://assets/abilities/voyeur.PNG" id="2_icon"]
@@ -8,9 +8,8 @@ script = ExtResource("1_voy")
 ability_id = "voyeur"
 ability_name = "Voyeur"
 tier = 2
-description = "+1 INK POWER
-
-when far away from the opponent, gain a move speed buff.
+ink_power_gain = 1
+description = "when far away from the opponent, gain a move speed buff.
 
 when close to the opponent, lose this buff."
 icon = ExtResource("2_icon")
