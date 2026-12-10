@@ -7,6 +7,15 @@
 [ext_resource type="Texture2D" uid="uid://dw20rdankd3rl" path="res://assets/UI/portraits/saintportrait.PNG" id="5_o3esi"]
 [ext_resource type="FontFile" uid="uid://dyr2q6v4qss7f" path="res://assets/system/font/seguira-sans.otf" id="7_o3esi"]
 [ext_resource type="Texture2D" uid="uid://byru7gvvdq1o2" path="res://assets/UI/powerbars.PNG" id="8_n7jbm"]
+[ext_resource type="Texture2D" uid="uid://crbnh7dcokgqf" path="res://assets/UI/inputs/LB.PNG" id="8_xkg4u"]
+[ext_resource type="Texture2D" uid="uid://dahgk15wfajyg" path="res://assets/UI/inputs/LS.PNG" id="9_6mmfk"]
+[ext_resource type="Texture2D" uid="uid://b272buvv34f6u" path="res://assets/UI/inputs/RS.PNG" id="10_yr8j6"]
+[ext_resource type="Texture2D" uid="uid://cdnwwkrk328gm" path="res://assets/UI/inputs/LT.PNG" id="11_t8jsq"]
+[ext_resource type="Texture2D" uid="uid://dnj0yav3p6u1y" path="res://assets/UI/inputs/RT.PNG" id="12_ax42w"]
+[ext_resource type="Texture2D" uid="uid://deea2d1wmvasa" path="res://assets/UI/inputs/MMB.PNG" id="13_hi3yy"]
+[ext_resource type="Texture2D" uid="uid://c7sn8xex6xu0o" path="res://assets/UI/inputselect/keyboard.PNG" id="14_wv4ef"]
+[ext_resource type="Texture2D" uid="uid://dnkbjbyxysph5" path="res://assets/UI/inputs/MOUSE.PNG" id="15_1tpwt"]
+[ext_resource type="Texture2D" uid="uid://2ghts2va8tft" path="res://assets/UI/inputs/LMB.PNG" id="16_lp0fu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_baseplate"]
 bg_color = Color(0.08, 0.08, 0.095, 1)
@@ -24,10 +33,15 @@ font = ExtResource("7_o3esi")
 font_size = 54
 outline_color = Color(0, 0, 0, 0.65)
 
+[sub_resource type="LabelSettings" id="LabelSettings_g2jco"]
+font = ExtResource("7_o3esi")
+font_size = 24
+
 [node name="Player1" type="Panel" unique_id=559820189]
 self_modulate = Color(1, 1, 1, 0)
 offset_right = 420.0
 offset_bottom = 1080.0
+scale = Vector2(1.0013796, 1)
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_baseplate")
 script = ExtResource("1_ohexk")
@@ -145,3 +159,111 @@ offset_bottom = 602.0
 mouse_filter = 2
 theme_override_constants/separation = 4
 alignment = 1
+
+[node name="Label" type="Label" parent="." unique_id=1563644742]
+layout_mode = 0
+offset_left = 273.33075
+offset_top = 668.12714
+offset_right = 467.33075
+offset_bottom = 706.12714
+text = "- Item Ability"
+label_settings = SubResource("LabelSettings_g2jco")
+
+[node name="Label2" type="Label" parent="." unique_id=847045449]
+layout_mode = 0
+offset_left = 274.3294
+offset_top = 737.12714
+offset_right = 451.3294
+offset_bottom = 775.12714
+text = "- Movement"
+label_settings = SubResource("LabelSettings_g2jco")
+
+[node name="Label3" type="Label" parent="." unique_id=674194974]
+layout_mode = 0
+offset_left = 274.62112
+offset_top = 806.12714
+offset_right = 419.62112
+offset_bottom = 844.12714
+text = "- Aim Bat"
+label_settings = SubResource("LabelSettings_g2jco")
+
+[node name="Label4" type="Label" parent="." unique_id=1850171979]
+layout_mode = 0
+offset_left = 274.62112
+offset_top = 874.12714
+offset_right = 379.62112
+offset_bottom = 912.12714
+text = "- Jump"
+label_settings = SubResource("LabelSettings_g2jco")
+
+[node name="Label5" type="Label" parent="." unique_id=1748971789]
+layout_mode = 0
+offset_left = 274.62112
+offset_top = 946.0
+offset_right = 373.62112
+offset_bottom = 984.0
+text = "- Hit"
+label_settings = SubResource("LabelSettings_g2jco")
+
+[node name="Controller" type="Control" parent="." unique_id=533455521]
+visible = false
+anchors_preset = 0
+offset_top = 47.0
+offset_right = 40.0
+offset_bottom = 87.0
+
+[node name="Lb" type="Sprite2D" parent="Controller" unique_id=470911942]
+position = Vector2(230.39, 634.12714)
+scale = Vector2(0.5425426, 0.5425426)
+texture = ExtResource("8_xkg4u")
+
+[node name="Lb2" type="Sprite2D" parent="Controller" unique_id=2095411150]
+position = Vector2(231.38864, 703.12714)
+scale = Vector2(0.5425426, 0.5425426)
+texture = ExtResource("9_6mmfk")
+
+[node name="Lb3" type="Sprite2D" parent="Controller" unique_id=1926190221]
+position = Vector2(231.68039, 772.12714)
+scale = Vector2(0.5425426, 0.5425426)
+texture = ExtResource("10_yr8j6")
+
+[node name="Lb4" type="Sprite2D" parent="Controller" unique_id=1493196963]
+position = Vector2(231.68037, 840.12714)
+scale = Vector2(0.5425426, 0.5425426)
+texture = ExtResource("11_t8jsq")
+
+[node name="Lb5" type="Sprite2D" parent="Controller" unique_id=740238148]
+position = Vector2(231.68039, 912)
+scale = Vector2(0.5425426, 0.5425426)
+texture = ExtResource("12_ax42w")
+
+[node name="Keyboard" type="Control" parent="." unique_id=1759303119]
+anchors_preset = 0
+offset_top = 47.0
+offset_right = 40.0
+offset_bottom = 87.0
+
+[node name="Lb" type="Sprite2D" parent="Keyboard" unique_id=1599645106]
+position = Vector2(230.39, 634.12714)
+scale = Vector2(0.5425426, 0.5425426)
+texture = ExtResource("13_hi3yy")
+
+[node name="Lb2" type="Sprite2D" parent="Keyboard" unique_id=1941509496]
+position = Vector2(231.38864, 703.12714)
+scale = Vector2(0.20959477, 0.20959477)
+texture = ExtResource("14_wv4ef")
+
+[node name="Lb6" type="Sprite2D" parent="Keyboard" unique_id=894785347]
+position = Vector2(232.67899, 838.00006)
+scale = Vector2(0.20959477, 0.20959477)
+texture = ExtResource("14_wv4ef")
+
+[node name="Lb3" type="Sprite2D" parent="Keyboard" unique_id=681094557]
+position = Vector2(231.68039, 772.12714)
+scale = Vector2(0.5425426, 0.5425426)
+texture = ExtResource("15_1tpwt")
+
+[node name="Lb5" type="Sprite2D" parent="Keyboard" unique_id=1034607413]
+position = Vector2(231.68039, 912)
+scale = Vector2(0.5425426, 0.5425426)
+texture = ExtResource("16_lp0fu")

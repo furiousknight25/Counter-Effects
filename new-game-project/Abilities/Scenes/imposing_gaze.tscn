@@ -1,7 +1,10 @@
-[gd_scene format=3 uid="uid://cmotrmmqvds5l"]
+[gd_scene format=3 uid="uid://6dkhqung6vlp"]
 
 [ext_resource type="Script" uid="uid://b7muv0xym52s1" path="res://Abilities/Scripts/imposing_gaze.gd" id="1_ig"]
 [ext_resource type="Texture2D" uid="uid://djwhxtr4wd762" path="res://assets/abilities/imposinggaze.PNG" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://okqfnkdj3ff1" path="res://assets/abilities/vfx/imposinggaze/imposinggaze_opening1.png" id="3_n7dtw"]
+[ext_resource type="Texture2D" uid="uid://cyavupvt74xa8" path="res://assets/abilities/vfx/imposinggaze/imposinggaze_opening2.png" id="4_sivjk"]
+[ext_resource type="Texture2D" uid="uid://brtejqomp1kbs" path="res://assets/abilities/vfx/imposinggaze/imposinggaze_opening3.png" id="5_0u6wr"]
 
 [node name="ImposingGaze" type="Node" unique_id=1512921044]
 script = ExtResource("1_ig")
@@ -13,3 +16,18 @@ when close to the opponent, CHARGE Imposing Gaze.
 
 when Imposing Gaze is fully charged, deal INK DAMAGE to the opponent."
 icon = ExtResource("2_icon")
+
+[node name="ImposinggazeOpening3" type="Sprite2D" parent="." unique_id=820745642]
+visible = false
+position = Vector2(0.5, 0.5)
+texture = ExtResource("5_0u6wr")
+
+[node name="ImposinggazeOpening2" type="Sprite2D" parent="." unique_id=934448043]
+visible = false
+position = Vector2(0.5, 0.5)
+texture = ExtResource("4_sivjk")
+
+[node name="ImposinggazeOpening1" type="Sprite2D" parent="." unique_id=6579253]
+visible = false
+position = Vector2(0.5, 0.5)
+texture = ExtResource("3_n7dtw")

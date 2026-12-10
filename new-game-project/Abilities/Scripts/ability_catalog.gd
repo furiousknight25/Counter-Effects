@@ -16,7 +16,7 @@ const MAX_BALL_SPEED_RAMP: float = 1.6
 const BASE_BALL_DAMAGE: float = 20.0
 const MAX_BALL_DAMAGE: float = 33.0
 const MIN_BALL_INK_WIDTH_MULT: float = 1.0
-const MAX_BALL_INK_WIDTH_MULT: float = 2.0
+const MAX_BALL_INK_WIDTH_MULT: float = 2.0 * 1.7
 
 const MIN_BABY_BALL_SPEED_RAMP: float = 1.0
 const MAX_BABY_BALL_SPEED_RAMP: float = 1.3
