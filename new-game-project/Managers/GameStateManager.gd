@@ -440,6 +440,10 @@ func switch_scene(location : String):
 		for p in players:
 			if is_instance_valid(p):
 				var offset_x : float = (p.player_number - 1) * PLAYER_SPAWN_OFFSET_X
+				if p.player_number == 1:
+					offset_x = 72.0
+				else:
+					offset_x = 900.0
 				var p_dest := target_pos + Vector2(offset_x, 0) if entering_shop else _player_spawn_from_dict(round_spawns, p.player_number)
 				p.pos_tween(p_dest, not entering_shop)
 

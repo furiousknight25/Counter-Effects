@@ -39,8 +39,14 @@ func _physics_process(delta: float) -> void:
 
 	var dist := owner_player.global_position.distance_to(opp.global_position)
 	var changed := false
-	#if end_game_timer != null:
-		#if end_game_timer.time_left <
+	if end_game_timer != null:
+		if end_game_timer.time_left < end_game_timer.wait_time / 2:
+			ink_power_gain = tier + 1
+		if end_game_timer.time_left < end_game_timer.wait_time / 3:
+			ink_power_gain = tier + 2
+		else:
+			ink_power_gain = tier
+
 	if dist >= AbilityCatalog.FAR_RANGE_PX:
 		
 		_decay_timer = 0.0

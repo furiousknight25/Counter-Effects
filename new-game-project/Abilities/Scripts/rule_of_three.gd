@@ -10,11 +10,13 @@ const STREAK_SFX: Array[AudioStream] = [
 	preload("res://assets/abilities/sfx/streak3.ogg"),
 ]
 
+var disabled = false
+
 func get_bonus_swing_speed_mult() -> float:
 	return SWING_SPEED_BONUS
 
 func on_bat_hit_opponent(opponent: Player, _hit_info: Dictionary) -> void:
-	if opponent == null or opponent.ko_dead or opponent.status_controller == null:
+	if opponent == null or opponent.ko_dead or opponent.status_controller == null or disabled:
 		return
 	var stacks: int = opponent.status_controller.add_status("STREAK", STREAK_DECAY_SEC, 1, owner_player)
 	var sfx_idx := clampi(stacks - 1, 0, STREAK_SFX.size() - 1)
@@ -28,5 +30,8 @@ func on_bat_hit_opponent(opponent: Player, _hit_info: Dictionary) -> void:
 			"target": opponent.player_number,
 			"duration": STUN_DURATION_SEC,
 		})
+		disabled = true
+		await get_tree().create_timer(4.0).timeout
+		disabled = false
 	else:
 		set_runtime_state(float(stacks) / 3.0, stacks)

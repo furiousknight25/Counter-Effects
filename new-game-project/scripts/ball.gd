@@ -209,7 +209,13 @@ func hit_ball(direction: Vector2, freeze_length: float = 0.0, hitter: Player = n
 		Camera.add_trauma(strength * 0.0001, direction)
 	var ramp := AbilityCatalog.get_ball_speed_ramp(last_hitter_bat_power, is_baby_ball)
 	speed = maxf(_get_min_post_hit_speed(), speed + strength * ramp)
-	velocity = direction * speed
+	var tween = get_tree().create_tween()
+	var final = direction * speed
+	
+	velocity *= 0
+	hitter.velocity *= .1
+	tween.tween_property(self, "velocity", final, .3)
+	tween.parallel().tween_property(hitter, "velocity", final, .3)
 
 	if has_node("Sounds/Ink1"):
 		$Sounds/Ink1.play()

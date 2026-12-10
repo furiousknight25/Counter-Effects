@@ -8,7 +8,7 @@ script = ExtResource("1_voy")
 ability_id = "voyeur"
 ability_name = "Voyeur"
 tier = 2
-ink_power_gain = 1
+ink_power_gain = 2
 description = "when far away from the opponent, gain a move speed buff.
 
 when close to the opponent, lose this buff."
