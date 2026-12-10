@@ -1,10 +1,16 @@
 [gd_scene format=3 uid="uid://cddojnot5qd4d"]
 
-[ext_resource type="Material" path="res://shaders/ability_icon_outline.tres" id="1_outline_mat"]
+[ext_resource type="Material" uid="uid://631iriamwx0r" path="res://shaders/ability_icon_outline.tres" id="1_outline_mat"]
+[ext_resource type="Script" uid="uid://6pcg28bsxqkv" path="res://UI/ability_slot.gd" id="1_s8ea0"]
+[ext_resource type="Texture2D" uid="uid://2qtu5js1fod1" path="res://assets/abilities/voyeur.PNG" id="3_gog3a"]
+[ext_resource type="Texture2D" uid="uid://cibq71eovqh4p" path="res://assets/UI/inputs/keybaseplate.PNG" id="4_s0t84"]
+[ext_resource type="Texture2D" uid="uid://deea2d1wmvasa" path="res://assets/UI/inputs/MMB.PNG" id="5_gog3a"]
+[ext_resource type="Texture2D" uid="uid://crbnh7dcokgqf" path="res://assets/UI/inputs/LB.PNG" id="5_s0t84"]
 
 [node name="AbilitySlot" type="Panel" unique_id=1446144525]
 self_modulate = Color(1, 1, 1, 0)
 size_flags_vertical = 3
+script = ExtResource("1_s8ea0")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=2084519026]
 material = ExtResource("1_outline_mat")
@@ -14,3 +20,22 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+texture = ExtResource("3_gog3a")
+
+[node name="Keybaseplate" type="Sprite2D" parent="." unique_id=1644794293]
+position = Vector2(144, 77)
+scale = Vector2(0.6059156, 0.6059156)
+texture = ExtResource("4_s0t84")
+
+[node name="controller" type="Sprite2D" parent="Keybaseplate" unique_id=1904410039]
+visible = false
+texture = ExtResource("5_s0t84")
+
+[node name="mouse" type="Sprite2D" parent="Keybaseplate" unique_id=910389986]
+visible = false
+texture = ExtResource("5_gog3a")
+
+[node name="Timer" type="Timer" parent="." unique_id=305044167]
+autostart = true
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

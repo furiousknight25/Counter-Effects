@@ -25,6 +25,8 @@ var _default_portrait: Texture2D = null
 @onready var player_icon: TextureRect = get_node_or_null("PlayerIcon") as TextureRect
 @onready var point_circles: HBoxContainer = get_node_or_null("PointCircles") as HBoxContainer
 
+@onready var controller: Control = $Controller
+@onready var keyboard: Control = $Keyboard
 
 func _ready() -> void:
 	_ensure_powerbar_nodes()
@@ -44,7 +46,7 @@ func _ready() -> void:
 			ability_column.ability_hovered.connect(_on_ability_hovered)
 		if ability_column.has_signal("ability_unhovered") and not ability_column.ability_unhovered.is_connected(_on_ability_unhovered):
 			ability_column.ability_unhovered.connect(_on_ability_unhovered)
-
+	
 	var am := get_node_or_null("/root/AbilityManager")
 	if am != null:
 		if not am.player_registered.is_connected(_on_player_registered):
@@ -110,6 +112,8 @@ func bind_player(new_player: Player) -> void:
 		_sync_portrait()
 		_sync_bars(player.bat_power, player.ink_power)
 		_sync_abilities(player.owned_abilities)
+
+		
 		return
 
 	if player != null and is_instance_valid(player):
@@ -132,6 +136,9 @@ func bind_player(new_player: Player) -> void:
 		_sync_portrait()
 		_sync_bars(player.bat_power, player.ink_power)
 		_sync_abilities(player.owned_abilities)
+		var using_controller = CoopInput.get_player(player_num).is_controller()
+		controller.visible = using_controller
+		keyboard.visible = !using_controller
 	else:
 		_sync_portrait()
 		_sync_bars(0, 0)
@@ -251,7 +258,6 @@ func _sync_abilities(abilities: Array) -> void:
 	if ability_column != null and ability_column.has_method("update_abilities"):
 		ability_column.update_abilities(abilities)
 
-
 func _init_point_circles() -> void:
 	if point_circles == null:
 		point_circles = get_node_or_null("PointCircles") as HBoxContainer
@@ -270,10 +276,8 @@ func _init_point_circles() -> void:
 		icon.self_modulate = UNLIT_POINT_COLOR
 		point_circles.add_child(icon)
 
-
 func _on_score_updated(p1_score: int, p2_score: int, _round_number: int, _shop_turn: int) -> void:
 	_sync_point_circles(p1_score if player_num == 1 else p2_score)
-
 
 func _sync_point_circles(score_val: int) -> void:
 	if point_circles == null:

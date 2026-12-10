@@ -211,11 +211,12 @@ func hit_ball(direction: Vector2, freeze_length: float = 0.0, hitter: Player = n
 	speed = maxf(_get_min_post_hit_speed(), speed + strength * ramp)
 	var tween = get_tree().create_tween()
 	var final = direction * speed
+	var finalp = hitter.velocity
 	
 	velocity *= 0
 	hitter.velocity *= .1
 	tween.tween_property(self, "velocity", final, .3)
-	tween.parallel().tween_property(hitter, "velocity", final, .3)
+	tween.parallel().tween_property(hitter, "velocity", finalp, .3)
 
 	if has_node("Sounds/Ink1"):
 		$Sounds/Ink1.play()

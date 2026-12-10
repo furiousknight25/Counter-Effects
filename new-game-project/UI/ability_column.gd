@@ -97,6 +97,7 @@ func update_abilities(abilities: Array) -> void:
 					icon_tex = load(icon_path) as Texture2D
 		_slot_abilities[i] = slot_data
 		set_ability(i, icon_tex)
+		get_child(i).set("current_ability", slot_data if slot_data is AbilityNode else null)
 
 	if _hovered_slot != null and is_instance_valid(_hovered_slot):
 		var idx := _hovered_slot.get_index()
