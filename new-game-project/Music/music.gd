@@ -2,9 +2,6 @@ extends Node
 
 const MUSIC_BUS_NAME := "Music"
 const AMBIENCE_BUS_NAME := "Ambience"
-const PLAYLIST_DIR := "res://assets/Music/playlist"
-const MUSIC_ROOT_DIR := "res://assets/Music"
-const FALLBACK_TRACK_PATH := "res://assets/Music/INurMIND.chop.wav"
 const AMBIENCE_CANDIDATE_PATHS := [
 	"res://assets/theartmarket/marketambience.ogg",
 	"res://assets/Music/marketambience.ogg",
@@ -16,9 +13,6 @@ const OPEN_LPF_HZ: float = 20000.0
 const SHOP_LPF_HZ: float = 600.0
 const SHOP_MUSIC_DB: float = -12.0
 const SHOP_AMBIENCE_DB: float = 10.0
-const LEGACY_IGNORE_PREFIXES := ["inurmind.", "inurshop.", "glob."]
-
-@export var playlist: Array[AudioStream] = []
 
 @onready var battle_player: AudioStreamPlayer = get_node_or_null("BattleMusicPlayer") as AudioStreamPlayer
 @onready var ambience_player: AudioStreamPlayer = get_node_or_null("MarketAmbiencePlayer") as AudioStreamPlayer
@@ -30,14 +24,11 @@ var _lpf_cutoff_hz: float = OPEN_LPF_HZ
 var _shop_tween: Tween = null
 var _battle_should_play: bool = false
 var _in_shop: bool = false
-var _current_track_index: int = 0
-var _resolved_playlist: Array[AudioStream] = []
 
 
 func _ready() -> void:
 	_ensure_audio_buses()
 	_ensure_players()
-	_rebuild_playlist()
 	_load_ambience_stream()
 	_apply_lpf_cutoff(OPEN_LPF_HZ)
 
@@ -89,62 +80,8 @@ func _ensure_players() -> void:
 		ambience_player.finished.connect(_on_ambience_player_finished)
 
 
-func _rebuild_playlist() -> void:
-	_resolved_playlist.clear()
-	for s in playlist:
-		if s != null:
-			_resolved_playlist.append(s)
-
-	if _resolved_playlist.is_empty():
-		_scan_dir_into_playlist(PLAYLIST_DIR, false)
-	if _resolved_playlist.is_empty():
-		_scan_dir_into_playlist(MUSIC_ROOT_DIR, true)
-	if _resolved_playlist.is_empty() and ResourceLoader.exists(FALLBACK_TRACK_PATH):
-		var fallback := load(FALLBACK_TRACK_PATH) as AudioStream
-		if fallback != null:
-			_resolved_playlist.append(fallback)
-
-
-func _scan_dir_into_playlist(dir_path: String, filter_legacy_root: bool) -> void:
-	if not DirAccess.dir_exists_absolute(dir_path):
-		return
-	var da := DirAccess.open(dir_path)
-	if da == null:
-		return
-	var files: Array[String] = []
-	da.list_dir_begin()
-	while true:
-		var fname := da.get_next()
-		if fname == "":
-			break
-		if da.current_is_dir() or fname.begins_with("."):
-			continue
-		var lower := fname.to_lower()
-		if not (lower.ends_with(".ogg") or lower.ends_with(".mp3") or lower.ends_with(".wav")):
-			continue
-		if filter_legacy_root:
-			if lower == "cselect.mp3" or lower == "marketambience.ogg":
-				continue
-			var skip := false
-			for pref in LEGACY_IGNORE_PREFIXES:
-				if lower.begins_with(pref):
-					skip = true
-					break
-			if skip:
-				continue
-		files.append(fname)
-	da.list_dir_end()
-	files.sort()
-	for fname in files:
-		var full := "%s/%s" % [dir_path, fname]
-		if ResourceLoader.exists(full):
-			var stream := load(full) as AudioStream
-			if stream != null:
-				_resolved_playlist.append(stream)
-
-
 func _load_ambience_stream() -> void:
-	if ambience_player == null:
+	if ambience_player == null or ambience_player.stream != null:
 		return
 	for p in AMBIENCE_CANDIDATE_PATHS:
 		if ResourceLoader.exists(p):
@@ -174,38 +111,16 @@ func get_lpf_cutoff_hz() -> float:
 	return _lpf_effect.cutoff_hz if _lpf_effect != null else _lpf_cutoff_hz
 
 
-## Starts the single looped battle track on first ball hit (does not restart between rounds).
+## Starts the BattleMusicPlayer stream configured in Music.tscn (AudioStreamPlaylist) on first ball hit.
 func start_battle_music() -> void:
 	_ensure_audio_buses()
 	_ensure_players()
-	if _resolved_playlist.is_empty():
-		_rebuild_playlist()
 	_battle_should_play = true
-	if _resolved_playlist.is_empty():
+	if battle_player == null or battle_player.stream == null:
 		return
-	var idx := clampi(_current_track_index, 0, _resolved_playlist.size() - 1)
-	var track := _resolved_playlist[idx]
-	if battle_player.stream != track:
-		battle_player.stream = track
 	if not battle_player.playing:
 		battle_player.volume_db = SHOP_MUSIC_DB if _in_shop else 0.0
 		battle_player.play()
-
-
-func select_track(index: int, restart_if_playing: bool = true) -> void:
-	if _resolved_playlist.is_empty():
-		_rebuild_playlist()
-	if _resolved_playlist.is_empty():
-		return
-	_current_track_index = posmod(index, _resolved_playlist.size())
-	if battle_player != null:
-		battle_player.stream = _resolved_playlist[_current_track_index]
-		if _battle_should_play and restart_if_playing:
-			battle_player.play()
-
-
-func next_track() -> void:
-	select_track(_current_track_index + 1, true)
 
 
 ## Sweeps low-pass filter down, ducks battle track, and fades in marketambience.ogg in Shop.

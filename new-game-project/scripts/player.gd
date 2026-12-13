@@ -15,7 +15,7 @@ signal ability_removed(ability_id: String)
 @export var speed : int = 450
 @export var gravity : float = 980.0 * WORLD_SCALE
 @export var slowdown_speed = 12.0
-@export var hit_time_frame : float = .2
+@export var hit_time_frame : float = 0.1
 @export var cooldown_time : float = .6
 @export var invince_time = .5
 @export var base_bat_damage : float = 5.0
@@ -627,22 +627,36 @@ func swing(charged_discombobulate: bool = false) -> void:
 	can_hit = true
 	velocity += -hit_dir * (120.0 * WORLD_SCALE)
 	_check_hit_targets(hit_dir, charged_discombobulate)
+	var total_cooldown := cooldown_time / swing_mult
+	var active_window := minf(maxf(0.0, hit_time_frame), total_cooldown)
+	var remaining_cd := maxf(0.0, total_cooldown - active_window)
 	var tween = get_tree().create_tween()
 	arrow.self_modulate = Color.BLACK
-	tween.tween_property(arrow, "self_modulate", Color.WHITE, cooldown_time / swing_mult)
-	await get_tree().create_timer(cooldown_time / swing_mult).timeout
-	if not is_inside_tree() or local_epoch != _swing_epoch:
-		return
+	tween.tween_property(arrow, "self_modulate", Color.WHITE, total_cooldown)
+	if active_window > 0.0:
+		await get_tree().create_timer(active_window).timeout
+		if not is_inside_tree() or local_epoch != _swing_epoch:
+			return
+	_end_hit_window(local_epoch)
+	if remaining_cd > 0.0:
+		await get_tree().create_timer(remaining_cd).timeout
+		if not is_inside_tree() or local_epoch != _swing_epoch:
+			return
 	_finish_swing(local_epoch)
+
+func _end_hit_window(expected_epoch: int) -> void:
+	if expected_epoch != _swing_epoch:
+		return
+	can_hit = false
+	_hit_balls_this_swing.clear()
+	_hit_opponent_this_swing = false
+	_get_ability_manager().consume_current_swing_charged()
 
 func _finish_swing(expected_epoch: int) -> void:
 	if expected_epoch != _swing_epoch:
 		return
 	cooldown_on = false
-	can_hit = false
-	_hit_balls_this_swing.clear()
-	_hit_opponent_this_swing = false
-	_get_ability_manager().consume_current_swing_charged()
+	_end_hit_window(expected_epoch)
 
 func _check_hit_targets(aim_dir: Vector2, charged_swing: bool = false) -> void:
 	if not can_hit or weapon == null:

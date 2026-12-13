@@ -1,10 +1,25 @@
 [gd_scene format=3 uid="uid://dey6d573npxbl"]
 
 [ext_resource type="Script" uid="uid://b0xt1uu67kil8" path="res://Music/music.gd" id="1_yljg6"]
+[ext_resource type="AudioStream" uid="uid://dtnhk2rdnw03k" path="res://assets/Music/playlist/back 2 da slap.mp3" id="2_4uau5"]
+[ext_resource type="AudioStream" uid="uid://3dl7i7fmxq3l" path="res://assets/Music/playlist/bass in the place.mp3" id="3_ytcby"]
+[ext_resource type="AudioStream" uid="uid://crm15f6siauma" path="res://assets/Music/playlist/boom diggy diggy snip.mp3" id="4_b75lf"]
+[ext_resource type="AudioStream" uid="uid://dqdn33wij51q5" path="res://assets/Music/playlist/frenchhouse.wav" id="5_f4ytw"]
+[ext_resource type="AudioStream" uid="uid://c0no5h5iipys3" path="res://assets/Music/playlist/reeeewinndddd.mp3" id="6_k5d4v"]
+
+[sub_resource type="AudioStreamPlaylist" id="AudioStreamPlaylist_vievq"]
+shuffle = true
+stream_count = 5
+stream_0 = ExtResource("3_ytcby")
+stream_1 = ExtResource("2_4uau5")
+stream_2 = ExtResource("4_b75lf")
+stream_3 = ExtResource("5_f4ytw")
+stream_4 = ExtResource("6_k5d4v")
 
 [node name="Music" type="Node" unique_id=795604023]
 script = ExtResource("1_yljg6")
 
 [node name="BattleMusicPlayer" type="AudioStreamPlayer" parent="." unique_id=1567116668]
+stream = SubResource("AudioStreamPlaylist_vievq")
 
 [node name="MarketAmbiencePlayer" type="AudioStreamPlayer" parent="." unique_id=261280031]
