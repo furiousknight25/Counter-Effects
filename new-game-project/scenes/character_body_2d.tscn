@@ -39,9 +39,6 @@ point_count = 2
 [sub_resource type="Gradient" id="Gradient_mfdas"]
 colors = PackedColorArray(1, 1, 1, 0.5372549, 1, 1, 1, 0)
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_weapon_circle"]
-radius = 135.0
-
 [sub_resource type="Animation" id="Animation_xvfxd"]
 length = 0.001
 tracks/0/type = "value"
@@ -579,6 +576,7 @@ animation = &"idle"
 offset = Vector2(2, -11)
 
 [node name="Weapon" type="Area2D" parent="." unique_id=840568491]
+rotation = -0.0029611692
 collision_layer = 0
 collision_mask = 6
 
@@ -599,8 +597,8 @@ scale_curve_x = SubResource("Curve_yi2kj")
 scale_curve_y = SubResource("Curve_cibgq")
 color_ramp = SubResource("Gradient_mfdas")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Weapon" unique_id=1227923397]
-shape = SubResource("CircleShape2D_weapon_circle")
+[node name="CollisionShape2D" type="CollisionPolygon2D" parent="Weapon" unique_id=1913648117]
+polygon = PackedVector2Array(-21, -36, 70, -73, 178, -53, 191, 17, 105, 70, -17, 33)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1500546259]
 libraries/ = SubResource("AnimationLibrary_yi2kj")

@@ -376,18 +376,18 @@ func get_move_axis() -> float:
 
 func is_jump_just_pressed() -> bool:
 	var p_in := _get_player_input()
-	return p_in != null and ((p_in.JUMP != "" and Input.is_action_just_pressed(p_in.JUMP)) or
-	(p_in.UP != "" and Input.is_action_just_pressed(p_in.UP)))
+	return p_in != null and p_in.JUMP != "" and Input.is_action_just_pressed(p_in.JUMP) 
+	
 
 func is_jump_pressed() -> bool:
 		var p_in := _get_player_input()
-		return p_in != null and ((p_in.JUMP != "" and Input.is_action_pressed(p_in.JUMP)) or (p_in.UP !=
-		"" and Input.is_action_pressed(p_in.UP)))
+		return p_in != null and (p_in.JUMP != "" and Input.is_action_pressed(p_in.JUMP)) 
+		
 
 func is_jump_just_released() -> bool: 
 	var p_in := _get_player_input()
-	return p_in != null and ((p_in.JUMP != "" and Input.is_action_just_released(p_in.JUMP)) or
-	(p_in.UP != "" and Input.is_action_just_released(p_in.UP)))
+	return p_in != null and (p_in.JUMP != "" and Input.is_action_just_released(p_in.JUMP)) 
+	
 
 
 func is_hit_just_pressed() -> bool:
