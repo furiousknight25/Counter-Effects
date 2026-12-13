@@ -228,17 +228,38 @@ func start_train_leave_animation() -> void:
 	gl_bridge.play_scene_animation("train_leave", false)
 
 func play_train_leave_animation() -> void:
+	if not is_gl_active():
+		return
 	if _train_leave_started_epoch == round_epoch:
+		if gl_bridge.has_method("is_scene_animation_playing") and bool(gl_bridge.is_scene_animation_playing()):
+			await _wait_for_gl_clip("train_leave")
 		return
 	_train_leave_started_epoch = round_epoch
 	await _play_gl_clip_once("train_leave")
 
+func start_train_arrive_animation() -> void:
+	if not is_gl_active():
+		return
+	if gl_bridge.has_method("play_scene_animation"):
+		for clip_name in ["train_enter", "train_arrive"]:
+			if gl_bridge.play_scene_animation(clip_name, false):
+				return
+	if gl_bridge.has_method("reset_scene_pose"):
+		gl_bridge.reset_scene_pose()
+
 func play_train_arrive_animation() -> void:
 	if not is_gl_active():
 		return
-	if gl_bridge.has_method("play_scene_animation") and gl_bridge.play_scene_animation("train_arrive", false):
-		await _wait_for_gl_clip("train_arrive")
-	elif gl_bridge.has_method("reset_scene_pose"):
+	if gl_bridge.has_method("play_scene_animation"):
+		for clip_name in ["train_enter", "train_arrive"]:
+			if gl_bridge.play_scene_animation(clip_name, false):
+				await _wait_for_gl_clip(clip_name)
+				return
+	if gl_bridge.has_method("reset_scene_pose"):
+		gl_bridge.reset_scene_pose()
+
+func reset_train_pose() -> void:
+	if is_gl_active() and gl_bridge.has_method("reset_scene_pose"):
 		gl_bridge.reset_scene_pose()
 
 func _play_gl_clip_once(clip_name: String) -> void:
@@ -252,11 +273,11 @@ func _wait_for_gl_clip(clip_name: String) -> void:
 	if not is_gl_active() or not is_inside_tree():
 		return
 	var local_epoch := round_epoch
-	var max_wait := 6.0
+	var max_wait := 8.0
 	if gl_bridge.has_method("get_scene_animation_duration"):
 		var dur := float(gl_bridge.get_scene_animation_duration(clip_name))
 		if dur > 0.0:
-			max_wait = clampf(dur + 0.15, 0.1, 8.0)
+			max_wait = clampf(dur + 0.25, 0.1, 15.0)
 	var elapsed := 0.0
 	while is_inside_tree() and local_epoch == round_epoch and elapsed < max_wait:
 		if gl_bridge.has_method("is_scene_animation_playing") and not bool(gl_bridge.is_scene_animation_playing()):
@@ -268,14 +289,8 @@ func configure_level_objects(level_index: int) -> void:
 	_active_level_idx = level_index
 	if not is_gl_active():
 		return
-	var alt := (level_index % 2) == 1
-	gl_bridge.set_object_visible("doorl", not alt)
-	gl_bridge.set_object_visible("doorr", not alt)
-	gl_bridge.set_object_visible("leftdoor", not alt)
-	gl_bridge.set_object_visible("rightdoor", not alt)
-	gl_bridge.set_object_visible("doorl.001", not alt)
-	gl_bridge.set_object_visible("doorl.002", alt)
-	gl_bridge.set_object_visible("doorl.003", alt)
+	for door_name in ["leftdoor", "rightdoor", "doorl.002", "doorl.003"]:
+		gl_bridge.set_object_visible(door_name, true)
 
 
 func get_levels_manifest() -> Dictionary:

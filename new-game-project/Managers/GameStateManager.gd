@@ -430,7 +430,10 @@ func switch_scene(location : String):
 				return
 			_sync_arena_world_offset()
 			if inking != null:
-				await inking.play_train_arrive_animation()
+				if inking.has_method("start_train_arrive_animation"):
+					inking.start_train_arrive_animation()
+				else:
+					inking.play_train_arrive_animation()
 
 		if not is_inside_tree():
 			_switching = false
@@ -455,6 +458,8 @@ func switch_scene(location : String):
 		_reset_camera2d()
 		if inking != null:
 			inking.set_camera_mode("arena")
+			if inking.has_method("reset_train_pose"):
+				inking.reset_train_pose()
 			inking.configure_level_objects(level_idx)
 			if not entering_shop and inking.has_method("configure_level_props"):
 				inking.configure_level_props("" if going_to_final else next_level_id)
