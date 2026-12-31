@@ -15,6 +15,9 @@ var disabled = false
 func get_bonus_swing_speed_mult() -> float:
 	return SWING_SPEED_BONUS
 
+func is_visually_active() -> bool:
+	return not disabled
+
 func on_bat_hit_opponent(opponent: Player, _hit_info: Dictionary) -> void:
 	if opponent == null or opponent.ko_dead or opponent.status_controller == null or disabled:
 		return

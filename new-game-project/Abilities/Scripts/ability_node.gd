@@ -91,6 +91,14 @@ func get_bonus_move_speed_m() -> float:
 func get_bonus_swing_speed_mult() -> float:
 	return 0.0
 
+func get_bonus_air_jumps() -> int:
+	return 0
+
+func is_visually_active() -> bool:
+	if is_active_ability:
+		return is_cooldown_ready()
+	return true
+
 func get_effective_cooldown() -> float:
 	return cooldown_duration
 

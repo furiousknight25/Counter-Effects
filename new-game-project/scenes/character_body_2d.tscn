@@ -39,6 +39,9 @@ point_count = 2
 [sub_resource type="Gradient" id="Gradient_mfdas"]
 colors = PackedColorArray(1, 1, 1, 0.5372549, 1, 1, 1, 0)
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_g2jco"]
+radius = 107.01871
+
 [sub_resource type="Animation" id="Animation_xvfxd"]
 length = 0.001
 tracks/0/type = "value"
@@ -559,8 +562,7 @@ material = SubResource("ShaderMaterial_wqsd8")
 collision_layer = 4
 script = ExtResource("1_g2brh")
 gravity = 4180.0
-cooldown_time = 1.5
-base_bat_damage = 10.0
+cooldown_time = 0.5
 aim_visual_length = 40.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=204386881]
@@ -598,8 +600,8 @@ scale_curve_x = SubResource("Curve_yi2kj")
 scale_curve_y = SubResource("Curve_cibgq")
 color_ramp = SubResource("Gradient_mfdas")
 
-[node name="CollisionShape2D" type="CollisionPolygon2D" parent="Weapon" unique_id=1913648117]
-polygon = PackedVector2Array(-21, -36, 70, -73, 178, -53, 191, 17, 105, 70, -17, 33)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Weapon" unique_id=753301920]
+shape = SubResource("CircleShape2D_g2jco")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1500546259]
 libraries/ = SubResource("AnimationLibrary_yi2kj")

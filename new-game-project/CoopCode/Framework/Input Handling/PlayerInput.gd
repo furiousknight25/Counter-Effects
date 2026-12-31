@@ -10,7 +10,7 @@ class_name PlayerInput extends Node
 ## Right direction on left joystick, or D
 @onready var RIGHT: String = ""
 
-## Jump input: W/Space for WASD+Mouse, Left Trigger (L2) for controller.
+## Jump input: W/Space for WASD+Mouse, Left Trigger (L2) or A for controller.
 @onready var JUMP: String = ""
 ## Hit / Primary attack input: Left Mouse Button for WASD+Mouse, Right Trigger (R2) for controller.
 @onready var HIT: String = ""
@@ -196,7 +196,7 @@ func _assign_inputs(input_type: String) -> void:
 			R4 = input_type + "_right_4"
 			CLICK_LEFT_STICK = input_type + "_ls_click"
 			CLICK_RIGHT_STICK = input_type + "_rs_click"
-			JUMP = LEFT_TRIGGER
+			JUMP = input_type + "_jump"
 			HIT = RIGHT_TRIGGER
 			CHARACTER_ABILITY = RIGHT_BUMPER
 			ABILITY = LEFT_BUMPER

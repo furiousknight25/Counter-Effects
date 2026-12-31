@@ -11,6 +11,10 @@ func on_round_reset() -> void:
 	super.on_round_reset()
 	_bleed_timer = 0.0
 
+func is_visually_active() -> bool:
+	var opp := get_opponent()
+	return opp != null and not opp.ko_dead and opp.has_status("WOUND")
+
 func on_bat_hit_opponent(opponent: Player, _hit_info: Dictionary) -> void:
 	if opponent == null or opponent.ko_dead or opponent.status_controller == null:
 		return

@@ -15,6 +15,11 @@ const UNLIT_POINT_COLOR := Color(0.22, 0.24, 0.28, 0.65)
 
 var player: Player = null
 var _default_portrait: Texture2D = null
+var _preview_bat_gain: int = 0
+var _preview_ink_gain: int = 0
+var _preview_pulse_time: float = 0.0
+var _bat_preview_rect: ColorRect = null
+var _ink_preview_rect: ColorRect = null
 
 @onready var powerbars_tex: TextureRect = get_node_or_null("POWER/Powerbars") as TextureRect
 @onready var bat_progress: ProgressBar = get_node_or_null("POWER/BatProgress") as ProgressBar
@@ -37,6 +42,9 @@ func _ready() -> void:
 	_init_point_circles()
 	if SignalBus != null and not SignalBus.score_updated.is_connected(_on_score_updated):
 		SignalBus.score_updated.connect(_on_score_updated)
+	if SignalBus != null and SignalBus.has_signal("shop_item_preview_changed") and not SignalBus.shop_item_preview_changed.is_connected(_on_shop_item_preview_changed):
+		SignalBus.shop_item_preview_changed.connect(_on_shop_item_preview_changed)
+	set_process(false)
 	if PvPManager != null:
 		_sync_point_circles(PvPManager.p1_score if player_num == 1 else PvPManager.p2_score)
 	else:
@@ -196,8 +204,83 @@ func _ensure_powerbar_nodes() -> void:
 
 	bat_progress = _ensure_single_progress_bar(power_root, bat_progress, "BatProgress", BAT_BAR_COLOR)
 	ink_progress = _ensure_single_progress_bar(power_root, ink_progress, "InkProgress", INK_BAR_COLOR)
+	_bat_preview_rect = _ensure_preview_rect(bat_progress, _bat_preview_rect, "BatPreviewRect", BAT_BAR_COLOR)
+	_ink_preview_rect = _ensure_preview_rect(ink_progress, _ink_preview_rect, "InkPreviewRect", INK_BAR_COLOR)
 	bat_label = _ensure_single_value_label(power_root, bat_label, "BatValueLabel")
 	ink_label = _ensure_single_value_label(power_root, ink_label, "InkValueLabel")
+
+
+func _ensure_preview_rect(bar: ProgressBar, current: ColorRect, node_name: String, base_color: Color) -> ColorRect:
+	if bar == null or not is_instance_valid(bar):
+		return null
+	if current != null and is_instance_valid(current):
+		return current
+	var existing := bar.get_node_or_null(node_name) as ColorRect
+	if existing != null:
+		return existing
+	var rect := ColorRect.new()
+	rect.name = node_name
+	rect.color = base_color
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.visible = false
+	bar.add_child(rect)
+	return rect
+
+
+func _on_shop_item_preview_changed(target_player_num: int, bat_gain: int, ink_gain: int) -> void:
+	if target_player_num != player_num:
+		return
+	set_power_preview(bat_gain, ink_gain)
+
+
+func set_power_preview(bat_gain: int, ink_gain: int) -> void:
+	_preview_bat_gain = maxi(0, bat_gain)
+	_preview_ink_gain = maxi(0, ink_gain)
+	_preview_pulse_time = 0.0
+	_update_preview_bars()
+
+
+func _update_preview_rect(bar: ProgressBar, rect: ColorRect, gain: int) -> bool:
+	if bar == null or rect == null or not is_instance_valid(bar) or not is_instance_valid(rect):
+		return false
+	if gain <= 0:
+		rect.visible = false
+		return false
+	var max_p := maxf(1.0, bar.max_value)
+	var base_val := clampf(bar.value, 0.0, max_p)
+	var target_val := clampf(base_val + float(gain), 0.0, max_p)
+	if target_val <= base_val + 0.001:
+		rect.visible = false
+		return false
+	var h := bar.size.y
+	var y_bottom := h * (1.0 - base_val / max_p)
+	var y_top := h * (1.0 - target_val / max_p)
+	rect.position = Vector2(0.0, y_top)
+	rect.size = Vector2(bar.size.x, maxf(0.0, y_bottom - y_top))
+	rect.visible = true
+	return true
+
+
+func _update_preview_bars() -> void:
+	var show_bat := _update_preview_rect(bat_progress, _bat_preview_rect, _preview_bat_gain)
+	var show_ink := _update_preview_rect(ink_progress, _ink_preview_rect, _preview_ink_gain)
+	var active := show_bat or show_ink
+	set_process(active)
+	if active:
+		_apply_preview_pulse()
+
+
+func _apply_preview_pulse() -> void:
+	var t := 0.5 + 0.5 * sin(_preview_pulse_time * 7.0)
+	if _bat_preview_rect != null and _bat_preview_rect.visible:
+		_bat_preview_rect.color = BAT_BAR_COLOR.lerp(Color.WHITE, t)
+	if _ink_preview_rect != null and _ink_preview_rect.visible:
+		_ink_preview_rect.color = INK_BAR_COLOR.lerp(Color.WHITE, t)
+
+
+func _process(delta: float) -> void:
+	_preview_pulse_time += delta
+	_apply_preview_pulse()
 
 
 func _ensure_single_progress_bar(parent_node: Control, current: ProgressBar, node_name: String, fill_color: Color) -> ProgressBar:
@@ -252,6 +335,7 @@ func _sync_bars(bat_val: int, ink_val: int) -> void:
 		bat_label.text = str(bat_clamped)
 	if ink_label != null:
 		ink_label.text = str(ink_clamped)
+	_update_preview_bars()
 
 
 func _sync_abilities(abilities: Array) -> void:

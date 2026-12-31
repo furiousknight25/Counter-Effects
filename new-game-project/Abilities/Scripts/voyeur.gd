@@ -17,6 +17,12 @@ func _sync_status() -> void:
 func get_bonus_move_speed_m() -> float:
 	return float(runtime_stacks) * SPEED_PER_STACK_M
 
+func get_bonus_air_jumps() -> int:
+	return 1
+
+func is_visually_active() -> bool:
+	return runtime_stacks > 0
+
 func on_round_reset() -> void:
 	super.on_round_reset()
 	_gain_timer = 0.0

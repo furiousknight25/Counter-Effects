@@ -8,10 +8,9 @@
 [ext_resource type="AudioStream" uid="uid://c0no5h5iipys3" path="res://assets/Music/playlist/reeeewinndddd.mp3" id="6_k5d4v"]
 
 [sub_resource type="AudioStreamPlaylist" id="AudioStreamPlaylist_vievq"]
-shuffle = true
 stream_count = 5
-stream_0 = ExtResource("3_ytcby")
-stream_1 = ExtResource("2_4uau5")
+stream_0 = ExtResource("2_4uau5")
+stream_1 = ExtResource("3_ytcby")
 stream_2 = ExtResource("4_b75lf")
 stream_3 = ExtResource("5_f4ytw")
 stream_4 = ExtResource("6_k5d4v")

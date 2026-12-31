@@ -48,6 +48,9 @@ signal ability_bought(player_num: int, ability_id: String)
 
 @warning_ignore("unused_signal")
 signal ability_sold(player_num: int, ability_id: String)
+
+@warning_ignore("unused_signal")
+signal shop_item_preview_changed(player_num: int, bat_gain: int, ink_gain: int)
 #endregion
 
 

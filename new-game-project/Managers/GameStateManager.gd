@@ -219,21 +219,8 @@ func start(player_count: int, joined_players: Array[bool], zoom_matching: bool) 
 		ball.position = round_spawns["ball"] as Vector2
 
 func _on_player_ko(_ko_player_num: int, _attacker_num: int) -> void:
-	if _switching:
-		return
-	if end_game_timer != null:
-		end_game_timer.reset()
-	for p in players:
-		if is_instance_valid(p):
-			p.set_combat_locked(true)
-	for b in get_tree().get_nodes_in_group("Ball"):
-		if is_instance_valid(b) and b.has_method("set_state_freezing"):
-			b.set_state_freezing()
-	if ball != null and ball.has_method("drop_the_ball"):
-		ball.drop_the_ball(0.0, -15.75)
-	if inking != null:
-		# Round winner is decided solely by painted ink coverage even after a KO.
-		inking.iterate_pixels(0)
+	# KO'd players stay out for the remainder of the round; the round continues until the timer expires.
+	pass
 
 func _on_round_tally_started() -> void:
 	for p in players:

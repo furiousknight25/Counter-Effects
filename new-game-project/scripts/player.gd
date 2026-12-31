@@ -2,6 +2,10 @@ class_name Player extends Player2D
 const WORLD_SCALE : float = 4.5
 const METER_PX : float = 64.0
 const DEFAULT_BASE_HP : float = 100.0
+const DASH_DOUBLE_TAP_WINDOW : float = 0.24
+const DASH_COOLDOWN : float = 0.65
+const DASH_IMPULSE : float = 1550.0
+const DASH_UPWARD_IMPULSE : float = 175.0
 
 signal hp_changed(current_hp: float, max_hp_value: float)
 signal power_changed(bat_power_val: int, ink_power_val: int)
@@ -71,8 +75,10 @@ const P2_RECOLOR_SHADER = preload("res://shaders/p2_recolor.gdshader")
 const ARROW_CURSOR_TEX = preload("res://assets/UI/dirindicator.png")
 const GUN_CURSOR_TEX = preload("res://assets/gun.png")
 const STUN_ICON_TEX = preload("res://assets/abilities/statuseffects/stun.PNG")
+const DAMAGE_NUMBER_FONT = preload("res://assets/system/font/numbers.otf")
 
 var _stun_indicator: Sprite2D = null
+var _dash_particles: CPUParticles2D = null
 
 @onready var sprite: AnimatedSprite2D = $Sprite2D
 @onready var weapon: Area2D = $Weapon
@@ -89,6 +95,11 @@ var _cached_ball: Ball = null
 var buff_jump = 0.0
 var jump_length = .1
 var coyote_time = .1
+var _air_jumps_remaining : int = 0
+var _dash_last_dir : int = 0
+var _dash_tap_timer : float = 0.0
+var _dash_cooldown : float = 0.0
+var _prev_move_dir : int = 0
 
 var airspeed_multiplier : float = 1.0
 var freeze = false
@@ -109,6 +120,7 @@ func _ready() -> void:
 	_apply_player_appearance()
 	_init_ability_charge_bar()
 	_init_stun_indicator()
+	_init_dash_particles()
 	
 	var am := get_node_or_null("/root/AbilityManager")
 	if am != null and am.has_method("register_player"):
@@ -127,6 +139,49 @@ func _init_stun_indicator() -> void:
 	_stun_indicator.visible = false
 	add_child(_stun_indicator)
 
+func _init_dash_particles() -> void:
+	if _dash_particles != null and is_instance_valid(_dash_particles):
+		return
+	_dash_particles = CPUParticles2D.new()
+	_dash_particles.name = "DashParticles"
+	_dash_particles.position = Vector2(0.0, 28.0)
+	_dash_particles.z_index = 10
+	_dash_particles.emitting = false
+	_dash_particles.one_shot = true
+	_dash_particles.explosiveness = 1.0
+	_dash_particles.amount = 18
+	_dash_particles.lifetime = 0.35
+	_dash_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_dash_particles.emission_rect_extents = Vector2(8.0, 22.0)
+	_dash_particles.spread = 32.0
+	_dash_particles.gravity = Vector2(0.0, 0.0)
+	_dash_particles.initial_velocity_min = 240.0
+	_dash_particles.initial_velocity_max = 520.0
+	_dash_particles.damping_min = 600.0
+	_dash_particles.damping_max = 800.0
+	_dash_particles.scale_amount_min = 5.0
+	_dash_particles.scale_amount_max = 10.0
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1.0, 1.0, 1.0, 0.95))
+	grad.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+	_dash_particles.color_ramp = grad
+	add_child(_dash_particles)
+	_sync_dash_particle_color()
+
+func _sync_dash_particle_color() -> void:
+	if _dash_particles == null or not is_instance_valid(_dash_particles):
+		return
+	var base_col := PvPManager.get_hit_ink_color(player_number) if PvPManager != null else Color.WHITE
+	_dash_particles.color = base_col.lerp(Color.WHITE, 0.35)
+
+func _perform_dash(dir: int) -> void:
+	velocity.x = float(dir) * DASH_IMPULSE
+	velocity.y = minf(velocity.y, -DASH_UPWARD_IMPULSE)
+	if _dash_particles != null and is_instance_valid(_dash_particles):
+		_dash_particles.direction = Vector2(-float(dir), -0.18).normalized()
+		_dash_particles.position = Vector2(-float(dir) * 12.0, 28.0)
+		_dash_particles.restart()
+		_dash_particles.emitting = true
 func _sync_stun_indicator() -> void:
 	if _stun_indicator == null or not is_instance_valid(_stun_indicator):
 		return
@@ -194,6 +249,7 @@ func _apply_player_appearance() -> void:
 		mat = mat.duplicate() as ShaderMaterial
 		material = mat
 		mat.set_shader_parameter("outline_color", PvPManager.get_hit_ink_color(player_number))
+	_sync_dash_particle_color()
 func set_freeze(yes: bool, _pos = Vector2.ZERO):
 	if yes:
 		freeze = true
@@ -230,6 +286,11 @@ func reset_for_round() -> void:
 	cooldown_on = false
 	can_hit = false
 	is_aiming_active = false
+	_air_jumps_remaining = 0
+	_dash_last_dir = 0
+	_dash_tap_timer = 0.0
+	_dash_cooldown = 0.0
+	_prev_move_dir = 0
 	velocity = Vector2.ZERO
 	visible = true
 	modulate = Color.WHITE
@@ -692,6 +753,30 @@ func movement(delta: float, lock_inputs: bool = false) -> void:
 	var direction := 0.0 if lock_inputs else get_move_axis()
 	var eff_speed := get_effective_speed()
 
+	if _dash_tap_timer > 0.0:
+		_dash_tap_timer = maxf(0.0, _dash_tap_timer - delta)
+		if _dash_tap_timer <= 0.0:
+			_dash_last_dir = 0
+	if _dash_cooldown > 0.0:
+		_dash_cooldown = maxf(0.0, _dash_cooldown - delta)
+
+	if not lock_inputs:
+		var tap_dir := -1 if direction <= -0.5 else (1 if direction >= 0.5 else 0)
+		if tap_dir != 0 and tap_dir != _prev_move_dir:
+			if tap_dir == _dash_last_dir and _dash_tap_timer > 0.0 and _dash_cooldown <= 0.0:
+				_perform_dash(tap_dir)
+				_dash_last_dir = 0
+				_dash_tap_timer = 0.0
+				_dash_cooldown = DASH_COOLDOWN
+			else:
+				_dash_last_dir = tap_dir
+				_dash_tap_timer = DASH_DOUBLE_TAP_WINDOW
+		_prev_move_dir = tap_dir
+	else:
+		_dash_last_dir = 0
+		_dash_tap_timer = 0.0
+		_prev_move_dir = 0
+
 	if direction != 0.0 and not is_on_floor():
 		velocity.x = lerp(velocity.x, eff_speed * direction * airspeed_multiplier, 12.0 * delta)
 	elif direction != 0.0:
@@ -707,12 +792,19 @@ func movement(delta: float, lock_inputs: bool = false) -> void:
 			buff_jump = 0.2
 		if is_on_floor():
 			coyote_time = 0.1
+			_air_jumps_remaining = _get_ability_manager().get_bonus_air_jumps()
 		if coyote_time > 0.0 and buff_jump > 0.0:
 			animation_tree.jump_anim()
 			jump_length = 0.2
 			coyote_time = 0.0
 			buff_jump = 0.0
 			velocity.y -= jump_strength
+		elif _air_jumps_remaining > 0 and is_jump_just_pressed():
+			animation_tree.jump_anim()
+			_air_jumps_remaining -= 1
+			jump_length = 0.2
+			buff_jump = 0.0
+			velocity.y = -jump_strength
 		if is_jump_just_released():
 			jump_length = 0.0
 		if jump_length > 0.0 and is_jump_pressed():
@@ -780,10 +872,43 @@ func on_ball_hit(amount: float, attacker: Player, impulse: Vector2, hit_dir: Vec
 		_start_invince()
 	return true
 
+func _spawn_damage_number(text: String, tint: Color, scale_mult: float = 1.0) -> void:
+	if not is_inside_tree():
+		return
+	var host: Node = get_parent() if get_parent() != null else self
+	var lbl := Label.new()
+	lbl.text = text
+	lbl.z_index = 45
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.custom_minimum_size = Vector2(160.0, 56.0)
+	lbl.size = Vector2(160.0, 56.0)
+	lbl.pivot_offset = Vector2(80.0, 28.0)
+	var ls := LabelSettings.new()
+	ls.font = DAMAGE_NUMBER_FONT
+	ls.font_size = int(round(36.0 * scale_mult))
+	ls.font_color = tint
+	ls.outline_size = 5
+	ls.outline_color = Color(0.0, 0.0, 0.0, 0.9)
+	lbl.label_settings = ls
+	var origin := position if host == get_parent() else Vector2.ZERO
+	lbl.position = origin + Vector2(-80.0 + randf_range(-24.0, 24.0), -84.0)
+	lbl.scale = Vector2.ONE * 1.25
+	host.add_child(lbl)
+
+	var tween := lbl.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(lbl, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(lbl, "position:y", lbl.position.y - 62.0, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(lbl, "modulate:a", 0.0, 0.4).set_delay(0.3)
+	tween.chain().tween_callback(lbl.queue_free)
+
 func take_damage(amount: float, attacker: Player = null, impulse: Vector2 = Vector2.ZERO, source: String = "generic") -> bool:
 	if ko_dead or combat_locked or amount <= 0.0:
 		return false
 	if player_ability_manager != null and player_ability_manager.try_consume_aura_shield(source, amount):
+		_spawn_damage_number("BLOCKED", Color(0.65, 0.9, 1.0, 1.0), 0.78)
 		modulate = Color(0.65, 0.9, 1.0, 1.0)
 		var shield_tween := get_tree().create_tween()
 		shield_tween.tween_property(self, "modulate", Color.WHITE, 0.25)
@@ -792,6 +917,11 @@ func take_damage(amount: float, attacker: Player = null, impulse: Vector2 = Vect
 	var before_hp := hp
 	hp = maxf(0.0, hp - amount)
 	var actual_dmg := before_hp - hp
+	if actual_dmg > 0.0:
+		var dmg_text := str(int(round(actual_dmg))) if absf(actual_dmg - roundf(actual_dmg)) < 0.05 else "%.1f" % actual_dmg
+		var dmg_color := PvPManager.get_hit_ink_color(attacker.player_number) if (attacker != null and PvPManager != null) else Color(1.0, 0.35, 0.35, 1.0)
+		var scale_mult := 1.18 if actual_dmg >= 20.0 else 1.0
+		_spawn_damage_number(dmg_text, dmg_color, scale_mult)
 	if actual_dmg > 0.0 and attacker != null and attacker != self and (source == "bat" or source == "saint_sword"):
 		if PvPManager != null and PvPManager.has_method("record_bat_damage"):
 			PvPManager.record_bat_damage(attacker.player_number, actual_dmg)

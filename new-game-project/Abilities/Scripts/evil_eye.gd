@@ -12,6 +12,10 @@ func on_round_reset() -> void:
 	super.on_round_reset()
 	_tick_timer = 0.0
 
+func is_visually_active() -> bool:
+	var opp := get_opponent()
+	return opp != null and not opp.ko_dead and opp.has_status("JINX")
+
 func _is_opponent_on_owner_ink(opp: Player, ink: Inking) -> bool:
 	if ink.get_ink_owner_at(opp.global_position) == owner_player_num:
 		return true
@@ -39,7 +43,7 @@ func _physics_process(delta: float) -> void:
 			if stacks >= 5:
 				opp.status_controller.remove_status("JINX")
 				set_runtime_state(0.0, 0)
-				var dmg := AbilityCatalog.scale_capped(7.0, 12.0, get_ink_power())
+				var dmg := AbilityCatalog.scale_capped(5.0, 8.0, get_ink_power())
 				opp.take_damage(dmg, owner_player, Vector2.ZERO, "evil_eye")
 				opp.status_controller.add_status("SLOW", SLOW_DURATION_SEC, 1, owner_player)
 				play_ability_sfx(SFX_DETONATE)

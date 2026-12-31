@@ -2,7 +2,7 @@ class_name DiscombobulateAbility
 extends AbilityNode
 
 const BONUS_MOVE_SPEED_M: float = 1.0
-const EXTRA_DAMAGE: float = 8.0
+const EXTRA_DAMAGE: float = 5.0
 const BASE_KNOCKBACK_M: float = 2.0
 const KNOCKBACK_SPEED_PER_PX: float = 4.5
 const WALL_SLAM_STUN_SEC: float = 1.0
@@ -10,6 +10,9 @@ const WALL_SLAM_WATCH_SEC: float = 1.1
 
 func get_bonus_move_speed_m() -> float:
 	return BONUS_MOVE_SPEED_M
+
+func is_visually_active() -> bool:
+	return owner_player != null and owner_player.player_ability_manager != null and owner_player.player_ability_manager.is_discombobulate_charged()
 
 func on_bat_hit_opponent(opponent: Player, hit_info: Dictionary) -> void:
 	if opponent == null or opponent.ko_dead:

@@ -1,7 +1,7 @@
 class_name DuelingPistolAbility
 extends AbilityNode
 
-const SNIPER_DAMAGE: float = 25.0
+const SNIPER_DAMAGE: float = 14.0
 const BALL_SPEED_MULT: float = 1.1
 const MAX_RANGE_PX: float = 1600.0
 const BALL_HIT_RADIUS_PX: float = 34.0

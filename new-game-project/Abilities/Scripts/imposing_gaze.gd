@@ -14,6 +14,9 @@ var _charge_elapsed: float = 0.0
 func get_bonus_move_speed_m() -> float:
 	return BONUS_MOVE_SPEED_M
 
+func is_visually_active() -> bool:
+	return cooldown_remaining <= 0.001 and runtime_progress > 0.0
+
 func on_round_reset() -> void:
 	super.on_round_reset()
 	_charge_elapsed = 0.0
@@ -68,7 +71,7 @@ func _physics_process(delta: float) -> void:
 		if _charge_elapsed >= CHARGE_TIME_SEC:
 			_charge_elapsed = 0.0
 			set_runtime_state(0.0)
-			var dmg := AbilityCatalog.scale_capped(5.0, 7.0, get_ink_power())
+			var dmg := AbilityCatalog.scale_capped(3.5, 5.0, get_ink_power())
 			opp.take_damage(dmg, owner_player, Vector2.ZERO, "imposing_gaze")
 			start_cooldown(RESET_COOLDOWN_SEC)
 			play_ability_sfx(SFX_GAZE)

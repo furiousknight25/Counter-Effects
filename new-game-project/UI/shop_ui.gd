@@ -90,6 +90,8 @@ func close_shop() -> void:
 	var cid := _resolve_card_id()
 	if cid != null and cid.has_method("clear_card"):
 		cid.clear_card()
+	if SignalBus != null:
+		SignalBus.emit_signal("shop_item_preview_changed", _buyer_num, 0, 0)
 
 
 func _apply_offers(shop_player_num: int, offers: Array) -> void:
@@ -174,14 +176,21 @@ func _update_selection_visuals() -> void:
 
 func _sync_card_id() -> void:
 	var cid := _resolve_card_id()
+	if not _is_open or selected_index < 0 or selected_index >= _offers.size():
+		if cid != null and cid.has_method("clear_card"):
+			cid.clear_card()
+		if SignalBus != null:
+			SignalBus.emit_signal("shop_item_preview_changed", _buyer_num, 0, 0)
+		return
+	var selected_offer := _offers[selected_index]
+	if SignalBus != null:
+		var bat_gain := int(selected_offer.get("bat_power_gain", 0))
+		var ink_gain := int(selected_offer.get("ink_power_gain", 0))
+		SignalBus.emit_signal("shop_item_preview_changed", _buyer_num, bat_gain, ink_gain)
 	if cid == null:
 		return
-	if not _is_open or selected_index < 0 or selected_index >= _offers.size():
-		if cid.has_method("clear_card"):
-			cid.clear_card()
-		return
 	if cid.has_method("set_ability"):
-		cid.set_ability(_offers[selected_index])
+		cid.set_ability(selected_offer)
 	_reposition_card_id()
 	call_deferred("_reposition_card_id")
 

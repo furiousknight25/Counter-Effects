@@ -267,6 +267,19 @@ func _ready_setup_controller(num: int) -> void:
 		input.device = num - 1
 		InputMap.action_add_event("controller_" + str(num) + "_left_trigger", input)
 		InputMap.action_add_event("controller_" + str(num) + "_join", input)
+	# jump (LT or A)
+	if true:
+		var jump_action := "controller_" + str(num) + "_jump"
+		InputMap.add_action(jump_action, deadzone)
+		var lt_input = InputEventJoypadMotion.new()
+		lt_input.axis = JOY_AXIS_TRIGGER_LEFT
+		lt_input.axis_value = 1.0
+		lt_input.device = num - 1
+		InputMap.action_add_event(jump_action, lt_input)
+		var a_input = InputEventJoypadButton.new()
+		a_input.button_index = JOY_BUTTON_A
+		a_input.device = num - 1
+		InputMap.action_add_event(jump_action, a_input)
 	# right trigger
 	if true:
 		InputMap.add_action("controller_" + str(num) + "_right_trigger", deadzone)

@@ -177,6 +177,12 @@ void main() {
         // Subtle chroma lift only; black outline provides main foreground separation.
         float sLuma = dot(srgb, vec3(0.2126, 0.7152, 0.0722));
         srgb = clamp(mix(vec3(sLuma), srgb, 1.12), vec3(0.0), vec3(1.0));
+    } else if (!isPaintedInk) {
+        // Desaturate and slightly flatten contrast on unpainted background geometry
+        // so foreground props and painted team ink pop cleanly.
+        float sLuma = dot(srgb, vec3(0.2126, 0.7152, 0.0722));
+        srgb = mix(vec3(sLuma), srgb, 0.72);
+        srgb = clamp((srgb - 0.5) * 0.86 + 0.5, vec3(0.0), vec3(1.0));
     }
 
     out_Color = vec4(srgb, finalAlpha);

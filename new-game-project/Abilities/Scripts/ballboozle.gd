@@ -29,7 +29,7 @@ func on_bat_hit_ball(ball_node: Node, _hit_dir: Vector2) -> void:
 	if owner_player.status_controller != null:
 		owner_player.status_controller.remove_status("BALL_BOY")
 	if ball_node != null and ball_node.has_method("apply_boozled"):
-		var dmg := AbilityCatalog.scale_capped(10.0, 13.0, get_ink_power())
+		var dmg := AbilityCatalog.scale_capped(6.0, 8.0, get_ink_power())
 		ball_node.apply_boozled(owner_player_num, SPEED_MULT, dmg)
 		emit_triggered({
 			"event": "ballboozle_empowered",

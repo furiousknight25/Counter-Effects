@@ -20,6 +20,7 @@ var ink_power: int = 0
 var bonus_max_hp: float = 0.0
 var bonus_move_speed_m: float = 0.0
 var bonus_swing_speed_mult: float = 1.0
+var bonus_air_jumps: int = 0
 
 var _charging_bat: bool = false
 var _bat_charge_time: float = 0.0
@@ -153,6 +154,7 @@ func recalculate_stats() -> void:
 	bonus_max_hp = 0.0
 	bonus_move_speed_m = 0.0
 	bonus_swing_speed_mult = 1.0
+	bonus_air_jumps = 0
 
 	for child in get_children():
 		if not (child is AbilityNode):
@@ -166,6 +168,7 @@ func recalculate_stats() -> void:
 		bonus_max_hp += ab.get_bonus_max_hp()
 		bonus_move_speed_m += ab.get_bonus_move_speed_m()
 		bonus_swing_speed_mult += ab.get_bonus_swing_speed_mult()
+		bonus_air_jumps += ab.get_bonus_air_jumps()
 
 	bat_power = clampi(new_bat, AbilityCatalog.POWER_METER_MIN, AbilityCatalog.POWER_METER_MAX)
 	ink_power = clampi(new_ink, AbilityCatalog.POWER_METER_MIN, AbilityCatalog.POWER_METER_MAX)
@@ -210,6 +213,9 @@ func get_effective_speed(raw_base_speed: float, meter_px: float) -> float:
 
 func get_effective_swing_mult() -> float:
 	return maxf(0.25, bonus_swing_speed_mult)
+
+func get_bonus_air_jumps() -> int:
+	return maxi(0, bonus_air_jumps)
 
 func clear_discombobulate_charge() -> void:
 	_charging_bat = false

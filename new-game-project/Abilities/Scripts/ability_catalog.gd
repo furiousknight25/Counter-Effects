@@ -9,19 +9,19 @@ const FAR_RANGE_PX: float = FAR_RANGE_M * METER_PX
 const POWER_METER_MIN: int = 0
 const POWER_METER_MAX: int = 10
 
-const BASE_BAT_DAMAGE: float = 10.0
-const MAX_BAT_DAMAGE: float = 20.0
+const BASE_BAT_DAMAGE: float = 5.0
+const MAX_BAT_DAMAGE: float = 13.0
 const MIN_BALL_SPEED_RAMP: float = 1.0
 const MAX_BALL_SPEED_RAMP: float = 1.6
-const BASE_BALL_DAMAGE: float = 20.0
-const MAX_BALL_DAMAGE: float = 33.0
+const BASE_BALL_DAMAGE: float = 12.0
+const MAX_BALL_DAMAGE: float = 18.0
 const MIN_BALL_INK_WIDTH_MULT: float = 1.0
 const MAX_BALL_INK_WIDTH_MULT: float = 2.0 * 1.7
 
 const MIN_BABY_BALL_SPEED_RAMP: float = 1.0
 const MAX_BABY_BALL_SPEED_RAMP: float = 1.3
-const BASE_BABY_BALL_DAMAGE: float = 10.0
-const MAX_BABY_BALL_DAMAGE: float = 21.0
+const BASE_BABY_BALL_DAMAGE: float = 6.0
+const MAX_BABY_BALL_DAMAGE: float = 11.0
 const BABY_BALL_INK_WIDTH_RATIO: float = 0.75
 
 const ABILITY_ORDER: PackedStringArray = [
@@ -68,7 +68,7 @@ const ABILITIES: Dictionary = {
 		"cooldown": 0.0,
 		"cooldown_min": 0.0,
 		"statuses_inflicted": ["DISCOMBOBULATE", "STUN"],
-		"description": "Increases move speed by 1m/s. Hold HIT >= 0.8s to charge [DISCOMBOBULATE]; releasing deals +8 damage and 2m (+10%/INK) knockback, stunning 1.0s on wall slam.",
+		"description": "Increases move speed by 1m/s. Hold HIT >= 0.8s to charge [DISCOMBOBULATE]; releasing deals +5 damage and 2m (+10%/INK) knockback, stunning 1.0s on wall slam.",
 		"icon_path": "res://assets/abilities/discombobulate.PNG",
 		"scene_path": "res://Abilities/Scenes/discombobulate.tscn",
 	},
@@ -85,7 +85,7 @@ const ABILITIES: Dictionary = {
 		"cooldown": 12.0,
 		"cooldown_min": 7.0,
 		"statuses_inflicted": [],
-		"description": "Passive: +1 BAT power. Active (12s->7s CD by BAT): Hold to aim (pauses bat swings), release to fire an instant ink sniper line (1m thick). Deals 25 dmg + knockback and boosts hit balls 1.1x.",
+		"description": "Passive: +1 BAT power. Active (12s->7s CD by BAT): Hold to aim (pauses bat swings), release to fire an instant ink sniper line (1m thick). Deals 14 dmg + knockback and boosts hit balls 1.1x.",
 		"icon_path": "res://assets/abilities/duelingpistol.PNG",
 		"scene_path": "res://Abilities/Scenes/dueling_pistol.tscn",
 	},
@@ -102,7 +102,7 @@ const ABILITIES: Dictionary = {
 		"cooldown": 2.0,
 		"cooldown_min": 2.0,
 		"statuses_inflicted": [],
-		"description": "Increases move speed by 0.5m/s. Staying within 3.5m of the opponent charges for 2.5s to deal 5->7 damage (by INK), then resets for 2.0s.",
+		"description": "Increases move speed by 0.5m/s. Staying within 3.5m of the opponent charges for 2.5s to deal 3.5->5 damage (by INK), then resets for 2.0s.",
 		"icon_path": "res://assets/abilities/imposinggaze.PNG",
 		"scene_path": "res://Abilities/Scenes/imposing_gaze.tscn",
 	},
@@ -119,7 +119,7 @@ const ABILITIES: Dictionary = {
 		"cooldown": 9.0,
 		"cooldown_min": 9.0,
 		"statuses_inflicted": ["BALL_BOY", "BOOZLED"],
-		"description": "Active (9s CD): Gain [BALL_BOY]. Next bat hit sends the ball at 1.25x speed with [BOOZLED] (1 interior wall phase, +1 per hit; hitting opponent adds +10->+13 bonus dmg by INK).",
+		"description": "Active (9s CD): Gain [BALL_BOY]. Next bat hit sends the ball at 1.25x speed with [BOOZLED] (1 interior wall phase, +1 per hit; hitting opponent adds +6->+8 bonus dmg by INK).",
 		"icon_path": "res://assets/abilities/ballboozle.PNG",
 		"scene_path": "res://Abilities/Scenes/ballboozle.tscn",
 	},
@@ -153,7 +153,7 @@ const ABILITIES: Dictionary = {
 		"cooldown": 0.0,
 		"cooldown_min": 0.0,
 		"statuses_inflicted": [],
-		"description": "Passive: +1 INK power. When >= 5.5m from opponent, gain +0.3m/s speed every 0.5s up to +3.0m/s (10 stacks). Below 3.5m, lose 1 stack every 0.25s.",
+		"description": "Passive: +1 INK power and double jump. When >= 5.5m from opponent, gain +0.3m/s speed every 0.5s up to +3.0m/s (10 stacks). Below 3.5m, lose 1 stack every 0.25s.",
 		"icon_path": "res://assets/abilities/voyeur.PNG",
 		"scene_path": "res://Abilities/Scenes/voyeur.tscn",
 	},
@@ -170,7 +170,7 @@ const ABILITIES: Dictionary = {
 		"cooldown": 0.0,
 		"cooldown_min": 0.0,
 		"statuses_inflicted": ["JINX", "SLOW"],
-		"description": "While opponent stands on your ink, inflict 1 [JINX] every 0.5s (5s decay). At 5 stacks, consume for 7->12 dmg (by INK) and 30% [SLOW] for 3.0s.",
+		"description": "While opponent stands on your ink, inflict 1 [JINX] every 0.5s (5s decay). At 5 stacks, consume for 5->8 dmg (by INK) and 30% [SLOW] for 3.0s.",
 		"icon_path": "res://assets/abilities/evileye.PNG",
 		"scene_path": "res://Abilities/Scenes/evil_eye.tscn",
 	},

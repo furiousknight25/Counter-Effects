@@ -51,7 +51,7 @@ var _prev_trail_pos : Vector2 = Vector2.ZERO
 var boozled_active : bool = false
 var boozled_owner_num : int = 0
 var boozled_phase_charges : int = 0
-var boozled_damage : float = 10.0
+var boozled_damage : float = 6.0
 var _phased_walls : Array[Dictionary] = []
 
 func _ready() -> void:
@@ -254,7 +254,7 @@ func clear_boozled() -> void:
 	boozled_active = false
 	boozled_owner_num = 0
 	boozled_phase_charges = 0
-	boozled_damage = 10.0
+	boozled_damage = 6.0
 	modulate = Color.WHITE
 
 func _is_interior_wall(collider: Object, contact_pos: Vector2) -> bool:
